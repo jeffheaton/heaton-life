@@ -1,0 +1,70 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "regions": [
+    5665,
+    5664,
+    5793
+  ],
+  "domestic_relief_off": [
+    5665,
+    5664
+  ],
+  "droughts": [
+    {
+      "year": 0,
+      "regions": [
+        5665,
+        5664
+      ]
+    },
+    {
+      "year": 50,
+      "regions": [
+        5665,
+        5664
+      ]
+    },
+    {
+      "year": 100,
+      "regions": [
+        5665,
+        5664,
+        5793
+      ]
+    }
+  ],
+  "end_year": 140,
+  "cases": [
+    {
+      "capacity_years": 0,
+      "year100_populations": [
+        1920659,
+        6251365,
+        7568404
+      ],
+      "final_populations": [
+        268760,
+        1699164,
+        6485950
+      ],
+      "reserve_empty_year": null,
+      "first_delivery_from_5793": 118
+    },
+    {
+      "capacity_years": 3,
+      "year100_populations": [
+        2527734,
+        11367946,
+        7568404
+      ],
+      "final_populations": [
+        635958,
+        5631337,
+        7312294
+      ],
+      "reserve_empty_year": 104,
+      "first_delivery_from_5793": 118
+    }
+  ]
+}

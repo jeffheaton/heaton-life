@@ -1,0 +1,45 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "atmospheric_co2_ppm": 424.68,
+  "mean_temperature_k": 287.9500311553226,
+  "abs_tol": 1e-08,
+  "samples": [
+    {
+      "place": "Central Arctic Ocean",
+      "region": 8122,
+      "temperature_k": 259.29659853813513,
+      "ice_fraction": 0.6297000664484022
+    },
+    {
+      "place": "Interior Greenland",
+      "region": 8049,
+      "temperature_k": 247.2865985381351,
+      "ice_fraction": 1.0
+    },
+    {
+      "place": "Norwegian Sea",
+      "region": 7809,
+      "temperature_k": 280.4665985381351,
+      "ice_fraction": 0.0
+    },
+    {
+      "place": "East Antarctic plateau",
+      "region": 35,
+      "temperature_k": 224.3865985381351,
+      "ice_fraction": 1.0
+    },
+    {
+      "place": "Lake Frome",
+      "region": 1969,
+      "temperature_k": 293.60659853813513,
+      "ice_fraction": 0.0
+    },
+    {
+      "place": "Equatorial Pacific",
+      "region": 4172,
+      "temperature_k": 299.6965985381351,
+      "ice_fraction": 0.0
+    }
+  ]
+}

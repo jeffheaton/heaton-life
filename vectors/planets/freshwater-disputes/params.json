@@ -1,0 +1,338 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "water_reserve_years": 0,
+  "duration": 40,
+  "source": 5665,
+  "target": 5664,
+  "diversion_percent": 50,
+  "cases": [
+    {
+      "name": "relief",
+      "relief": true,
+      "drought_centers": [
+        5665
+      ],
+      "decisions": [
+        {
+          "year": 1,
+          "phase": "claim",
+          "reason": "diversion_shortage",
+          "control": "existing_diversion"
+        },
+        {
+          "year": 2,
+          "phase": "peace",
+          "reason": "supply_restored",
+          "control": "existing_diversion"
+        },
+        {
+          "year": 40,
+          "phase": "closed",
+          "reason": "drought_ended",
+          "control": "existing_diversion"
+        }
+      ],
+      "regions": [
+        {
+          "region": 5665,
+          "opening": 3909167,
+          "closing": 3334522,
+          "food_deaths": 4590,
+          "water_deaths": 541549,
+          "moved_out": 0,
+          "moved_in": 0
+        },
+        {
+          "region": 5664,
+          "opening": 75552975,
+          "closing": 78111295,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "moved_out": 0,
+          "moved_in": 0
+        }
+      ]
+    },
+    {
+      "name": "without-relief",
+      "relief": false,
+      "drought_centers": [
+        5665
+      ],
+      "decisions": [
+        {
+          "year": 1,
+          "phase": "claim",
+          "reason": "diversion_shortage",
+          "control": "existing_diversion"
+        },
+        {
+          "year": 2,
+          "phase": "peace",
+          "reason": "spare_water",
+          "control": "shared"
+        },
+        {
+          "year": 40,
+          "phase": "closed",
+          "reason": "drought_ended",
+          "control": "shared"
+        }
+      ],
+      "regions": [
+        {
+          "region": 5665,
+          "opening": 3909167,
+          "closing": 3246818,
+          "food_deaths": 14924,
+          "water_deaths": 608279,
+          "moved_out": 33795,
+          "moved_in": 0
+        },
+        {
+          "region": 5664,
+          "opening": 75552975,
+          "closing": 77975689,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "moved_out": 0,
+          "moved_in": 0
+        }
+      ]
+    },
+    {
+      "name": "bilateral-relief",
+      "relief": true,
+      "drought_centers": [
+        5665,
+        5664
+      ],
+      "decisions": [
+        {
+          "year": 1,
+          "phase": "claim",
+          "reason": "diversion_shortage",
+          "control": "existing_diversion"
+        },
+        {
+          "year": 2,
+          "phase": "peace",
+          "reason": "supply_restored",
+          "control": "existing_diversion"
+        },
+        {
+          "year": 40,
+          "phase": "closed",
+          "reason": "drought_ended",
+          "control": "existing_diversion"
+        }
+      ],
+      "regions": [
+        {
+          "region": 5665,
+          "opening": 3909167,
+          "closing": 3241514,
+          "food_deaths": 21275,
+          "water_deaths": 608713,
+          "moved_out": 0,
+          "moved_in": 0
+        },
+        {
+          "region": 5664,
+          "opening": 75552975,
+          "closing": 67366445,
+          "food_deaths": 678271,
+          "water_deaths": 7617039,
+          "moved_out": 0,
+          "moved_in": 0
+        }
+      ]
+    },
+    {
+      "name": "bilateral-without-relief",
+      "relief": false,
+      "drought_centers": [
+        5665,
+        5664
+      ],
+      "decisions": [
+        {
+          "year": 1,
+          "phase": "claim",
+          "reason": "diversion_shortage",
+          "control": "existing_diversion",
+          "source_outside_region": -1,
+          "source_outside_water": 0
+        },
+        {
+          "year": 2,
+          "phase": "conflict",
+          "reason": "competing_need",
+          "control": "contested",
+          "source_outside_region": 5793,
+          "source_outside_water": 0.14496388070450755
+        },
+        {
+          "year": 18,
+          "phase": "settled",
+          "reason": "shared_access",
+          "control": "shared",
+          "source_outside_region": 5793,
+          "source_outside_water": 0.09361182374969895
+        },
+        {
+          "year": 40,
+          "phase": "closed",
+          "reason": "drought_ended",
+          "control": "shared",
+          "source_outside_region": -1,
+          "source_outside_water": 0
+        }
+      ],
+      "regions": [
+        {
+          "region": 5665,
+          "opening": 3909167,
+          "closing": 2000933,
+          "food_deaths": 18329,
+          "water_deaths": 1709851,
+          "moved_out": 349852,
+          "moved_in": 56183
+        },
+        {
+          "region": 5664,
+          "opening": 75552975,
+          "closing": 32432799,
+          "food_deaths": 69571,
+          "water_deaths": 39720616,
+          "moved_out": 6783133,
+          "moved_in": 0
+        }
+      ],
+      "outside_requests": [
+        {
+          "year": 2,
+          "phase": "request",
+          "reason": "unmet_need",
+          "requester": 5665,
+          "neighbor": 5793,
+          "delivered": 0
+        },
+        {
+          "year": 2,
+          "phase": "agreement",
+          "reason": "spare_water",
+          "requester": 5665,
+          "neighbor": 5793,
+          "delivered": 0.14496388070450755
+        },
+        {
+          "year": 19,
+          "phase": "closed",
+          "reason": "supply_restored",
+          "requester": 5665,
+          "neighbor": 5793,
+          "delivered": 0
+        }
+      ]
+    },
+    {
+      "name": "bilateral-dry-neighbor",
+      "relief": false,
+      "drought_centers": [
+        5665,
+        5664,
+        5793
+      ],
+      "decisions": [
+        {
+          "year": 1,
+          "phase": "claim",
+          "reason": "diversion_shortage",
+          "control": "existing_diversion",
+          "source_outside_region": -1,
+          "source_outside_water": 0
+        },
+        {
+          "year": 2,
+          "phase": "conflict",
+          "reason": "competing_need",
+          "control": "contested",
+          "source_outside_region": 5793,
+          "source_outside_water": 0
+        },
+        {
+          "year": 18,
+          "phase": "settled",
+          "reason": "shared_access",
+          "control": "shared",
+          "source_outside_region": 5793,
+          "source_outside_water": 0.008517568333734737
+        },
+        {
+          "year": 40,
+          "phase": "closed",
+          "reason": "drought_ended",
+          "control": "shared",
+          "source_outside_region": -1,
+          "source_outside_water": 0
+        }
+      ],
+      "regions": [
+        {
+          "region": 5665,
+          "opening": 3909167,
+          "closing": 315820,
+          "food_deaths": 9535,
+          "water_deaths": 3134412,
+          "moved_out": 541197,
+          "moved_in": 0
+        },
+        {
+          "region": 5664,
+          "opening": 75552975,
+          "closing": 28498557,
+          "food_deaths": 278303,
+          "water_deaths": 43427561,
+          "moved_out": 6052040,
+          "moved_in": 64998
+        }
+      ],
+      "outside_requests": [
+        {
+          "year": 2,
+          "phase": "request",
+          "reason": "unmet_need",
+          "requester": 5665,
+          "neighbor": 5793,
+          "delivered": 0
+        },
+        {
+          "year": 2,
+          "phase": "declined",
+          "reason": "no_surplus",
+          "requester": 5665,
+          "neighbor": 5793,
+          "delivered": 0
+        },
+        {
+          "year": 18,
+          "phase": "agreement",
+          "reason": "spare_water",
+          "requester": 5665,
+          "neighbor": 5793,
+          "delivered": 0.008517568333734737
+        },
+        {
+          "year": 22,
+          "phase": "closed",
+          "reason": "supply_restored",
+          "requester": 5665,
+          "neighbor": 5793,
+          "delivered": 0
+        }
+      ]
+    }
+  ]
+}

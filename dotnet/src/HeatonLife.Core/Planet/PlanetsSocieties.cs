@@ -1,0 +1,805 @@
+using System;
+using System.Collections.Generic;
+
+namespace HeatonLife.Planet
+{
+    /// <summary>A change at one species' community. Ages are formation years.</summary>
+    public readonly struct PlanetsSocietyChange
+    {
+        public long Year { get; }
+        public int Region { get; }
+        public int SpeciesId { get; }
+        public string Group { get; }
+        public int PreviousLevel { get; }
+        public int Level { get; }
+        public string Evidence { get; }
+        public PlanetsSettlement Site { get; }
+        internal PlanetsSocietyChange(long year, PlanetsSettlement site, int previous, int level, string evidence)
+        {
+            Site = site; Year = year; Region = site.Region; SpeciesId = site.SpeciesId; Group = site.Group;
+            PreviousLevel = previous; Level = level; Evidence = evidence;
+        }
+    }
+
+    /// <summary>One inhabited site. Physical stocks are in planetary biomass; flows sent to the industry ledger are per maintenance ration.</summary>
+    public sealed partial class PlanetsSettlement
+    {
+        public int Region { get; internal set; }
+        public int SpeciesId { get; }
+        public string Group { get; }
+        internal int SeasonalRoute = -1, LastPaidFront = -1;
+        internal long SeasonalDemonstration = -1;
+        internal double SeasonalPupils;
+        public double Stock { get; internal set; }
+        public double Reserve { get; internal set; }
+        // Household storage has its own capacity. The first census estimates its
+        // opening fill from the local farm reserve per unit of resident biomass.
+        private double? householdFood;
+        internal double HouseholdFood
+        {
+            get => householdFood ?? (Stock > 0 ? Math.Min(1, Reserve / Stock) : 0);
+            set => householdFood = Math.Clamp(value, 0, 1);
+        }
+        public double Nursery { get; internal set; }
+        public double ManagedHarvest { get; internal set; }
+        public double CooperativeCatch { get; internal set; }
+        public double CooperativeCost { get; internal set; }
+        public int SuccessfulTeams { get; internal set; }
+        public int ProductiveHarvests { get; internal set; }
+        public double Labor { get; internal set; }
+        public double FoodForTrade { get; internal set; }
+        public double MineralAccess { get; internal set; }
+        public double EnergyAccess { get; internal set; }
+        public int LocalLevel { get; internal set; }
+        public int CurrentLevel { get; internal set; }
+        public int PeakLevel { get; internal set; }
+        public PlanetsIndustry Industry { get; } = new PlanetsIndustry();
+        public PlanetsFoodPress? FoodPress { get; internal set; }
+        public PlanetsLearnedForaging? LearnedForaging { get; internal set; }
+        internal int Slot { get; set; }
+        public double TrainedHelpers { get; internal set; }
+        public double TeachingEffort { get; internal set; }
+        public double Apprentices { get; internal set; }
+        public double FarmFeed { get; internal set; }
+        public double BroodstockAdded { get; internal set; }
+        public double ReserveWithdrawal { get; internal set; }
+        internal double PaidLabor, PaidCargo;
+        public int WorkingToolUses { get; internal set; }
+        public double ToolEffort { get; internal set; }
+        public double ToolHarvest { get; internal set; }
+        public bool ManagedCrop { get; internal set; }
+        public double FieldTending { get; internal set; }
+        internal PlanetsSettlement(int slot, int region, int speciesId, string group)
+        { Slot = slot; Region = region; SpeciesId = speciesId; Group = group; }
+    }
+
+    /// <summary>Sparse living communities with a fixed grid lookup. A dying community leaves only its reported history and the world peak.</summary>
+    public sealed partial class PlanetsSocieties
+    {
+        private readonly List<PlanetsSettlement> sites = new List<PlanetsSettlement>();
+        private int[] index;
+        private Pcg32? landTrials;
+        internal PlanetsSocieties(int slots, int[][]? neighbors = null)
+        {
+            index = new int[slots];
+            adjacentRegions = neighbors;
+        }
+        public IReadOnlyList<PlanetsSettlement> Settlements => sites;
+        public int CurrentLevel { get; internal set; }
+        public int PeakLevel { get; private set; }
+        public event Action<PlanetsSocietyChange>? Changed;
+        public event Action<PlanetsSettlement>? SettlementLost;
+        public event Action<PlanetsHusbandryShipment>? HusbandryShipped;
+        public event Action<PlanetsSettlement, PlanetsSettlement, double, double>? MentorTravelPaid;
+        internal void ReportMentorPayment(PlanetsSettlement payer, PlanetsSettlement home,
+            double fare, double delivered) => MentorTravelPaid?.Invoke(payer, home, fare, delivered);
+        internal void ReportHusbandry(PlanetsHusbandryShipment shipment) => HusbandryShipped?.Invoke(shipment);
+        public event Action<long, PlanetsSettlement>? TradePracticeObserved;
+        internal void ObserveMarket(long year, PlanetsSettlement site) =>
+            TradePracticeObserved?.Invoke(year, site);
+
+        internal bool TriesTool(int seed, double probability)
+        {
+            landTrials ??= new Pcg32(unchecked((ulong)seed), 511);
+            return landTrials.Uniform() < probability;
+        }
+        internal PlanetsSettlement? At(int key) =>
+            (uint)key >= (uint)index.Length || index[key] == 0 ? null : sites[index[key] - 1];
+        public PlanetsSettlement? SiteInRegion(PlanetsSettlement site, int region)
+        {
+            if (region < 0) return null;
+            var peer = At(site.Slot - site.Region + region);
+            return peer != null && peer.SpeciesId == site.SpeciesId && peer.Region == region ? peer : null;
+        }
+        internal PlanetsSettlement Add(int key, int region, int speciesId, string group, long year = 0,
+            PlanetsSettlement? founder = null, string? surveyName = null)
+        {
+            if (key >= index.Length) Array.Resize(ref index, Math.Max(2 * index.Length, key + 1));
+            var site = new PlanetsSettlement(key, region, speciesId, group);
+            site.Civilization = Affiliation(site, year, founder, surveyName);
+            sites.Add(site);
+            index[key] = sites.Count;
+            return site;
+        }
+        internal void MoveWithCrust(int[] destination, int[][]? neighbors)
+        {
+            Array.Clear(index, 0, index.Length);
+            for (int i = 0; i < sites.Count; i++)
+            {
+                var site = sites[i];
+                int next = destination[site.Region];
+                var adjacent = neighbors?[next];
+                if (adjacent != null)
+                {
+                    site.SeasonalRoute = PlanetsDrift.LocalDestination(site.SeasonalRoute, next, destination, adjacent);
+                    site.LastPaidFront = PlanetsDrift.LocalDestination(site.LastPaidFront, next, destination, adjacent);
+                    if (site.LastPaidFront < 0)
+                    {
+                        site.SeasonalDemonstration = -1;
+                        site.SeasonalPupils = 0;
+                    }
+                }
+                else if (next != site.Region ||
+                    (site.SeasonalRoute >= 0 && destination[site.SeasonalRoute] != site.SeasonalRoute) ||
+                    (site.LastPaidFront >= 0 && destination[site.LastPaidFront] != site.LastPaidFront))
+                {
+                    site.SeasonalRoute = site.LastPaidFront = -1;
+                    site.SeasonalDemonstration = -1;
+                    site.SeasonalPupils = 0;
+                }
+                site.Industry.MoveWithCrust(site.Region, next, destination, adjacent);
+                site.Slot += next - site.Region;
+                site.Region = next;
+                if (site.Slot >= index.Length) Array.Resize(ref index, Math.Max(2 * index.Length, site.Slot + 1));
+                index[site.Slot] = i + 1;
+            }
+        }
+
+        internal void Remove(int i)
+        {
+            SettlementLost?.Invoke(sites[i]);
+            var last = sites[sites.Count - 1];
+            index[sites[i].Slot] = 0;
+            if (i != sites.Count - 1) { sites[i] = last; index[last.Slot] = i + 1; }
+            sites.RemoveAt(sites.Count - 1);
+        }
+        internal void Report(long year, PlanetsSettlement site, int level, string evidence)
+        {
+            int previous = site.CurrentLevel;
+            if (level == previous) return;
+            site.CurrentLevel = level;
+            site.PeakLevel = Math.Max(level, site.PeakLevel);
+            PeakLevel = Math.Max(PeakLevel, level);
+            Changed?.Invoke(new PlanetsSocietyChange(year, site, previous, level, evidence));
+        }
+    }
+
+    public sealed partial class PlanetsFoodWeb
+    {
+        private PlanetsSocieties? societies;
+        public PlanetsSocieties? Societies => societies;
+
+        private FoodWebPopulation SettlementPopulation(PlanetsSettlement site) =>
+            SettlementPopulation(site, out _, out _);
+
+        private FoodWebPopulation SettlementPopulation(PlanetsSettlement site,
+            out AquaticHunter? hunter, out PlanetsAnimal? animal)
+        {
+            // Settlement slots follow the ecology's order: aquatic hunters, land animals, inherited animals.
+            int plan = site.Slot / RegionCount;
+            hunter = plan < hunters.Length ? hunters[plan] : null;
+            if (hunter != null)
+            {
+                animal = null;
+                return hunter.Population;
+            }
+
+            int animalIndex = plan - hunters.Length;
+            int landPlans = diversity?.Animals.Count ?? 0;
+            animal = animalIndex < landPlans ? diversity!.Animals[animalIndex]
+                : inheritance!.Animals[animalIndex - landPlans];
+            return animal.Population;
+        }
+
+        public PlanetsSocieties EnableSocieties()
+        {
+            if (stoneTrial == null) throw new InvalidOperationException("Local tool use must be enabled to found a society.");
+            if (societies != null) return societies;
+            societies = new PlanetsSocieties(hunters.Length * RegionCount, neighbors);
+            // A development checkpoint can predate the society ledger. Recognize only techniques its inhabitants already use.
+            for (int h = 0; h < hunters.Length; h++)
+                for (int i = 0; i < RegionCount; i++)
+                    if (hunters[h].Population.Established[i] && stoneTrial.Practices[h][i].FunctionalUseIntervals >= 2)
+                    {
+                        var site = societies.Add(h * RegionCount + i, i, hunters[h].SpeciesId, hunters[h].Group, year);
+                        site.Stock = hunters[h].Population.Stock[i];
+                        site.LocalLevel = 1;
+                        societies.Report(year, site, 1, "A living community has a recorded local tool tradition.");
+                        societies.CurrentLevel = 1;
+                    }
+            return societies;
+        }
+
+        // Population, captive animals and stored food have separate ledgers. Debits below enter the ordinary
+        // predator/prey population update, so food retained for farming or industry cannot also fuel reproduction.
+        private double FeedSettlement(PlanetsSocieties culture, AquaticHunter hunter, int region, double stock,
+            double wildCatch, double ordinaryWork, double baselineGain)
+        {
+            int slot = hunter.Shelf ? 0 : 1;
+            return FeedAquaticSettlement(culture, slot, hunter.SpeciesId, hunter.Group,
+                hunter.Population, hunter.Upkeep, region, stock, wildCatch, ordinaryWork, baselineGain,
+                stoneTrial!.Practices[slot][region], stoneTrial.Harvests[slot][region]);
+        }
+
+        private double FeedAquaticSettlement(PlanetsSocieties culture, int slot, int speciesId, string group,
+            FoodWebPopulation population, double maintenance, int region, double stock, double wildCatch,
+            double ordinaryWork, double baselineGain, StoneWedgeTrial.Practice wedge, StoneWedgeTrial.Harvest tool)
+        {
+            int key = slot * RegionCount + region;
+            var site = culture.At(key);
+            if (!population.Established[region]) return baselineGain;
+            if (site == null)
+            {
+                if (wedge.FunctionalUseIntervals < 2) return baselineGain;
+                site = culture.Add(key, region, speciesId, group, year);
+                site.Stock = stock;
+                site.LocalLevel = 1;
+                culture.Report(year, site, 1, "Residents made a stone wedge and caught sheltered prey in two distinct intervals.");
+            }
+            site.LocalLevel = 1;
+            site.Stock = stock;
+            double upkeep = maintenance * stock;
+            site.WorkingToolUses = wedge.FunctionalUseIntervals;
+            site.ToolEffort = tool.Shaped;
+            site.ToolHarvest = tool.ShelteredCatch;
+            double relief = stoneTrial!.Relief[region];
+            site.MineralAccess = relief / (.25 + relief);
+            // Benthic collectors receive attenuated surface light, with a 50-meter optical depth.
+            // Increasing water depth, ice, dimmer sunlight and local shade all limit usable power.
+            double sunlight = light[region] * initialFlux * (1 + brightening * (year / 1_000_000L));
+            site.EnergyAccess = Math.Min(1, sunlight * exposed[regionBand[region]] * Math.Exp(-DepthAt(region) / .05));
+            bool previousTeam = site.CooperativeCatch * GrazingYield > site.CooperativeCost;
+            bool previousFarmWork = site.ManagedHarvest > 0;
+            site.CooperativeCatch = site.CooperativeCost = site.ManagedHarvest = site.Labor = site.FoodForTrade = 0;
+            site.TeachingEffort = site.Apprentices = site.FarmFeed =
+                site.BroodstockAdded = site.ReserveWithdrawal = 0;
+            if (algalRate[region] <= 0)
+            {
+                site.Nursery = site.Reserve = site.TrainedHelpers = 0;
+                site.PaidLabor = site.PaidCargo = site.Labor = site.FoodForTrade = 0;
+                return baselineGain;
+            }
+            // Apprentices learn to position a catcher when experienced members demonstrate a working wedge.
+            // On later meals the flusher teaches that role to new participants. Both jobs cost feeding energy.
+            double instructors = Math.Min(.22 * stock, .92 * site.TrainedHelpers);
+            if (tool.ShelteredCatch > 0 || previousTeam || previousFarmWork)
+            {
+                // In a tool demonstration each experienced handler can instruct one apprentice.
+                // On a later hunt or farm task, the trained helpers can teach their own replacements.
+                double demonstrators = (tool.ShelteredCatch > 0 ? tool.Shaped : 0) + instructors;
+                site.Apprentices = Math.Min(demonstrators, Math.Max(0, .22 * stock - instructors));
+                site.TeachingEffort = .035 * site.Apprentices;
+            }
+            site.TrainedHelpers = instructors + site.Apprentices;
+            if (instructors < .002 * stock && site.Apprentices == 0) site.SuccessfulTeams = 0;
+            double captured = 0, teamCost = 0;
+            if (instructors >= .002 * stock && crevices != null)
+            {
+                ref var pool = ref crevices[region];
+                double prey = Math.Min(Grazers.Stock[region], pool.MatureSheltered);
+                if (prey > 0 && pool.Access > 0)
+                {
+                    double team = Math.Min(.12 * stock, 2 * instructors);
+                    // The flusher dislodges a grazer and the second worker intercepts the escaping prey.
+                    captured = Math.Min(prey, team * pool.Access * prey / (prey + .0003 / RegionCount));
+                    teamCost = .035 * team;
+                    pool.MatureSheltered -= captured;
+                    DebitHunterPrey(region, captured);
+                    if (GrazingYield * captured > teamCost && site.SuccessfulTeams < 2) site.SuccessfulTeams++;
+                }
+            }
+            site.CooperativeCatch = captured;
+            site.CooperativeCost = teamCost;
+            bool coordinated = site.SuccessfulTeams >= 2 && instructors >= .002 * stock;
+            if (coordinated && captured * GrazingYield > teamCost) site.LocalLevel = 2;
+
+            // A share of a live catch becomes broodstock. The enclosed grazers must eat real algae here;
+            // the rest of the food web loses that feed. Their young provide a managed harvest.
+            double seed = 0, care = 0;
+            if (coordinated && Algae.Stock[region] > viableStock)
+            {
+                seed = Math.Min(.3 * captured, Math.Max(0, 3 * stock - site.Nursery));
+                site.BroodstockAdded = seed;
+                site.Nursery += seed;
+                if (site.Nursery > 0)
+                {
+                    double algae = Algae.Stock[region];
+                    double feed = Math.Min(.15 * algae, site.Nursery * .72 * algae / (algae + .003 / RegionCount));
+                    site.FarmFeed = feed;
+                    Algae.Stock[region] -= feed;
+                    Algae.LocalGrowth[region] = Math.Max(0, Algae.LocalGrowth[region] - feed);
+                    if (Shore != null) Shore.AlgalSurplus[region] = Math.Max(0, Shore.AlgalSurplus[region] - feed);
+                    double growth = GrazingYield * feed - GrazerUpkeep * site.Nursery;
+                    site.Nursery = Math.Max(0, site.Nursery + growth);
+                    // The enclosure size and animal care are limited by the labor of local residents.
+                    site.ManagedHarvest = Math.Min(site.Nursery, Math.Max(.45 * Math.Max(0, growth), site.Nursery - 5 * stock));
+                    site.Nursery -= site.ManagedHarvest;
+                    care = .008 * Math.Min(stock, site.Nursery);
+                    if (feed > 0 && site.ManagedHarvest * GrazingYield > care) site.LocalLevel = 2;
+                }
+            }
+            else site.Nursery *= 1 - GrazerUpkeep;
+
+            double meal = GrazingYield * (wildCatch + captured - seed + site.ManagedHarvest);
+            double gain = meal - upkeep - ordinaryWork - teamCost - site.TeachingEffort - care;
+            SettlementPopulation(site, out var hunter, out var animal);
+            double learning = hunter?.Learning ?? animal!.Learning;
+            double manipulation = hunter?.Manipulation ?? animal!.Manipulation;
+            if (crevices != null && site.TrainedHelpers > 0)
+            {
+                ref var protectedPool = ref crevices[region];
+                double remaining = AvailableGrazerPrey(region);
+                double sheltered = Math.Min(remaining, protectedPool.MatureSheltered);
+                // An observer can also predict where mobile prey will pass on its next
+                // route. Keep it separate from the prey extracted from fixed crevices.
+                double moving = Math.Max(0, Math.Min(MobileGrazers(region), remaining - sheltered));
+                double depth = DepthAt(region);
+                double openFraction = depth / (depth + ShelfDepthKm);
+                double mobilePatch = openFraction * moving;
+                double hard = sheltered + mobilePatch;
+                double access = hard > 0 ? (sheltered * protectedPool.Access + mobilePatch * openFraction) / hard : 0;
+                site.LearnedForaging ??= new PlanetsLearnedForaging();
+                site.LearnedForaging.Forage(site, year, stock, upkeep, baselineGain, access,
+                    learning, manipulation, sheltered, mobilePatch, GrazingYield,
+                    out double fromShelter, out double fromMobile, out double tuition);
+                double extra = fromShelter + fromMobile;
+                protectedPool.MatureSheltered -= fromShelter;
+                protectedPool.TakenByTools += fromShelter;
+                DebitHunterPrey(region, extra);
+                gain += GrazingYield * extra - tuition; meal += GrazingYield * extra;
+            }
+            if (site.FoodPress != null && crevices != null)
+            {
+                ref var pool = ref crevices[region];
+                double protectedPrey = Math.Min(Grazers.Stock[region], pool.MatureSheltered);
+                site.FoodPress.Harvest(year, upkeep, gain, site.Reserve, 0, 0, protectedPrey * pool.Access,
+                    GrazingYield, out _, out double shelled);
+                pool.MatureSheltered -= shelled;
+                pool.TakenByTools += shelled;
+                DebitHunterPrey(region, shelled);
+                gain += GrazingYield * shelled;
+                meal += GrazingYield * shelled;
+            }
+            double seasonal = FollowSeason(site, stock, upkeep, baselineGain, manipulation,
+                learning, 0, hunter?.MovementFraction ?? animal!.MovementRate);
+            meal += seasonal;
+            gain = ProvisionSettlement(site, upkeep, gain + seasonal);
+            return meal + site.ReserveWithdrawal > 0 ? gain : -stock;
+        }
+
+        // Crop gardens, shore pens, and underwater enclosures use the same reserve,
+        // spoilage, surplus and labor accounting before entering the common trade model.
+        internal static double ProvisionSettlement(PlanetsSettlement site, double upkeep, double gain)
+        {
+            // Last season's actual paid jobs set demand for working rations. Residents
+            // still eat first, and this season's deposit is unavailable for payroll.
+            double previousJobs = site.CurrentLevel >= 3 ? site.PaidLabor + site.PaidCargo : 0;
+            site.PaidCargo = site.PaidLabor = site.Labor = site.FoodForTrade = 0;
+            site.Reserve *= .80;  // spoilage of food held over into the next ecological interval
+            double withdrawal = Math.Min(site.Reserve, Math.Max(0, -gain));
+            site.ReserveWithdrawal = withdrawal;
+            site.Reserve -= withdrawal;
+            gain += withdrawal;
+            double savedForWork = Math.Max(0, site.Reserve - .12 * upkeep);
+            if (site.ManagedHarvest * GrazingYield > .05 * upkeep && site.ProductiveHarvests < 2) site.ProductiveHarvests++;
+            if (site.LocalLevel >= 2 && gain > 0 && site.ManagedHarvest > 0)
+            {
+                double stored = Math.Min(.24 * gain, Math.Max(0, 3 * upkeep - site.Reserve));
+                site.Reserve += stored;
+                gain -= stored;
+            }
+            if (site.LocalLevel >= 2 && site.ProductiveHarvests >= 2 && site.Reserve > .12 * upkeep && site.ManagedHarvest > 0)
+            {
+                site.LocalLevel = 3;
+                double available = Math.Max(0, gain);
+                double labor = Math.Min(upkeep, .38 * available);
+                double cargo = Math.Min(upkeep, .23 * available);
+                double reserveBudget = Math.Min(savedForWork, Math.Max(0, previousJobs - labor - cargo));
+                double laborFromStore = Math.Min(upkeep - labor, reserveBudget * (38.0 / 61.0));
+                double cargoFromStore = Math.Min(upkeep - cargo, reserveBudget - laborFromStore);
+                site.PaidLabor = labor + laborFromStore;
+                site.PaidCargo = cargo + cargoFromStore;
+                site.Reserve -= laborFromStore + cargoFromStore;
+                gain -= labor + cargo;
+            }
+            return gain;
+        }
+
+        private double[]? nativeMetalRemaining;
+        private void WorkLocalMinerals(PlanetsSettlement site, double oxidant)
+        {
+            if (nativeMetalRemaining == null)
+            {
+                nativeMetalRemaining = new double[RegionCount];
+                for (int r = 0; r < RegionCount; r++)
+                    nativeMetalRemaining[r] = 8 * founderStock * terrain.NativeMetalExposure(crustOrigin?[r] ?? r);
+            }
+            int i = site.Region;
+            bool dry = elevation[i] > Math.Max(lastWaterline, waterline) && exposed[regionBand[i]] > 0;
+            var plants = Shore?.Plants.Population;
+            double growth = plants != null && plants.Established[i]
+                ? Math.Min(Math.Max(0, plants.Stock[i] - viableStock), plants.LocalGrowth[i]) : 0;
+            double harvested = site.Industry.WorkMinerals(year, oxidant, dry, Math.Max(0, growth), ref nativeMetalRemaining[i]);
+            if (plants != null && harvested > 0)
+            {
+                plants.Stock[i] -= harvested;
+                plants.LocalGrowth[i] -= harvested;
+            }
+        }
+
+        private void FinishSettlementSeason(PlanetsSocieties culture, double atmosphericOxidant)
+        {
+            var standingRoutes = PreviousOperatingRoutes(culture);
+            var poweredPorts = RunSettlementWorkshops(culture, atmosphericOxidant);
+            RenewOperatingRoutes(culture, standingRoutes);
+            TradeSettlementGoods(culture, poweredPorts);
+            SupplyAndOperateDistrictPorts(culture);
+            TradeLocalWorkshopMaterials(culture.Settlements);
+            RecordSettlementLevels(culture);
+            ShareHusbandry(culture);
+            HireForagingMentors(culture);
+        }
+
+        private static List<(PlanetsSettlement, PlanetsSettlement)>? PreviousOperatingRoutes(PlanetsSocieties culture)
+        {
+            // Keep the previous shift's operating routes. A regional terminal can
+            // renew an actual maintenance delivery as soon as this shift's crews,
+            // pay, parts and power are available. A route that cannot depart
+            // can try again after the regular round of trade and repairs.
+            List<(PlanetsSettlement, PlanetsSettlement)>? standingRoutes = null;
+            foreach (var site in culture.Settlements)
+            {
+                int next = site.Industry.LastPacketPeer;
+                if (!site.Industry.PortOperating || next <= site.Region) continue;
+                var peer = culture.SiteInRegion(site, next);
+                if (peer?.Industry.PortOperating == true && peer.Industry.LastPacketPeer == site.Region)
+                    (standingRoutes ??= new()).Add((site, peer));
+            }
+            return standingRoutes;
+        }
+
+        private List<PlanetsSettlement>? RunSettlementWorkshops(PlanetsSocieties culture, double atmosphericOxidant)
+        {
+            var sites = culture.Settlements;
+            List<PlanetsSettlement>? poweredPorts = null;
+            for (int k = sites.Count - 1; k >= 0; k--)
+            {
+                var site = sites[k];
+                int i = site.Region;
+                var population = SettlementPopulation(site, out var hunter, out var animal);
+                double upkeep = hunter?.Upkeep ?? animal!.Upkeep;
+                if (!population.Established[i] || site.SpeciesId != (hunter?.SpeciesId ?? animal!.SpeciesId))
+                {
+                    culture.Report(year, site, 0, hunter?.Loss[i] ?? "The local breeding population was lost.");
+                    culture.Remove(k);
+                    continue;
+                }
+                site.Stock = population.Stock[i];
+                if (site.LocalLevel >= 3)
+                {
+                    double ration = site.Stock * upkeep;
+                    site.Labor = Math.Min(1, site.PaidLabor / ration);
+                    site.FoodForTrade = Math.Min(1, site.PaidCargo / ration);
+                    bool hasTools = hunter == null ? site.WorkingToolUses >= 2
+                        : stoneTrial!.Practices[site.Slot / RegionCount][i].FunctionalUseIntervals >= 2;
+                    var crew = new PlanetsWorkshopCrew(hunter?.BodySize ?? animal!.BodySize,
+                        hunter?.Manipulation ?? animal!.Manipulation, hunter?.Learning ?? animal!.Learning,
+                        site.TrainedHelpers / site.Stock, site.Apprentices / site.Stock, hasTools, animal?.SequenceCapacity ??
+                            PlanetsWorkshopCrew.AncestralCapacity(hunter!.BodySize, hunter.Learning));
+                    site.Industry.LearnedInquiryShare =
+                        site.LearnedForaging?.WorkYear == year ? site.LearnedForaging.SkilledShare : 0;
+                    site.Industry.CohortBiomass = founderStock;
+                    site.Industry.ConfigureMetalworking(DepthAt(i));
+                    site.Industry.Produce(site.Labor, site.FoodForTrade, site.MineralAccess, site.EnergyAccess,
+                        i, site.Stock, year, historySeed, site.SpeciesId, crew,
+                        light[i] * exposed[regionBand[i]] * initialFlux * (1 + brightening * (year / 1_000_000L)), DepthAt(i));
+                    WorkLocalMinerals(site, atmosphericOxidant);
+                    if (site.Industry.ComputerOperations > 0)
+                        (poweredPorts ??= new List<PlanetsSettlement>()).Add(site);
+                }
+                else site.Industry.Idle();
+                site.Industry.OpenDistrict(site.Stock, Math.Min(1, site.EnergyAccess + site.Industry.SolarInputGain), site.TrainedHelpers / site.Stock,
+                    site.Apprentices / site.Stock, animal?.Learning ?? hunter!.Learning);
+
+            }
+            return poweredPorts;
+        }
+
+        private static void RenewOperatingRoutes(PlanetsSocieties culture,
+            List<(PlanetsSettlement, PlanetsSettlement)>? standingRoutes)
+        {
+            if (standingRoutes != null)
+            {
+                foreach (var (site, peer) in standingRoutes)
+                {
+                    // A settlement can have disappeared during this shift. Only
+                    // the surviving sites that prepaid their work may dispatch.
+                    if (site.LocalLevel >= 3 && peer.LocalLevel >= 3 &&
+                        ReferenceEquals(culture.SiteInRegion(site, site.Region), site) &&
+                        ReferenceEquals(culture.SiteInRegion(site, peer.Region), peer))
+                        PlanetsIndustry.OperateDistrictLink(site.Industry, peer.Industry);
+                }
+            }
+        }
+
+        private void TradeSettlementGoods(PlanetsSocieties culture, List<PlanetsSettlement>? poweredPorts)
+        {
+            var sites = culture.Settlements;
+            Dictionary<PlanetsIndustry, double>? contactFreight = null;
+            if (poweredPorts?.Count >= 2)
+            {
+                foreach (var site in poweredPorts)
+                    foreach (int neighbor in neighbors[site.Region])
+                    {
+                        if (neighbor <= site.Region) continue;
+                        var partner = culture.SiteInRegion(site, neighbor);
+                        if (partner == null || !PlanetsIndustry.QuoteContactFreight(site.Industry, partner.Industry,
+                            out double here, out double there)) continue;
+                        contactFreight ??= new Dictionary<PlanetsIndustry, double>();
+                        // One port can serve just one link. Allow its largest funded
+                        // order, without adding all possible orders together.
+                        contactFreight[site.Industry] = Math.Max(here, contactFreight.GetValueOrDefault(site.Industry));
+                        contactFreight[partner.Industry] = Math.Max(there, contactFreight.GetValueOrDefault(partner.Industry));
+                    }
+            }
+            foreach (var site in sites)
+            {
+                if (site.LocalLevel < 3) continue;
+                foreach (int neighbor in neighbors[site.Region])
+                {
+                    if (neighbor <= site.Region) continue;
+                    var partner = culture.SiteInRegion(site, neighbor);
+                    if (partner != null && partner.LocalLevel >= 3)
+                        PlanetsIndustry.Exchange(site.Industry, partner.Industry,
+                            contactFreight?.GetValueOrDefault(site.Industry) ?? 0,
+                            contactFreight?.GetValueOrDefault(partner.Industry) ?? 0);
+                }
+            }
+            // Isolated markets can send their carriers farther after direct neighbors
+            // have had first call on the transport budget. Both endpoints must have goods.
+            foreach (var site in sites)
+            {
+                if (site.LocalLevel < 3 || site.Labor <= 0 || site.Industry.PhysicalTrades > 0) continue;
+                var population = SettlementPopulation(site);
+                TryOccupiedMarket(culture, site, population, contactFreight);
+            }
+        }
+
+        private void SupplyAndOperateDistrictPorts(PlanetsSocieties culture)
+        {
+            var sites = culture.Settlements;
+            // Established commerce brings a mill's finished instruments to other communities.
+            // Finance both home and foreign terminals. Previously trained technicians can operate
+            // them even while the supplying mill takes a different order or temporarily closes.
+            foreach (var site in sites)
+            {
+                var hub = site.Industry;
+                if (site.LocalLevel < 3 || !hub.HasPortStock || hub.RecordedTrades == 0 && hub.RegionalPort == null) continue;
+                PlanetsIndustry.SendReplacementOrder(hub, hub);
+                PlanetsIndustry.SupplyDistrict(hub, hub, site.Apprentices / site.Stock);
+                foreach (int next in neighbors[site.Region])
+                {
+                    var town = culture.SiteInRegion(site, next);
+                    if (town?.Industry.RegionalPort?.Supplier != site.Region || town.LocalLevel < 3) continue;
+                    PlanetsIndustry.SendReplacementOrder(hub, town.Industry);
+                }
+                foreach (var receipt in hub.Shipments())
+                {
+                    var town = culture.SiteInRegion(site, receipt.Peer);
+                    if (town == null || town.LocalLevel < 3 || town.Stock <= 0) continue;
+                    PlanetsIndustry.SupplyDistrict(hub, town.Industry, town.Apprentices / town.Stock);
+                }
+            }
+            foreach (var site in sites)
+            {
+                if (site.LocalLevel < 3 || site.Industry.RegionalPort == null) continue;
+                foreach (int next in neighbors[site.Region])
+                {
+                    if (next <= site.Region) continue;
+                    var town = culture.SiteInRegion(site, next);
+                    if (town != null && town.LocalLevel >= 3)
+                        PlanetsIndustry.OperateDistrictLink(site.Industry, town.Industry);
+                }
+            }
+        }
+
+        private void RecordSettlementLevels(PlanetsSocieties culture)
+        {
+            culture.CurrentLevel = 0;
+            foreach (var site in culture.Settlements)
+            {
+                if (site.Industry.MachineOutput > 0)
+                {
+                    site.FoodPress ??= new PlanetsFoodPress();
+                    site.FoodPress.Order(site, year, founderStock);
+                }
+                int higher = site.LocalLevel < 3 ? 0 : site.Industry.Finish();
+                int level = Math.Max(site.LocalLevel, higher);
+                if (level != site.CurrentLevel)
+                    culture.Report(year, site, level, DescribeChange(site, level));
+                culture.CurrentLevel = Math.Max(culture.CurrentLevel, level);
+                if (site.Industry.Records != null) culture.ObserveMarket(year, site);
+            }
+        }
+
+        private void HireForagingMentors(PlanetsSocieties culture)
+        {
+            foreach (var lab in culture.Settlements)
+            {
+                if (lab.Industry.ConfirmedPredictions < 2 || lab.Industry.Experiments <= 0 || lab.Reserve <= 0 ||
+                    (lab.LearnedForaging?.SkilledShare ?? 0) > .03) continue;
+                var animals = SettlementPopulation(lab);
+                foreach (int adjacent in neighbors[lab.Region])
+                {
+                    var from = culture.SiteInRegion(lab, adjacent);
+                    if (from?.LearnedForaging == null || !animals.Established[adjacent]) continue;
+                    double workers = from.LearnedForaging.OfferMentor(Math.Min(.02 * lab.Stock,
+                        Math.Min(lab.Reserve, Math.Max(0, animals.Stock[adjacent] - founderStock))));
+                    if (workers <= viableStock) continue;
+                    lab.LearnedForaging ??= new PlanetsLearnedForaging();
+                    from.LearnedForaging.SendMentor(lab.LearnedForaging, workers, year);
+                    animals.Stock[adjacent] -= workers; animals.Stock[lab.Region] += workers;
+                    from.Stock = animals.Stock[adjacent]; lab.Stock = animals.Stock[lab.Region];
+                    double delivered = .8 * workers;
+                    lab.Reserve -= workers;
+                    from.Reserve += delivered;
+                    culture.ReportMentorPayment(lab, from, workers, delivered);
+                    break;
+                }
+            }
+        }
+
+        // Four edges are the carrying range of this small expedition. The 4-neighbor
+        // grid has at most 41 distinct cells within that range, including its origin.
+        // A carrier can cross only living conspecific habitat. The first successful
+        // shipment ends the expedition, so a farmer cannot spend its freight repeatedly.
+        // Staffed neighboring markets can buy materials from another species on
+        // land or at a shoreline. A delivery never counts as operating a network.
+        private void TradeLocalWorkshopMaterials(IReadOnlyList<PlanetsSettlement> sites)
+        {
+            Dictionary<int, List<PlanetsSettlement>>? sellers = null;
+            foreach (var buyer in sites)
+            {
+                var order = buyer.Industry;
+                if (buyer.LocalLevel < 3 || order.PhysicalTrades == 0 ||
+                    order.UnfilledConductorOrder <= 0 && order.UnfilledInsulatorOrder <= 0) continue;
+                if (sellers == null)
+                {
+                    sellers = new Dictionary<int, List<PlanetsSettlement>>();
+                    foreach (var site in sites)
+                    {
+                        var stock = site.Industry.Metalworking;
+                        if (stock == null || site.LocalLevel < 3 || site.Industry.PhysicalTrades == 0) continue;
+                        if (!sellers.TryGetValue(site.Region, out var list))
+                            sellers[site.Region] = list = new List<PlanetsSettlement>();
+                        list.Add(site);
+                    }
+                }
+                foreach (int neighbor in neighbors[buyer.Region])
+                {
+                    if (!sellers.TryGetValue(neighbor, out var markets)) continue;
+                    foreach (var seller in markets)
+                    {
+                        if (seller.SpeciesId != buyer.SpeciesId)
+                            PlanetsIndustry.FillElectricalOrders(seller.Industry, order, 1);
+                        PlanetsIndustry.QuoteShoreMaterials(seller.Industry, order, year);
+                    }
+                }
+            }
+        }
+
+        private void TryOccupiedMarket(PlanetsSocieties culture, PlanetsSettlement home,
+            FoodWebPopulation population, Dictionary<PlanetsIndustry, double>? contactFreight)
+        {
+            const int carryingRange = 4;
+            Span<int> visited = stackalloc int[1 + 2 * carryingRange * (carryingRange + 1)];
+            int start = 0, count = 1;
+            visited[0] = home.Region;
+            for (int distance = 1; distance <= carryingRange; distance++)
+            {
+                int end = count;
+                for (int i = start; i < end; i++)
+                    foreach (int next in neighbors[visited[i]])
+                    {
+                        if (!population.Established[next] || visited.Slice(0, count).IndexOf(next) >= 0) continue;
+                        visited[count++] = next;
+                        if (distance == 1) continue;
+                        var partner = culture.SiteInRegion(home, next);
+                        if (partner == null || partner.LocalLevel < 3 || partner.Labor <= 0) continue;
+                        PlanetsIndustry.ExchangeCargo(home.Industry, partner.Industry, distance,
+                            contactFreight?.GetValueOrDefault(home.Industry) ?? 0,
+                            contactFreight?.GetValueOrDefault(partner.Industry) ?? 0);
+                        if (home.Industry.PhysicalTrades > 0) return;
+                    }
+                if (count == end) return;
+                start = end;
+            }
+        }
+
+        private static string DescribeChange(PlanetsSettlement site, int level)
+        {
+            if (site.WorkingToolUses >= 2 && level > site.CurrentLevel)
+            {
+                if (level == 1) return "Residents repeatedly shaped tools and used them to pry open food.";
+                if (level == 2) return "Experienced gatherers taught helpers to work the same patch together; the food paid for their work.";
+                if (level == 3) return site.ManagedCrop
+                    ? "Tended food plants yielded repeated harvests and residents stored surplus rations."
+                    : "Enclosed grazers fed on local plants and supplied repeated harvests and stored rations.";
+            }
+            if (level < site.CurrentLevel)
+            {
+                if (level == 0 && site.WorkingToolUses >= 2)
+                    return "The residents could no longer obtain enough food from their tools, team work, or managed food supply.";
+                if (level == 1)
+                    return site.TrainedHelpers < .002 * site.Stock
+                        ? "Too few trained helpers remained to work as a team."
+                        : "The team no longer earned its working costs through a coordinated hunt or the managed nursery.";
+                if (level == 2) return site.ManagedHarvest <= 0 ? "The managed nursery supplied no harvest this interval."
+                    : "The harvest and stored rations could no longer support a permanent settlement.";
+                if (level == 3)
+                {
+                    if (site.Labor <= 0) return "Food consumption left no available labor to ship cargo.";
+                    return site.Industry.PhysicalTrades > 0
+                        ? "Neighbors bartered, but the communities could not maintain a shared written account of the exchange."
+                        : "No cargo crossed a working trade route this interval.";
+                }
+                if (level == 4) return "Trade continued, but the shared works fell below operating capacity.";
+                if (level == 5) return "The settlement maintained public works but could no longer reproduce its instrument measurements.";
+                if (level == 6 && site.Industry.Design?.HasBuilders != true)
+                    return "The workshop could no longer reproduce and fit its mill design with local workers and tools.";
+                if (level == 6 && site.Industry.Maintenance is { MillPartsRequired: > 0, PartsInstalled: <= 0 } service
+                    && site.Industry.PowerGenerated > 0)
+                    return service.Specialists <= 0 ? "The mill had no qualified specialists to service its worn bearings."
+                        : "The workshop could not fit enough replacement bearings to run the mill.";
+                if (level == 6 && site.Industry.PowerGenerated <= 0)
+                {
+                    if (site.Industry.UnfilledInsulatorOrder > 0)
+                        return "The submerged workshop could not get enough watertight insulation for its generator.";
+                    if (site.Industry.UnfilledConductorOrder > 0)
+                        return "The workshop lacked conductive metal to build or replace its generator.";
+                }
+                if (level == 6) return site.Industry.PowerGenerated <= 0 ? "The settlement generated no power for its industry."
+                    : "The machine output fell below operating capacity.";
+                if (level == 7 && site.Industry.Precision is { } bench)
+                {
+                    if (bench.Status == "contact outside fit tolerance")
+                        return "The mill kept running, but the workshop's new contacts did not fit the control socket.";
+                    if (bench.Status == "no trained successor")
+                        return "The mill kept running, but no trained successor could fit the electronic controls.";
+                }
+                if (level == 7) return "The machines kept working but precision electronics supplied no usable readings.";
+                if (level == 8 && site.Industry.Maintenance is { AttemptedNetworkSupply: true } port)
+                    return port.NetworkShortage == null ? "The other port could not supply its end of the link."
+                        : "The link could not be serviced because this port ran short of " + port.NetworkShortage + ".";
+                if (level == 8) return site.Industry.ComputerOperations <= 0
+                    ? "Electronics were active, but the local computer processed no data."
+                    : "The local computer operated, but no packet was exchanged with a powered peer.";
+            }
+            return level switch
+            {
+                1 => "Local residents practiced tool use.",
+                2 => site.ManagedHarvest > 0 && site.CooperativeCatch * GrazingYield <= site.CooperativeCost
+                    ? "Trained workers cooperated in a productive nursery, retaining the coordination learned by flushers and catchers."
+                    : "Trained flushers and catchers repeated a coordinated hunt that paid both workers' costs.",
+                3 => "Managed grazers produced repeated harvests and the settlement stored surplus food.",
+                4 => "Trained trading partners recorded a new exchange. At least one had used an earlier supplier tally to fill a shortage.",
+                5 => "The settlement supplied and maintained shared public works.",
+                6 => "Local instruments and repeat measurements supported a tested prediction.",
+                7 => "A later crew reproduced the taught hoist design, fitted a mill coupling, and a powered mill processed ore.",
+                8 => "A successor learned the master gauge, fitted contacts to a different socket, and powered a working sensor.",
+                9 => "Two settlements delivered replacement contacts, powered both ends of their link, and exchanged computer messages.",
+                _ => "A working capability changed."
+            };
+        }
+    }
+}

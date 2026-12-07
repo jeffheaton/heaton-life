@@ -123,6 +123,30 @@ heaton-life                        # or: python -m heaton_life.playground
 Space plays and pauses, N steps once, R resets, and Ctrl+S saves a PNG. Every system's
 parameters can be changed while it runs.
 
+# Planets
+
+Use `PlanetsSession.create("solar-earth", 20005)` to start a planet at age zero. Advance the clock to follow species, settlements, and technology. Python and .NET can reopen each other’s saved worlds. [Planets API guide](../docs/planet-integration/planets.md)
+
+All catalog starts use one simulation. `load_starter("earth-modern")` opens the
+2026 survey with its regional human census, operating workshops and network.
+`load_relic()` opens Copper Basin with the ecology and ruins recorded there.
+Regional counts add up to species and world totals. The historical survey anchors
+its counted species. For other animals, regional food-web stock and body size
+determine how many individuals the habitat can support. Microbes, algae, fungi and
+plants retain species counts and biomass.
+
+```sh
+python -m heaton_life.planet starters
+python -m heaton_life.planet play --starter earth-modern
+python -m heaton_life.planet run --starter solar-earth --seed 20005 --until 4540000000 --out runs/earth
+python -m heaton_life.planet inspect runs/earth/checkpoint.json --cell 477
+```
+
+`run`, `resume`, `asteroid-impact` and `rewind` write a portable checkpoint
+and a population and technology summary in the output directory.
+The explicitly named `research` command provides the archived experiments and
+their original numbered-model checkpoints.
+
 # Helpful Links
 
 - [Intro notebook](https://colab.research.google.com/github/jeffheaton/heaton-life/blob/main/python/examples/heaton_life_intro.ipynb) — the capabilities above, runnable in Colab

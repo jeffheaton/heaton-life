@@ -1,0 +1,288 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "opening_year": 4540000000,
+  "region": 5665,
+  "disaster": "megadrought",
+  "setting": 0,
+  "opening": [
+    {
+      "id": 1,
+      "name": "Americas",
+      "settlements": 642
+    },
+    {
+      "id": 2,
+      "name": "East Asia & Pacific",
+      "settlements": 412
+    },
+    {
+      "id": 3,
+      "name": "Africa",
+      "settlements": 475
+    },
+    {
+      "id": 4,
+      "name": "South Asia",
+      "settlements": 115
+    },
+    {
+      "id": 5,
+      "name": "West & Central Asia",
+      "settlements": 132
+    },
+    {
+      "id": 6,
+      "name": "Europe",
+      "settlements": 391
+    }
+  ],
+  "observations": [
+    {
+      "years": 1,
+      "inhabitants": 3559829,
+      "food": 0.705771070394407,
+      "domestic": 0,
+      "foreign": 0
+    },
+    {
+      "years": 10,
+      "inhabitants": 3548117,
+      "food": 0.55,
+      "domestic": 4,
+      "foreign": 3
+    },
+    {
+      "years": 20,
+      "inhabitants": 3531131,
+      "food": 0.55,
+      "domestic": 6,
+      "foreign": 6
+    },
+    {
+      "years": 40,
+      "inhabitants": 3512863,
+      "food": 0.6024848846322671,
+      "domestic": 16,
+      "foreign": 11
+    }
+  ],
+  "deliveries": [
+    {
+      "year": 4540000005,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 2.5734859672067274e-08
+    },
+    {
+      "year": 4540000006,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 3.3179407789598855e-08
+    },
+    {
+      "year": 4540000007,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 1.0898697453482509e-08
+    },
+    {
+      "year": 4540000007,
+      "from_region": 5666,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 9.591201923186205e-09
+    },
+    {
+      "year": 4540000007,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 1.2745577053718018e-08
+    },
+    {
+      "year": 4540000008,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 3.303455460943701e-08
+    },
+    {
+      "year": 4540000009,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 1.199786100599839e-08
+    },
+    {
+      "year": 4540000018,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 2.0765901052426471e-10
+    },
+    {
+      "year": 4540000019,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 2.1801724157771147e-09
+    },
+    {
+      "year": 4540000019,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 4.202906093990945e-09
+    },
+    {
+      "year": 4540000020,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 3.3988285052727365e-09
+    },
+    {
+      "year": 4540000020,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 5.693762962953439e-09
+    },
+    {
+      "year": 4540000021,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 4.339868112165509e-09
+    },
+    {
+      "year": 4540000021,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 7.270205096496266e-09
+    },
+    {
+      "year": 4540000022,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 5.328860141034052e-09
+    },
+    {
+      "year": 4540000022,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 8.926977768577886e-09
+    },
+    {
+      "year": 4540000023,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 6.362958859136439e-09
+    },
+    {
+      "year": 4540000023,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 7.30743030840176e-09
+    },
+    {
+      "year": 4540000024,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 7.439584703898013e-09
+    },
+    {
+      "year": 4540000024,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 4.404469222104017e-09
+    },
+    {
+      "year": 4540000025,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 8.556402070060232e-09
+    },
+    {
+      "year": 4540000025,
+      "from_region": 5664,
+      "to_region": 5665,
+      "from_civilization_id": 4,
+      "to_civilization_id": 2,
+      "food": 1.425193094011542e-09
+    },
+    {
+      "year": 4540000026,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 8.085843366495139e-09
+    },
+    {
+      "year": 4540000027,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 6.159266058308323e-09
+    },
+    {
+      "year": 4540000028,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 4.204012532740929e-09
+    },
+    {
+      "year": 4540000029,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 2.2219520506553115e-09
+    },
+    {
+      "year": 4540000030,
+      "from_region": 5537,
+      "to_region": 5665,
+      "from_civilization_id": 2,
+      "to_civilization_id": 2,
+      "food": 2.1470644705132092e-10
+    }
+  ]
+}

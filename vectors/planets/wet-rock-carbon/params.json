@@ -1,0 +1,9 @@
+{
+  "starter": "solar-earth",
+  "seed": 20005,
+  "age_myr": 4540,
+  "original_ppm": 1033.6885339881271,
+  "original_mean_c": -11.82274931444482,
+  "calibrated_ppm": 18730.961638915953,
+  "calibrated_mean_c": 4.8954567591648015
+}

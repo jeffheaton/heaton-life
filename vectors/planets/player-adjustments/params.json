@@ -1,0 +1,78 @@
+{
+  "starter": "earth-modern",
+  "seed": 23,
+  "target_region": 6186,
+  "target_species": 3000021,
+  "recipient_name": "Coastal stores",
+  "actions": [
+    {
+      "kind": "adjust_water",
+      "percent": -20,
+      "before": 2.599958984,
+      "after": 2.0799671872000003
+    },
+    {
+      "kind": "adjust_sunlight",
+      "percent": 10,
+      "before": 1.0,
+      "after": 1.1
+    },
+    {
+      "kind": "adjust_sunlight",
+      "percent": -20,
+      "before": 1.1,
+      "after": 0.8800000000000001,
+      "duration_years": 5
+    },
+    {
+      "kind": "gift_ore",
+      "percent": 25,
+      "before": 0.5,
+      "after": 0.75
+    },
+    {
+      "kind": "gift_spare_parts",
+      "percent": 10,
+      "before": 0.0,
+      "after": 0.1
+    },
+    {
+      "kind": "gift_food",
+      "percent": 20,
+      "before": 0.8,
+      "after": 1.0
+    }
+  ],
+  "checkpoints": [
+    {
+      "year": 4540000000,
+      "sunlight": 1.0,
+      "water": 2.599958984,
+      "temperature": 287.95003115532336,
+      "wet_regions": 5783,
+      "food": 0.8,
+      "ore": 0.5,
+      "spare_parts": 0.0
+    },
+    {
+      "year": 4540000000,
+      "sunlight": 0.8800000000000001,
+      "water": 2.0799671872000003,
+      "temperature": 280.68455126627373,
+      "wet_regions": 5380,
+      "food": 1.0,
+      "ore": 0.75,
+      "spare_parts": 0.1
+    },
+    {
+      "year": 4540000005,
+      "sunlight": 1.1,
+      "water": 2.0799671872000003,
+      "temperature": 293.5201555535057,
+      "wet_regions": 5380,
+      "food": 0.8415521915720565,
+      "ore": 0.75,
+      "spare_parts": 0.1
+    }
+  ]
+}

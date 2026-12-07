@@ -1,0 +1,94 @@
+{
+  "description": "Age-zero Solar Earth, terrain 77003, through 4.54 billion years. Fixed controls reproduce the accepted original archive. Early drift samples without an explicit profile use plate-drift-v1. Explicit plate-drift-v2 samples exercise the corrected rule for cities and their connections. Digests cover milestone and technology dates, all groups, qualifying species and dates, and service at the cutoff.",
+  "archive_sha256": "58a485a63a995d9f2127e3da17c27b2a840c768fcc605ca0f9597bd8f8079f85",
+  "fixed_controls_sha256": "6c9316e95dc11f4367fbca87d850f5031f41e979cdb463963a4cb5734f77382c",
+  "sample": [
+    {
+      "seed": 20005,
+      "arm": "fixed",
+      "qualified_groups": [
+        "Amphibians",
+        "Invertebrates",
+        "Mammals",
+        "Reptiles"
+      ],
+      "closures": 0,
+      "history_sha256": "f3d690109927d9adb18c86d405cdc4998ab3d962f39a16915422fff8ec36c491"
+    },
+    {
+      "seed": 20005,
+      "arm": "drift",
+      "qualified_groups": [
+        "Birds",
+        "Reptiles"
+      ],
+      "closures": 31,
+      "history_sha256": "57e7030181b0469df995efa491c536463b964f7459aa38d04ef7d56ea22f9bd5"
+    },
+    {
+      "seed": 20007,
+      "arm": "fixed",
+      "qualified_groups": [
+        "Invertebrates"
+      ],
+      "closures": 0,
+      "history_sha256": "a98dd8202c75f1408cc2137005c27e97c5ae4c30e04bfa2cf734ddd330e495f9"
+    },
+    {
+      "seed": 20007,
+      "arm": "drift",
+      "qualified_groups": [],
+      "closures": 0,
+      "history_sha256": "cbce7e7ad1a628eeeac36d80ba11347ff3cefa43f471ae2420a98404efa78065"
+    },
+    {
+      "seed": 20088,
+      "arm": "fixed",
+      "qualified_groups": [],
+      "closures": 0,
+      "history_sha256": "a0accbf38567009f065e90bc4e92f1f304e52097089013f463639180ea5e5901"
+    },
+    {
+      "seed": 20088,
+      "arm": "drift",
+      "qualified_groups": [
+        "Amphibians",
+        "Invertebrates"
+      ],
+      "closures": 41,
+      "history_sha256": "f7038fb6bc1c32b34a851180798879b2207f6aa4d3fb57abbe338d112fea0141"
+    },
+    {
+      "seed": 20005,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [
+        "Reptiles"
+      ],
+      "closures": 33,
+      "history_sha256": "d70fb5e8f0ca0fd7bee149896384cba5484150e32b6298dc55771e6ad1efac89"
+    },
+    {
+      "seed": 20007,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [
+        "Birds"
+      ],
+      "closures": 2,
+      "history_sha256": "5e59739c368831572071ffff2752d3c6849451340bfa8dec6aec26a5d9bddd3c"
+    },
+    {
+      "seed": 20088,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [
+        "Amphibians",
+        "Invertebrates",
+        "Reptiles"
+      ],
+      "closures": 43,
+      "history_sha256": "b9f9e361f285c3c1f0336eb1c99e7621716e862522bdd97523c318c635608b00"
+    }
+  ]
+}

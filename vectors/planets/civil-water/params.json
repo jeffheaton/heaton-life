@@ -1,0 +1,211 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "region": 5665,
+  "species_id": 3000021,
+  "food_supplier": 6186,
+  "first_need": 1,
+  "duration": 40,
+  "flows": [
+    {
+      "year": 2,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.14496388070450755,
+      "source_before": 0.5798555228180302,
+      "source_after": 0.43489164211352266,
+      "target_before": 0.22446020238117295,
+      "target_after": 0.36942408308568053,
+      "active": true
+    },
+    {
+      "year": 2,
+      "from_region": 5666,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.03057591691431949,
+      "source_before": 0.5798555228180302,
+      "source_after": 0.5492796059037107,
+      "target_before": 0.36942408308568053,
+      "target_after": 0.4,
+      "active": true
+    },
+    {
+      "year": 3,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.14730200781264474,
+      "source_before": 0.589208031250579,
+      "source_after": 0.4419060234379342,
+      "target_before": 0.24316521924627063,
+      "target_after": 0.39046722705891534,
+      "active": true
+    },
+    {
+      "year": 3,
+      "from_region": 5666,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.009532772941084677,
+      "source_before": 0.589208031250579,
+      "source_after": 0.5796752583094943,
+      "target_before": 0.39046722705891534,
+      "target_after": 0.4,
+      "active": true
+    },
+    {
+      "year": 4,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.13812976388863163,
+      "source_before": 0.5985605396831278,
+      "source_after": 0.4604307757944962,
+      "target_before": 0.2618702361113684,
+      "target_after": 0.4,
+      "active": true
+    },
+    {
+      "year": 4,
+      "from_region": 5666,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.0,
+      "source_before": 0.5985605396831278,
+      "source_after": 0.5985605396831278,
+      "target_before": 0.4,
+      "target_after": 0.4,
+      "active": false
+    },
+    {
+      "year": 5,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.1194247470235339,
+      "source_before": 0.6079130481156767,
+      "source_after": 0.4884883010921428,
+      "target_before": 0.2805752529764661,
+      "target_after": 0.4,
+      "active": true
+    },
+    {
+      "year": 6,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.1007197301584361,
+      "source_before": 0.6172655565482256,
+      "source_after": 0.5165458263897895,
+      "target_before": 0.2992802698415639,
+      "target_after": 0.4,
+      "active": true
+    },
+    {
+      "year": 7,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.08201471329333831,
+      "source_before": 0.6266180649807744,
+      "source_after": 0.5446033516874361,
+      "target_before": 0.3179852867066617,
+      "target_after": 0.4,
+      "active": true
+    },
+    {
+      "year": 8,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.06330969642824069,
+      "source_before": 0.6359705734133234,
+      "source_after": 0.5726608769850827,
+      "target_before": 0.33669030357175933,
+      "target_after": 0.4,
+      "active": true
+    },
+    {
+      "year": 9,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.0446046795631429,
+      "source_before": 0.6453230818458723,
+      "source_after": 0.6007184022827294,
+      "target_before": 0.3553953204368571,
+      "target_after": 0.4,
+      "active": true
+    },
+    {
+      "year": 10,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.025899662698045167,
+      "source_before": 0.6546755902784211,
+      "source_after": 0.6287759275803759,
+      "target_before": 0.37410033730195486,
+      "target_after": 0.4,
+      "active": true
+    },
+    {
+      "year": 11,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.007194645832947266,
+      "source_before": 0.66402809871097,
+      "source_after": 0.6568334528780227,
+      "target_before": 0.39280535416705276,
+      "target_after": 0.4,
+      "active": true
+    },
+    {
+      "year": 12,
+      "from_region": 5537,
+      "to_region": 5665,
+      "civilization_id": 2,
+      "amount": 0.0,
+      "source_before": 0.6733806071435189,
+      "source_after": 0.6733806071435189,
+      "target_before": 0.4115103710321505,
+      "target_after": 0.4115103710321505,
+      "active": false
+    }
+  ],
+  "observations": [
+    {
+      "year": 0,
+      "drought_residents": 3909167,
+      "food_route_residents": 3909167
+    },
+    {
+      "year": 1,
+      "drought_residents": 3559829,
+      "food_route_residents": 3559829
+    },
+    {
+      "year": 2,
+      "drought_residents": 3567032,
+      "food_route_residents": 3577965
+    },
+    {
+      "year": 10,
+      "drought_residents": 3548117,
+      "food_route_residents": 3745457
+    },
+    {
+      "year": 12,
+      "drought_residents": 3544616,
+      "food_route_residents": 3782877
+    },
+    {
+      "year": 40,
+      "drought_residents": 3512863,
+      "food_route_residents": 4171836
+    }
+  ]
+}

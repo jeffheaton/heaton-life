@@ -159,6 +159,10 @@ SelfCheck.Result[] results = SelfCheck.RunAll();
 bool deepZoomSafe = SelfCheck.Passed(results, SelfCheckScope.T1 | SelfCheckScope.T2);
 ```
 
+# Planets
+
+Use `PlanetsSession.Create("solar-earth", 20005)` to start a planet at age zero. Advance the clock to follow species, settlements, and technology. Python and .NET can reopen each other’s saved worlds. [Planets API guide](../docs/planet-integration/planets.md)
+
 # Helpful Links
 
 - [Repository](https://github.com/jeffheaton/heaton-life) — specifications, conformance vectors, and the Python implementation

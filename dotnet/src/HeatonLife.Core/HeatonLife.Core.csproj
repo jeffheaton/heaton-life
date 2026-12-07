@@ -36,6 +36,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The two hosts share the exact starter records. Large relics are NuGet content
+         alongside the client, so the Unity DLL stays small and can load an asset stream. -->
+    <EmbeddedResource Include="../../../python/src/heaton_life/planet/data/starters.json;../../../python/src/heaton_life/planet/data/earths.json;../../../python/src/heaton_life/planet/data/copper-surveys.json;../../../python/src/heaton_life/planet/data/solar-system.json;../../../python/src/heaton_life/planet/data/relics.json"
+                      LogicalName="HeatonLife.Planet.Data.%(Filename)%(Extension)" />
+    <None Include="../../../python/src/heaton_life/planet/data/*.json.gz"
+          Link="HeatonLife.Planet.Data/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
+          Pack="true" PackagePath="contentFiles/any/any/HeatonLife.Planet.Data/" PackageCopyToOutput="true" />
     <!-- The rule-table starter set (spec/ruletable.md): the Python package's files, one copy. -->
     <EmbeddedResource Include="../../../python/src/heaton_life/ca/rules/*.rule;../../../python/src/heaton_life/ca/rules/*.rle"
                       LogicalName="HeatonLife.Rules.%(Filename)%(Extension)" />

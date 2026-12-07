@@ -1,0 +1,294 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "region": 1969,
+  "setting": 0,
+  "duration_years": 40,
+  "origin": 1969,
+  "neighbor": 1968,
+  "outside": 0,
+  "exposure": {
+    "1841": 0.5,
+    "1968": 0.5,
+    "1969": 1.0,
+    "1970": 0.5,
+    "2097": 0.5
+  },
+  "opening_plant_biomass": {
+    "1841": 1.2207031249999997e-05,
+    "1968": 1.2207031249999997e-05,
+    "1969": 2.89306640625e-05,
+    "1970": 1.2207031249999997e-05,
+    "2097": 1.2013753255208332e-05
+  },
+  "observations": [
+    {
+      "offset": 0,
+      "origin_stress": 0.0,
+      "origin_drawdown_km": 0.0,
+      "neighbor_stress": 0.0,
+      "neighbor_drawdown_km": 0.0,
+      "origin_plant_biomass": 2.89306640625e-05,
+      "neighbor_plant_biomass": 1.2207031249999997e-05
+    },
+    {
+      "offset": 1,
+      "origin_stress": 0.1975,
+      "origin_drawdown_km": 0.00079,
+      "neighbor_stress": 0.09875,
+      "neighbor_drawdown_km": 0.000395,
+      "origin_plant_biomass": 2.5697714881672686e-05,
+      "neighbor_plant_biomass": 1.1504774437523706e-05
+    },
+    {
+      "offset": 5,
+      "origin_stress": 0.563544921875,
+      "origin_drawdown_km": 0.0031819401984000003,
+      "neighbor_stress": 0.2817724609375,
+      "neighbor_drawdown_km": 0.0015909700992000001,
+      "origin_plant_biomass": 1.6484195490872646e-05,
+      "neighbor_plant_biomass": 9.214350610217375e-06
+    },
+    {
+      "offset": 15,
+      "origin_stress": 0.5583737889211624,
+      "origin_drawdown_km": 0.0055281337470873375,
+      "neighbor_stress": 0.2791868944605812,
+      "neighbor_drawdown_km": 0.0027640668735436687,
+      "origin_plant_biomass": 6.701973751821611e-06,
+      "neighbor_plant_biomass": 5.875329347987863e-06
+    },
+    {
+      "offset": 20,
+      "origin_stress": 0.4672410456131274,
+      "origin_drawdown_km": 0.0055469867208836465,
+      "neighbor_stress": 0.2336205228065637,
+      "neighbor_drawdown_km": 0.0027734933604418232,
+      "origin_plant_biomass": 4.782206605043458e-06,
+      "neighbor_plant_biomass": 4.96300854175536e-06
+    },
+    {
+      "offset": 39,
+      "origin_stress": 0.08998833436121251,
+      "origin_drawdown_km": 0.0027468834324815097,
+      "neighbor_stress": 0.044994167180606254,
+      "neighbor_drawdown_km": 0.0013734417162407548,
+      "origin_plant_biomass": 2.6284703810739514e-06,
+      "neighbor_plant_biomass": 3.67944570682605e-06
+    },
+    {
+      "offset": 40,
+      "origin_stress": 0.06999125077090937,
+      "origin_drawdown_km": 0.002537132757882989,
+      "neighbor_stress": 0.034995625385454684,
+      "neighbor_drawdown_km": 0.0012685663789414946,
+      "origin_plant_biomass": 2.624530631053559e-06,
+      "neighbor_plant_biomass": 3.6766871571313733e-06
+    },
+    {
+      "offset": 42,
+      "origin_stress": 0.03937007855863652,
+      "origin_drawdown_km": 0.002147429166272162,
+      "neighbor_stress": 0.01968503927931826,
+      "neighbor_drawdown_km": 0.001073714583136081,
+      "origin_plant_biomass": 4.782206605043456e-06,
+      "neighbor_plant_biomass": 5.507741844631373e-06
+    },
+    {
+      "offset": 45,
+      "origin_stress": 0.016609251891924783,
+      "origin_drawdown_km": 0.0016721773226261376,
+      "neighbor_stress": 0.008304625945962391,
+      "neighbor_drawdown_km": 0.0008360886613130688,
+      "origin_plant_biomass": 1.0749870714886902e-05,
+      "neighbor_plant_biomass": 8.254323875881373e-06
+    },
+    {
+      "offset": 50,
+      "origin_stress": 0.0039414533298219945,
+      "origin_drawdown_km": 0.0011021011768569328,
+      "neighbor_stress": 0.0019707266649109973,
+      "neighbor_drawdown_km": 0.0005510505884284664,
+      "origin_plant_biomass": 2.1598869738324403e-05,
+      "neighbor_plant_biomass": 1.2207031249999997e-05
+    },
+    {
+      "offset": 60,
+      "origin_stress": 0.00022195709006563085,
+      "origin_drawdown_km": 0.0004787400266129291,
+      "neighbor_stress": 0.00011097854503281542,
+      "neighbor_drawdown_km": 0.00023937001330646455,
+      "origin_plant_biomass": 2.89306640625e-05,
+      "neighbor_plant_biomass": 1.2207031249999997e-05
+    },
+    {
+      "offset": 80,
+      "origin_stress": 0.0,
+      "origin_drawdown_km": 9.033504942507949e-05,
+      "neighbor_stress": 0.0,
+      "neighbor_drawdown_km": 4.5167524712539744e-05,
+      "origin_plant_biomass": 2.89306640625e-05,
+      "neighbor_plant_biomass": 1.2207031249999997e-05
+    },
+    {
+      "offset": 100,
+      "origin_stress": 0.0,
+      "origin_drawdown_km": 1.7045621216104037e-05,
+      "neighbor_stress": 0.0,
+      "neighbor_drawdown_km": 0.0,
+      "origin_plant_biomass": 2.89306640625e-05,
+      "neighbor_plant_biomass": 1.2207031249999997e-05
+    },
+    {
+      "offset": 200,
+      "origin_stress": 0.0,
+      "origin_drawdown_km": 0.0,
+      "neighbor_stress": 0.0,
+      "neighbor_drawdown_km": 0.0,
+      "origin_plant_biomass": 2.89306640625e-05,
+      "neighbor_plant_biomass": 1.2207031249999997e-05
+    }
+  ],
+  "lakes": [
+    {
+      "name": "ocean across the seam; enclosed and diagonal ponds",
+      "width": 8,
+      "height": 3,
+      "surface_water": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "lake_components": [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        13,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "equal water bodies choose first as ocean",
+      "width": 7,
+      "height": 1,
+      "surface_water": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "lake_components": [
+        0,
+        0,
+        0,
+        0,
+        5,
+        5,
+        0
+      ]
+    },
+    {
+      "name": "dry planet",
+      "width": 3,
+      "height": 2,
+      "surface_water": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "lake_components": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "polar rows stay apart",
+      "width": 5,
+      "height": 3,
+      "surface_water": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "lake_components": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        11,
+        11,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

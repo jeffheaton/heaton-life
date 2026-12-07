@@ -1,0 +1,159 @@
+{
+  "starter": "earth-modern",
+  "seed": 1,
+  "duration": 40,
+  "source": 5665,
+  "target": 5664,
+  "outside": 5793,
+  "cases": [
+    {
+      "name": "no-contact",
+      "drought": false,
+      "trade": false,
+      "events": [],
+      "rights": [],
+      "populations": [
+        4246727,
+        83283047,
+        8188207
+      ]
+    },
+    {
+      "name": "canal",
+      "drought": true,
+      "trade": false,
+      "events": [],
+      "rights": [],
+      "populations": [
+        395318,
+        25543682,
+        6456176
+      ]
+    },
+    {
+      "name": "food-route",
+      "drought": true,
+      "trade": true,
+      "events": [
+        {
+          "year": 1,
+          "phase": "agreement",
+          "reason": "charter_signed",
+          "region": 5665,
+          "term": "charter",
+          "claimant": 0,
+          "controller": 0,
+          "guarantor": 0
+        },
+        {
+          "year": 17,
+          "phase": "agreement",
+          "reason": "integrated",
+          "region": 5665,
+          "term": "integration",
+          "claimant": 0,
+          "controller": 0,
+          "guarantor": 0
+        }
+      ],
+      "rights": [
+        {
+          "region": 5665,
+          "term": "integration",
+          "claimant": 0,
+          "controller": 0,
+          "guarantor": 0,
+          "trust": 3,
+          "grievance": 0
+        }
+      ],
+      "populations": [
+        453198,
+        24381290,
+        6492061
+      ]
+    }
+  ],
+  "generated": {
+    "starter": "solar-earth",
+    "seed": 20012,
+    "end": 1953000000,
+    "region": 569,
+    "first": 11,
+    "second": 31,
+    "events": [
+      {
+        "year": 1950000000,
+        "phase": "dispute",
+        "reason": "overlapping_claim",
+        "term": "contested",
+        "claimant": 11,
+        "controller": 0
+      },
+      {
+        "year": 1950000002,
+        "phase": "clash",
+        "reason": "persistent_claim",
+        "term": "contested",
+        "claimant": 11,
+        "controller": 0
+      },
+      {
+        "year": 1950000005,
+        "phase": "war",
+        "reason": "failed_talks",
+        "term": "contested",
+        "claimant": 11,
+        "controller": 0
+      },
+      {
+        "year": 1950000006,
+        "phase": "war_year",
+        "reason": "continuing_claim",
+        "term": "contested",
+        "claimant": 11,
+        "controller": 0
+      },
+      {
+        "year": 1950000007,
+        "phase": "war_year",
+        "reason": "continuing_claim",
+        "term": "contested",
+        "claimant": 11,
+        "controller": 0
+      },
+      {
+        "year": 1950000008,
+        "phase": "settlement",
+        "reason": "jurisdiction_conceded",
+        "term": "exclusive",
+        "claimant": 11,
+        "controller": 11
+      },
+      {
+        "year": 1950000008,
+        "phase": "ceasefire",
+        "reason": "provisions_exhausted",
+        "term": "exclusive",
+        "claimant": 11,
+        "controller": 11
+      },
+      {
+        "year": 1950000011,
+        "phase": "peace",
+        "reason": "truce_held",
+        "term": "exclusive",
+        "claimant": 11,
+        "controller": 11
+      },
+      {
+        "year": 1953000000,
+        "phase": "settlement",
+        "reason": "joint_control_restored",
+        "term": "charter",
+        "claimant": 31,
+        "controller": 0
+      }
+    ]
+  }
+}

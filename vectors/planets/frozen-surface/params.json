@@ -1,0 +1,15 @@
+{
+  "starter": "solar-earth",
+  "terrain_profile": "plate-drift-v2",
+  "terrain_seed": 77003,
+  "seed": 20005,
+  "age_years": 100000000,
+  "polar_land_regions": [
+    0,
+    1151
+  ],
+  "polar_temperature_k": 236.7319918425437,
+  "land_water_film_km": 0.005,
+  "ocean_region": 57,
+  "ocean_depth_km": 0.16343335234897705
+}

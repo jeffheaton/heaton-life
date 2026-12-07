@@ -1,0 +1,95 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "duration": 40,
+  "source": 5665,
+  "target": 5664,
+  "cases": [
+    {
+      "name": "relief",
+      "relief": true,
+      "drought_centers": [
+        5665
+      ],
+      "decisions": [
+        {
+          "year": 2,
+          "phase": "local",
+          "reason": "domestic_relief",
+          "requester": 5665,
+          "neighbor": -1
+        }
+      ],
+      "regions": [
+        {
+          "region": 5665,
+          "opening": 3909167,
+          "closing": 3512863,
+          "food_deaths": 12141,
+          "water_deaths": 363086,
+          "moved_out": 0,
+          "moved_in": 0
+        },
+        {
+          "region": 5664,
+          "opening": 75552975,
+          "closing": 77348215,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "moved_out": 0,
+          "moved_in": 0
+        }
+      ]
+    },
+    {
+      "name": "without-relief",
+      "relief": false,
+      "drought_centers": [
+        5665
+      ],
+      "decisions": [
+        {
+          "year": 2,
+          "phase": "request",
+          "reason": "unmet_need",
+          "requester": 5665,
+          "neighbor": 5664
+        },
+        {
+          "year": 2,
+          "phase": "agreement",
+          "reason": "spare_water",
+          "requester": 5665,
+          "neighbor": 5664
+        },
+        {
+          "year": 12,
+          "phase": "closed",
+          "reason": "supply_restored",
+          "requester": 5665,
+          "neighbor": 5664
+        }
+      ],
+      "regions": [
+        {
+          "region": 5665,
+          "opening": 3909167,
+          "closing": 3433933,
+          "food_deaths": 7336,
+          "water_deaths": 433346,
+          "moved_out": 35583,
+          "moved_in": 0
+        },
+        {
+          "region": 5664,
+          "opening": 75552975,
+          "closing": 77356651,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "moved_out": 0,
+          "moved_in": 0
+        }
+      ]
+    }
+  ]
+}

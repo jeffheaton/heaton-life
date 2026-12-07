@@ -1,0 +1,77 @@
+{
+  "scenario": "earth-modern",
+  "seed": 58104,
+  "region": 7557,
+  "severity": 2,
+  "year": 4540000000,
+  "end_year": 4540000001,
+  "affected_regions": 1998,
+  "settlement_count": 1998,
+  "observations": [
+    {
+      "offset": 0,
+      "powered": 1007,
+      "working_links": 0
+    },
+    {
+      "offset": 1,
+      "powered": 1215,
+      "working_links": 602
+    },
+    {
+      "offset": 2,
+      "powered": 1395,
+      "working_links": 695
+    },
+    {
+      "offset": 3,
+      "powered": 1687,
+      "working_links": 840
+    },
+    {
+      "offset": 5,
+      "powered": 1998,
+      "working_links": 999
+    },
+    {
+      "offset": 10,
+      "powered": 1998,
+      "working_links": 999
+    }
+  ],
+  "aurora_strength": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "sample_settlements": [
+    {
+      "region": 7428,
+      "species_id": 3000021,
+      "civilization_id": 6,
+      "power_before": 0.00030000000000000003,
+      "restored_year": 4540000004
+    },
+    {
+      "region": 7557,
+      "species_id": 3000021,
+      "civilization_id": 6,
+      "power_before": 0.00030000000000000003,
+      "restored_year": 4540000004
+    },
+    {
+      "region": 7685,
+      "species_id": 3000021,
+      "civilization_id": 6,
+      "power_before": 0.00030000000000000003,
+      "restored_year": 4540000004
+    }
+  ],
+  "working_links": [
+    999,
+    0,
+    602
+  ]
+}

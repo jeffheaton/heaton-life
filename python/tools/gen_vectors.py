@@ -512,6 +512,36 @@ def write_rule_cases() -> None:
 
 
 def main() -> None:
+    from gen_planets_vector import (
+        write_planets_adjustments,
+        write_planets_caldera,
+        write_planets_case,
+        write_planets_climate_case,
+        write_planets_crater,
+        write_planets_crossings,
+        write_planets_disaster_settings,
+        write_planets_megadrought,
+        write_planets_population_census,
+        write_planets_snowball_climate,
+        write_planets_solar_storm,
+        write_planets_tsunami,
+        write_planets_wartime_services,
+    )
+
+    write_planets_case(VECTOR_ROOT)
+    write_planets_population_census(VECTOR_ROOT)
+    write_planets_climate_case(VECTOR_ROOT)
+    write_planets_snowball_climate(VECTOR_ROOT)
+    write_planets_crater(VECTOR_ROOT)
+    write_planets_caldera(VECTOR_ROOT)
+    write_planets_tsunami(VECTOR_ROOT)
+    write_planets_megadrought(VECTOR_ROOT)
+    write_planets_solar_storm(VECTOR_ROOT)
+    write_planets_wartime_services(VECTOR_ROOT)
+    write_planets_disaster_settings(VECTOR_ROOT)
+    write_planets_adjustments(VECTOR_ROOT)
+    write_planets_crossings(VECTOR_ROOT)
+
     # -- lifelike ------------------------------------------------------------------
     pattern, _ = rle_decode(GLIDER_RLE)
     glider = LifeLike("B3/S23", size=(16, 16), init=place(pattern, (16, 16), at=(0, 0)))

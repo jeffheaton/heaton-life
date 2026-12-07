@@ -1,0 +1,89 @@
+{
+  "family": "planets",
+  "spec_version": "planets-coastal/28-original-weathering",
+  "tier": "epsilon",
+  "epsilon": {
+    "absolute": 1e-16,
+    "relative": 1e-11
+  },
+  "starter": "solar-earth",
+  "seed": 20001,
+  "steps": [
+    {
+      "advance_to": 0,
+      "strike": [],
+      "reopen": false,
+      "expected": {
+        "age_years": 0,
+        "regions": 1152,
+        "microbial_year": -1,
+        "current_level": 0,
+        "living_species": 0,
+        "impact_regions": [],
+        "biomass": 0.0,
+        "sunlight": 1.0,
+        "cooling_kelvin": 0.0
+      }
+    },
+    {
+      "advance_to": 449999998,
+      "strike": [
+        -1,
+        8
+      ],
+      "reopen": false,
+      "expected": {
+        "age_years": 449999998,
+        "regions": 1152,
+        "microbial_year": 69000000,
+        "current_level": 0,
+        "living_species": 2,
+        "impact_regions": [
+          314,
+          8
+        ],
+        "biomass": 0.7402895340498153,
+        "sunlight": 6.14421235332821e-06,
+        "cooling_kelvin": 0.0
+      }
+    },
+    {
+      "advance_to": 450000004,
+      "strike": [],
+      "reopen": true,
+      "expected": {
+        "age_years": 450000004,
+        "regions": 1152,
+        "microbial_year": 69000000,
+        "current_level": 0,
+        "living_species": 2,
+        "impact_regions": [
+          314,
+          8
+        ],
+        "biomass": 0.31774155554681077,
+        "sunlight": 0.4667176501788361,
+        "cooling_kelvin": 13.081829165449788
+      }
+    },
+    {
+      "advance_to": 450000018,
+      "strike": [],
+      "reopen": false,
+      "expected": {
+        "age_years": 450000018,
+        "regions": 1152,
+        "microbial_year": 69000000,
+        "current_level": 0,
+        "living_species": 2,
+        "impact_regions": [
+          314,
+          8
+        ],
+        "biomass": 0.27234150695452636,
+        "sunlight": 1.0,
+        "cooling_kelvin": 0.0
+      }
+    }
+  ]
+}

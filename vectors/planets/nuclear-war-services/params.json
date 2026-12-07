@@ -1,0 +1,454 @@
+{
+  "scenario": "earth-modern",
+  "seed": 58104,
+  "setting": 0,
+  "year": 4540000000,
+  "end_year": 4540000008,
+  "affected_regions": 2167,
+  "settlement_count": 1998,
+  "working_links_before": 999,
+  "observations": [
+    {
+      "year_offset": 0,
+      "sunlight_loss": 0.45,
+      "spread": 0.25,
+      "powered": 0,
+      "working_links": 0
+    },
+    {
+      "year_offset": 1,
+      "sunlight_loss": 0.39375,
+      "spread": 0.625,
+      "powered": 0,
+      "working_links": 0
+    },
+    {
+      "year_offset": 2,
+      "sunlight_loss": 0.3375,
+      "spread": 1.0,
+      "powered": 0,
+      "working_links": 0
+    },
+    {
+      "year_offset": 3,
+      "sunlight_loss": 0.28125,
+      "spread": 1.0,
+      "powered": 0,
+      "working_links": 0
+    },
+    {
+      "year_offset": 4,
+      "sunlight_loss": 0.225,
+      "spread": 1.0,
+      "powered": 97,
+      "working_links": 0
+    },
+    {
+      "year_offset": 5,
+      "sunlight_loss": 0.16875,
+      "spread": 1.0,
+      "powered": 261,
+      "working_links": 0
+    },
+    {
+      "year_offset": 6,
+      "sunlight_loss": 0.1125,
+      "spread": 1.0,
+      "powered": 702,
+      "working_links": 0
+    },
+    {
+      "year_offset": 7,
+      "sunlight_loss": 0.05625,
+      "spread": 1.0,
+      "powered": 1171,
+      "working_links": 0
+    },
+    {
+      "year_offset": 8,
+      "sunlight_loss": 0.0,
+      "spread": 0.0,
+      "powered": 1393,
+      "working_links": 0
+    }
+  ],
+  "sample_settlements": [
+    {
+      "region": 7427,
+      "species_id": 3000021,
+      "civilization_id": 6,
+      "power_before": 0.00030000000000000003,
+      "restored_year": 4540000008,
+      "powered_at_clearing": true
+    },
+    {
+      "region": 7428,
+      "species_id": 3000021,
+      "civilization_id": 6,
+      "power_before": 0.00030000000000000003,
+      "restored_year": null,
+      "powered_at_clearing": false
+    },
+    {
+      "region": 7429,
+      "species_id": 3000021,
+      "civilization_id": 6,
+      "power_before": 0.00030000000000000003,
+      "restored_year": 4540000008,
+      "powered_at_clearing": true
+    },
+    {
+      "region": 7554,
+      "species_id": 3000021,
+      "civilization_id": 6,
+      "power_before": 0.00030000000000000003,
+      "restored_year": 4540000007,
+      "powered_at_clearing": true
+    },
+    {
+      "region": 7557,
+      "species_id": 3000021,
+      "civilization_id": 6,
+      "power_before": 0.00030000000000000003,
+      "restored_year": null,
+      "powered_at_clearing": false
+    },
+    {
+      "region": 7685,
+      "species_id": 3000021,
+      "civilization_id": 6,
+      "power_before": 0.00030000000000000003,
+      "restored_year": null,
+      "powered_at_clearing": false
+    }
+  ],
+  "post_smoke": {
+    "dark_at_clearing": 605,
+    "first_link": {
+      "years_after_clearing": 1,
+      "region_a": 743,
+      "region_b": 871,
+      "species_id": 3000021,
+      "sent_a": 82550271,
+      "sent_b": 21863935
+    },
+    "observations": [
+      {
+        "years_after_clearing": 0,
+        "formerly_dark_powered": 0,
+        "formerly_dark_ever_powered": 0,
+        "total_powered": 1393,
+        "working_links": 0,
+        "contact_workshops": 0,
+        "contact_exporters": 0,
+        "contact_importers": 0
+      },
+      {
+        "years_after_clearing": 1,
+        "formerly_dark_powered": 157,
+        "formerly_dark_ever_powered": 157,
+        "total_powered": 1550,
+        "working_links": 742,
+        "contact_workshops": 127,
+        "contact_exporters": 45,
+        "contact_importers": 37
+      },
+      {
+        "years_after_clearing": 2,
+        "formerly_dark_powered": 311,
+        "formerly_dark_ever_powered": 311,
+        "total_powered": 1704,
+        "working_links": 826,
+        "contact_workshops": 271,
+        "contact_exporters": 36,
+        "contact_importers": 29
+      },
+      {
+        "years_after_clearing": 3,
+        "formerly_dark_powered": 385,
+        "formerly_dark_ever_powered": 385,
+        "total_powered": 1778,
+        "working_links": 864,
+        "contact_workshops": 442,
+        "contact_exporters": 59,
+        "contact_importers": 47
+      },
+      {
+        "years_after_clearing": 4,
+        "formerly_dark_powered": 439,
+        "formerly_dark_ever_powered": 439,
+        "total_powered": 1832,
+        "working_links": 893,
+        "contact_workshops": 631,
+        "contact_exporters": 24,
+        "contact_importers": 20
+      },
+      {
+        "years_after_clearing": 5,
+        "formerly_dark_powered": 491,
+        "formerly_dark_ever_powered": 491,
+        "total_powered": 1884,
+        "working_links": 915,
+        "contact_workshops": 866,
+        "contact_exporters": 88,
+        "contact_importers": 69
+      },
+      {
+        "years_after_clearing": 6,
+        "formerly_dark_powered": 492,
+        "formerly_dark_ever_powered": 492,
+        "total_powered": 1885,
+        "working_links": 921,
+        "contact_workshops": 1071,
+        "contact_exporters": 41,
+        "contact_importers": 32
+      },
+      {
+        "years_after_clearing": 7,
+        "formerly_dark_powered": 549,
+        "formerly_dark_ever_powered": 549,
+        "total_powered": 1942,
+        "working_links": 925,
+        "contact_workshops": 1216,
+        "contact_exporters": 68,
+        "contact_importers": 54
+      },
+      {
+        "years_after_clearing": 8,
+        "formerly_dark_powered": 549,
+        "formerly_dark_ever_powered": 549,
+        "total_powered": 1942,
+        "working_links": 955,
+        "contact_workshops": 1337,
+        "contact_exporters": 48,
+        "contact_importers": 40
+      },
+      {
+        "years_after_clearing": 9,
+        "formerly_dark_powered": 549,
+        "formerly_dark_ever_powered": 549,
+        "total_powered": 1942,
+        "working_links": 955,
+        "contact_workshops": 1417,
+        "contact_exporters": 95,
+        "contact_importers": 74
+      },
+      {
+        "years_after_clearing": 10,
+        "formerly_dark_powered": 549,
+        "formerly_dark_ever_powered": 549,
+        "total_powered": 1942,
+        "working_links": 954,
+        "contact_workshops": 1484,
+        "contact_exporters": 31,
+        "contact_importers": 26
+      },
+      {
+        "years_after_clearing": 11,
+        "formerly_dark_powered": 549,
+        "formerly_dark_ever_powered": 549,
+        "total_powered": 1942,
+        "working_links": 955,
+        "contact_workshops": 1533,
+        "contact_exporters": 88,
+        "contact_importers": 69
+      },
+      {
+        "years_after_clearing": 12,
+        "formerly_dark_powered": 549,
+        "formerly_dark_ever_powered": 549,
+        "total_powered": 1942,
+        "working_links": 955,
+        "contact_workshops": 1574,
+        "contact_exporters": 44,
+        "contact_importers": 35
+      },
+      {
+        "years_after_clearing": 13,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 967,
+        "contact_workshops": 1610,
+        "contact_exporters": 89,
+        "contact_importers": 68
+      },
+      {
+        "years_after_clearing": 14,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 974,
+        "contact_workshops": 1653,
+        "contact_exporters": 49,
+        "contact_importers": 38
+      },
+      {
+        "years_after_clearing": 15,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 971,
+        "contact_workshops": 1676,
+        "contact_exporters": 82,
+        "contact_importers": 64
+      },
+      {
+        "years_after_clearing": 16,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 972,
+        "contact_workshops": 1706,
+        "contact_exporters": 40,
+        "contact_importers": 35
+      },
+      {
+        "years_after_clearing": 17,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 969,
+        "contact_workshops": 1729,
+        "contact_exporters": 101,
+        "contact_importers": 77
+      },
+      {
+        "years_after_clearing": 18,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 972,
+        "contact_workshops": 1754,
+        "contact_exporters": 41,
+        "contact_importers": 33
+      },
+      {
+        "years_after_clearing": 19,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 970,
+        "contact_workshops": 1775,
+        "contact_exporters": 77,
+        "contact_importers": 61
+      },
+      {
+        "years_after_clearing": 20,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 973,
+        "contact_workshops": 1793,
+        "contact_exporters": 77,
+        "contact_importers": 56
+      },
+      {
+        "years_after_clearing": 21,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 969,
+        "contact_workshops": 1820,
+        "contact_exporters": 103,
+        "contact_importers": 82
+      },
+      {
+        "years_after_clearing": 22,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 971,
+        "contact_workshops": 1730,
+        "contact_exporters": 102,
+        "contact_importers": 82
+      },
+      {
+        "years_after_clearing": 23,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 971,
+        "contact_workshops": 1727,
+        "contact_exporters": 109,
+        "contact_importers": 94
+      },
+      {
+        "years_after_clearing": 24,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 972,
+        "contact_workshops": 1721,
+        "contact_exporters": 105,
+        "contact_importers": 87
+      },
+      {
+        "years_after_clearing": 25,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 971,
+        "contact_workshops": 1713,
+        "contact_exporters": 131,
+        "contact_importers": 115
+      },
+      {
+        "years_after_clearing": 50,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 973,
+        "contact_workshops": 1452,
+        "contact_exporters": 243,
+        "contact_importers": 237
+      },
+      {
+        "years_after_clearing": 100,
+        "formerly_dark_powered": 575,
+        "formerly_dark_ever_powered": 575,
+        "total_powered": 1968,
+        "working_links": 954,
+        "contact_workshops": 727,
+        "contact_exporters": 719,
+        "contact_importers": 721
+      }
+    ]
+  },
+  "link_evidence_sample": {
+    "species_id": 3000021,
+    "years_after_clearing": 100,
+    "last_exchange_after_clearing": 99,
+    "online": false,
+    "terminals": [
+      {
+        "region": 7602,
+        "inhabited": true,
+        "powered": true,
+        "repair_coverage": 0.2981021184301767,
+        "deliveries": [
+          {
+            "sender_region": 7730,
+            "repair_share": 0.2981021184301767
+          }
+        ]
+      },
+      {
+        "region": 7730,
+        "inhabited": true,
+        "powered": true,
+        "repair_coverage": 1.0,
+        "deliveries": [
+          {
+            "sender_region": 7728,
+            "repair_share": 1.1793478260869563
+          },
+          {
+            "sender_region": 7729,
+            "repair_share": 0.8206521739130435
+          }
+        ]
+      }
+    ]
+  }
+}

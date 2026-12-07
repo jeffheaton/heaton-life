@@ -1,0 +1,200 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "target": 5665,
+  "supplier": 6186,
+  "water_source": 5537,
+  "water_diversion_percent": 25,
+  "famine_years": 40,
+  "scenarios": [
+    {
+      "name": "drought",
+      "food_route": false,
+      "freshwater_diversion": false,
+      "total_food_deaths": 12141,
+      "total_water_deaths": 363086,
+      "observations": [
+        {
+          "year": 1,
+          "population_before": 3922915,
+          "food_deaths": 0,
+          "water_deaths": 363086,
+          "population_after": 3559829,
+          "reserve_at_survival": 0.705771070394407,
+          "drinkable_water_access": 0.2057551855160752,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 0.5143879637901879
+        },
+        {
+          "year": 10,
+          "population_before": 3548117,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "population_after": 3548117,
+          "reserve_at_survival": 0.55,
+          "drinkable_water_access": 0.4,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 1.0
+        },
+        {
+          "year": 20,
+          "population_before": 3531131,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "population_after": 3531131,
+          "reserve_at_survival": 0.55,
+          "drinkable_water_access": 0.5611505059529324,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 1.0
+        },
+        {
+          "year": 40,
+          "population_before": 3512863,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "population_after": 3512863,
+          "reserve_at_survival": 0.6024848846322671,
+          "drinkable_water_access": 0.9352508432548874,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 1.0
+        }
+      ]
+    },
+    {
+      "name": "drought-route",
+      "food_route": true,
+      "freshwater_diversion": false,
+      "total_food_deaths": 0,
+      "total_water_deaths": 363086,
+      "observations": [
+        {
+          "year": 1,
+          "population_before": 3922915,
+          "food_deaths": 0,
+          "water_deaths": 363086,
+          "population_after": 3559829,
+          "reserve_at_survival": 0.9078646069156892,
+          "drinkable_water_access": 0.2057551855160752,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 0.5143879637901879
+        },
+        {
+          "year": 10,
+          "population_before": 3745457,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "population_after": 3745457,
+          "reserve_at_survival": 1.0,
+          "drinkable_water_access": 0.4,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 1.0
+        },
+        {
+          "year": 20,
+          "population_before": 3917647,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "population_after": 3917647,
+          "reserve_at_survival": 1.0,
+          "drinkable_water_access": 0.5611505059529324,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 1.0
+        },
+        {
+          "year": 40,
+          "population_before": 4171836,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "population_after": 4171836,
+          "reserve_at_survival": 1.0,
+          "drinkable_water_access": 0.9352508432548874,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 1.0
+        }
+      ]
+    },
+    {
+      "name": "drought-route-water",
+      "food_route": true,
+      "freshwater_diversion": true,
+      "total_food_deaths": 0,
+      "total_water_deaths": 99959,
+      "observations": [
+        {
+          "year": 1,
+          "population_before": 3923132,
+          "food_deaths": 0,
+          "water_deaths": 99959,
+          "population_after": 3823173,
+          "reserve_at_survival": 0.9135116306173083,
+          "drinkable_water_access": 0.3483809391124455,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 0.8709523477811137
+        },
+        {
+          "year": 10,
+          "population_before": 4023709,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "population_after": 4023709,
+          "reserve_at_survival": 1.0,
+          "drinkable_water_access": 0.5377692348715601,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 1.0
+        },
+        {
+          "year": 20,
+          "population_before": 4209946,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "population_after": 4209946,
+          "reserve_at_survival": 1.0,
+          "drinkable_water_access": 0.7482006746039098,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 1.0
+        },
+        {
+          "year": 40,
+          "population_before": 4485098,
+          "food_deaths": 0,
+          "water_deaths": 0,
+          "population_after": 4485098,
+          "reserve_at_survival": 1.0,
+          "drinkable_water_access": 1.0,
+          "food_sufficiency": 1.0,
+          "water_sufficiency": 1.0
+        }
+      ]
+    }
+  ],
+  "controlled_needs": [
+    {
+      "residents": 1000,
+      "pantry": 0.55,
+      "freshwater": 0.4,
+      "food_deaths": 0,
+      "water_deaths": 0
+    },
+    {
+      "residents": 1000,
+      "pantry": 0.275,
+      "freshwater": 0.4,
+      "food_deaths": 58,
+      "water_deaths": 0
+    },
+    {
+      "residents": 1000,
+      "pantry": 0.55,
+      "freshwater": 0.2,
+      "food_deaths": 0,
+      "water_deaths": 95
+    },
+    {
+      "residents": 1000,
+      "pantry": 0.275,
+      "freshwater": 0.2,
+      "food_deaths": 55,
+      "water_deaths": 93
+    }
+  ]
+}

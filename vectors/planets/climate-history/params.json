@@ -1,0 +1,108 @@
+{
+  "family": "planets",
+  "spec_version": "planets-coastal/15",
+  "starter": "solar-earth",
+  "seed": 20005,
+  "samples": [
+    {
+      "year": 0,
+      "mean_temperature_k": 1036.8532362352148,
+      "carbon_dioxide_ppm": 280.0,
+      "volcanic_release_ppm": 0.0,
+      "volcanic_warming_k": 0.0,
+      "biomass": 0.0,
+      "living_species": 0,
+      "microbial_carbon_metric_tons": 0.0
+    },
+    {
+      "year": 1000000,
+      "mean_temperature_k": 970.3183365920104,
+      "carbon_dioxide_ppm": 615.9656430779146,
+      "volcanic_release_ppm": 0.0,
+      "volcanic_warming_k": 0.0,
+      "biomass": 0.0,
+      "living_species": 0,
+      "microbial_carbon_metric_tons": 0.0
+    },
+    {
+      "year": 47000000,
+      "mean_temperature_k": 316.3279946309379,
+      "carbon_dioxide_ppm": 6733.728986662056,
+      "volcanic_release_ppm": 0.0,
+      "volcanic_warming_k": 0.0,
+      "biomass": 3.952613030502903e-07,
+      "living_species": 1,
+      "microbial_carbon_metric_tons": 1159610.0029978359
+    },
+    {
+      "year": 48000000,
+      "mean_temperature_k": 316.2756940464863,
+      "carbon_dioxide_ppm": 8792.124348011308,
+      "volcanic_release_ppm": 4032.0,
+      "volcanic_warming_k": 2.6042302535319664,
+      "biomass": 4.74500901486136e-07,
+      "living_species": 1,
+      "microbial_carbon_metric_tons": 1392081.611704867
+    },
+    {
+      "year": 100000000,
+      "mean_temperature_k": 279.16605768746973,
+      "carbon_dioxide_ppm": 3526.7344217150553,
+      "volcanic_release_ppm": 0.0,
+      "volcanic_warming_k": 0.0,
+      "biomass": 0.0493630145927588,
+      "living_species": 1,
+      "microbial_carbon_metric_tons": 144820262085.22668
+    },
+    {
+      "year": 131000000,
+      "mean_temperature_k": 277.3866920129294,
+      "carbon_dioxide_ppm": 6057.327534687251,
+      "volcanic_release_ppm": 0.0,
+      "volcanic_warming_k": 0.0,
+      "biomass": 0.39975659763116633,
+      "living_species": 2,
+      "microbial_carbon_metric_tons": 1172798211714.8997
+    },
+    {
+      "year": 132000000,
+      "mean_temperature_k": 281.63622639695814,
+      "carbon_dioxide_ppm": 12913.775919448071,
+      "volcanic_release_ppm": 7056.0,
+      "volcanic_warming_k": 4.291580515252786,
+      "biomass": 0.40854696873942253,
+      "living_species": 2,
+      "microbial_carbon_metric_tons": 1198587233277.4282
+    },
+    {
+      "year": 217000000,
+      "mean_temperature_k": 275.01094775153325,
+      "carbon_dioxide_ppm": 14155.091324447485,
+      "volcanic_release_ppm": 0.0,
+      "volcanic_warming_k": 0.0,
+      "biomass": 0.6432329562647591,
+      "living_species": 2,
+      "microbial_carbon_metric_tons": 1886811488660.425
+    },
+    {
+      "year": 218000000,
+      "mean_temperature_k": 277.3112802710137,
+      "carbon_dioxide_ppm": 21323.130287484622,
+      "volcanic_release_ppm": 7224.0,
+      "volcanic_warming_k": 2.3341270871252675,
+      "biomass": 0.643288925147246,
+      "living_species": 2,
+      "microbial_carbon_metric_tons": 1886974865300.3997
+    }
+  ],
+  "events": [
+    {
+      "year": 1000000,
+      "previous_year": 0,
+      "kind": "major_cooling",
+      "cause": "formation_cooling",
+      "all_basins_vapor": false,
+      "biosphere_lost": false
+    }
+  ]
+}

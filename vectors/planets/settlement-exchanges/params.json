@@ -1,0 +1,64 @@
+{
+  "starter": "earth-modern",
+  "seed": 20005,
+  "source": 743,
+  "target": 870,
+  "species": 3000021,
+  "teach": {
+    "skill": "farming",
+    "practiced_years": 1,
+    "retaught_years": 25,
+    "already_teachable": true
+  },
+  "trade": {
+    "good": "ore",
+    "years": 10,
+    "deliveries": 5,
+    "sent": 0.5,
+    "received": 0.2270135424091233
+  },
+  "water": {
+    "target": 871,
+    "percent": 25,
+    "source_before": 0.7720901112149842,
+    "target_before": 0.7720901112149842,
+    "diverted": 0.19302252780374604,
+    "source_after": 0.5790675834112381,
+    "target_after": 0.9651126390187302,
+    "years": 10,
+    "source_food": 0.7815994728415113,
+    "target_food": 0.807115132686279,
+    "control_source_food": 0.8233244151746061,
+    "control_target_food": 0.7653901903531842
+  },
+  "new_skill": {
+    "starter": "solar-earth",
+    "seed": 20005,
+    "start_year": 1200000000,
+    "skill": "toolmaking",
+    "source": 635,
+    "source_species": 3,
+    "source_group": "Fish",
+    "target": 630,
+    "target_species": 2000018,
+    "target_group": "Invertebrates",
+    "practiced_years": 1,
+    "retaught_years": 25,
+    "already_teachable": false
+  },
+  "new_farm": {
+    "starter": "solar-earth",
+    "seed": 20005,
+    "start_year": 1500000000,
+    "skill": "farming",
+    "source": 679,
+    "source_species": 1000016,
+    "source_group": "Invertebrates",
+    "target": 631,
+    "target_species": 1000016,
+    "target_group": "Invertebrates",
+    "practiced_years": 1,
+    "retaught_years": 25,
+    "already_teachable": false
+  }
+}

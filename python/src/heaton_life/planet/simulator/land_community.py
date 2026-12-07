@@ -1,0 +1,209 @@
+"""Regional Planets ecology and its observers."""
+
+from __future__ import annotations
+
+from .foraging import PlanetsLearnedForaging
+
+
+class LandCommunityRules:
+    def feed_land_settlement(
+        self, animal, region, stock, wild_gain, habitat, edible_plant, edible_prey
+    ):
+        culture = self.societies
+        if ((culture is None or habitat <= 0) or stock <= 0) or not animal.population.established[
+            region
+        ]:
+            return (wild_gain, edible_plant, edible_prey)
+        slot = animal.culture_slot * self.region_count + region
+        site = culture.at(slot)
+        upkeep = stock * animal.upkeep
+        relief = self.stone_trial.relief[region]
+        mineral = relief / (0.25 + relief)
+        plant_share = animal.plant_diet
+        skill = animal.manipulation
+        useful_food = plant_share * edible_plant + (1 - plant_share) * edible_prey
+        material = mineral * skill
+        # Experimentation requires a fed local worker, a manipulable stone, and accessible
+        # tough food. An unsuccessful experiment still consumes the worker's effort.
+        can_work = (useful_food > self.viable_stock and material > 0) and wild_gain + upkeep > 0
+        works = can_work and (
+            (site.working_tool_uses if site is not None else None) is not None
+            and (site.working_tool_uses if site is not None else None) > 0
+            or culture.tries_tool(
+                self.history_seed,
+                min(0.35, 0.06 * animal.learning * material * stock / self.founder_stock),
+            )
+        )
+        effort = 0.065 * stock if works else 0
+        success = material * useful_food / (useful_food + 4 * self.founder_stock) if works else 0
+        tool_plants = min(0.12 * edible_plant, effort * success * plant_share)
+        tool_prey = min(0.12 * edible_prey, effort * success * (1 - plant_share))
+        edible_plant -= tool_plants
+        edible_prey -= tool_prey
+        tool_food = tool_prey + tool_plants
+        gain = wild_gain + self.grazing_yield * tool_food - 0.035 * effort
+        paid = self.grazing_yield * tool_food > 0.035 * effort
+        if site is None:
+            if not paid:
+                return (gain, edible_plant, edible_prey)
+            site = culture.add(slot, region, animal.species_id, animal.group)
+        site.stock = stock
+        site.mineral_access = mineral
+        sun = (
+            self.initial_flux * (1 + self.brightening * (self.year // 1000000)) * self.light[region]
+        )
+        site.energy_access = min(1, sun * self.exposed[self.region_band[region]])
+        site.tool_effort = effort
+        site.tool_harvest = tool_food
+        if paid and site.working_tool_uses < 2:
+            site.working_tool_uses += 1
+        if site.working_tool_uses < 2:
+            site.local_level = 0
+            return (gain, edible_plant, edible_prey)
+        if self.first_tool_use_year < 0:
+            self.first_tool_use_year = self.year
+            self.first_tool_use_region = region
+            self.first_tool_use_species_id = animal.species_id
+        site.local_level = 1 if paid else 0
+        team_recently_worked = (
+            site.cooperative_catch * self.grazing_yield > site.cooperative_cost
+            or site.managed_harvest > 0
+        )
+        experienced = min(0.23 * stock, 0.91 * site.trained_helpers)
+        # Handling practice or a working team provides actual demonstrators. New workers
+        # can coordinate on the next meal only; charging apprentices takes available food.
+        teachers = (effort * animal.learning if paid else 0) + (
+            experienced if team_recently_worked else 0
+        )
+        site.apprentices = min(teachers, max(0, 0.23 * stock - experienced))
+        site.teaching_effort = 0.04 * site.apprentices
+        site.trained_helpers = experienced + site.apprentices
+        gain -= site.teaching_effort
+        if experienced < 0.002 * stock and site.apprentices == 0:
+            site.successful_teams = 0
+        # One participant holds open a sheltered patch while the other takes the newly
+        # accessible food. Harvest is limited by available partners, food and the ground.
+        team = min(0.19 * stock, 2 * experienced)
+        team_plants = min(
+            0.15 * edible_plant,
+            team * material * plant_share * edible_plant / (edible_plant + 5 * self.founder_stock),
+        )
+        team_prey = min(
+            0.15 * edible_prey,
+            team
+            * material
+            * (1 - plant_share)
+            * edible_prey
+            / (edible_prey + 5 * self.founder_stock),
+        )
+        edible_plant -= team_plants
+        edible_prey -= team_prey
+        site.cooperative_catch = team_plants + team_prey
+        site.cooperative_cost = 0.035 * team
+        net_team = self.grazing_yield * site.cooperative_catch - site.cooperative_cost
+        gain += net_team
+        if net_team > 0 and site.successful_teams < 2:
+            site.successful_teams += 1
+        organized = site.successful_teams >= 2 and experienced >= 0.002 * stock
+        if organized and net_team > 0:
+            site.local_level = 2
+        # Which local resource is worth managing follows from *this* haul and this animal's
+        # diet. Planted stands and live grazer pens both need labor and real local production.
+        if site.nursery <= self.viable_stock:
+            site.managed_crop = plant_share * team_plants >= (1 - plant_share) * team_prey
+        stocking = (
+            min(
+                0.34 * (team_plants if site.managed_crop else team_prey),
+                max(0, 3 * stock - site.nursery),
+            )
+            if organized
+            else 0
+        )
+        site.broodstock_added = stocking
+        gain -= self.grazing_yield * stocking
+        site.nursery += stocking
+        site.farm_feed = site.managed_harvest = site.field_tending = 0
+        if organized and site.nursery > 0:
+            if site.managed_crop:
+                # A managed plot claims part of this interval's local plant production.
+                # Its growth is transferred out of the standing plants, never created anew.
+                unclaimed_growth = max(
+                    0,
+                    self.diversity.plant_production[region] - tool_plants - team_plants,
+                )
+                local_growth = min(edible_plant, unclaimed_growth)
+                site.farm_feed = min(0.25 * local_growth, site.nursery * 0.8 * habitat)
+                growth_input = site.farm_feed
+            else:
+                site.farm_feed = min(
+                    0.15 * edible_plant,
+                    0.74 * site.nursery * edible_plant / (edible_plant + 4 * self.founder_stock),
+                )
+                growth_input = self.grazing_yield * site.farm_feed
+            edible_plant -= site.farm_feed
+            growth = (
+                growth_input
+                - (self.algal_upkeep if site.managed_crop else self.grazer_upkeep) * site.nursery
+            )
+            site.nursery = max(0, site.nursery + growth)
+            site.managed_harvest = min(
+                site.nursery, max(0.48 * max(0, growth), site.nursery - 5 * stock)
+            )
+            site.nursery -= site.managed_harvest
+            site.field_tending = 0.007 * min(site.nursery, stock)
+            gain += self.grazing_yield * site.managed_harvest - site.field_tending
+            if (
+                site.farm_feed > 0
+                and self.grazing_yield * site.managed_harvest > site.field_tending
+            ):
+                site.local_level = 2
+        else:
+            site.nursery *= 1 - (self.algal_upkeep if site.managed_crop else self.grazer_upkeep)
+        if site.trained_helpers > 0:
+            if site.learned_foraging is None:
+                site.learned_foraging = PlanetsLearnedForaging()
+            (extra_plants, extra_prey, tuition) = site.learned_foraging.forage(
+                site,
+                self.year,
+                stock,
+                upkeep,
+                wild_gain,
+                habitat,
+                animal.learning,
+                animal.manipulation,
+                plant_share * edible_plant,
+                (1 - plant_share) * edible_prey,
+                self.grazing_yield,
+            )
+            edible_plant -= extra_plants
+            edible_prey -= extra_prey
+            gain += self.grazing_yield * (extra_plants + extra_prey) - tuition
+        if site.food_press is not None:
+            (ground_plants, shelled) = site.food_press.harvest(
+                self.year,
+                upkeep,
+                gain,
+                site.reserve,
+                plant_share,
+                edible_plant,
+                edible_prey,
+                self.grazing_yield,
+            )
+            edible_plant -= ground_plants
+            edible_prey -= shelled
+            gain += self.grazing_yield * (ground_plants + shelled)
+        gain += self.follow_season(
+            site,
+            stock,
+            upkeep,
+            wild_gain,
+            animal.manipulation,
+            animal.learning,
+            plant_share,
+            animal.movement_rate,
+        )
+        return (
+            self.provision_settlement(site, upkeep, gain),
+            edible_plant,
+            edible_prey,
+        )

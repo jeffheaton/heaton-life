@@ -1,0 +1,7 @@
+# Planet model 0.6.0
+
+**R06 dispersal.** A lineage exchanges biomass density between neighboring equal-area cells at edge rate `d = 0.012 × (N/24) × (0.25 + 1.5m)` per Myr, with cell count `N` and inherited mobility `m`. During an interval of `h` Myr, take `n = max(1, ceil(8dh))` dispersal substeps of length `h/n`. Each undirected edge transfers `(dh/n)(Bᵢ − Bⱼ)` from cell i to j using simultaneous starting densities for that substep. Each donor retains at least half its initial density over a substep before neighbor contributions. The two ends receive equal and opposite changes, conserving global mass. These substeps neither advance the event clock nor repeat biological rates that were already applied. Dispersal precedes the historical minimum-population test.
+
+This explicit finite-volume exchange uses the same rate as 0.5.0's small-step limit. The former finite-step coefficient `(1 − exp(−4dh))/4` reduced the effective rate at larger steps. The change concerns biomass transport. The directed knowledge-copying law has its own contact and forgetting dynamics. Founder packets are still funded at their marked site; mutation transfers 7% of a local parent. Finer meshes resolve additional habitat and concentrate the initial founder packet into smaller areas, so individual planet histories remain mesh dependent. [Versioned 0.5.0 rules](model-0.5.md) · [Calibration and resolution study](phase1b-resolution.md)
+
+No new player setting is required. The version stored in a checkpoint selects its dispersal law on continuation, rewind and replay.

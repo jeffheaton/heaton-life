@@ -53,6 +53,12 @@ reproducible and lets the implementations check each other.
   assembly that runs anywhere .NET does, including Unity and IL2CPP. See the
   [.NET README](dotnet/README.md) for the API and a quick start.
 
+## Planets
+
+The Planets engine starts with a hot, lifeless world and follows regional food webs, species, settlements, and technology. Python and .NET each run the Planets rules natively. A world can move between the two libraries using its seed, initial conditions and recorded interventions. [Use the Planets engine](docs/planet-integration/planets.md)
+
+[Compare 100 Earth histories with and without continental drift](dotnet/tools/PlanetsEarthComparison/README.md) to see which species groups appear, survive, and build a lasting Digital civilization.
+
 ## Apps
 
 **Heaton Life** is a free app built on this library: every system above, on your

@@ -1,0 +1,126 @@
+{
+  "starter": "earth-modern",
+  "seed": 23,
+  "cases": [
+    {
+      "kind": "tsunami",
+      "setting": 1,
+      "requested_region": 6186,
+      "resolved_region": 6186,
+      "duration_years": 0,
+      "affected_regions": 1,
+      "managed_food_after": 0.0019472537612929821,
+      "managed_food_at_end": 0.0019472537612929821,
+      "links_after": 999,
+      "links_at_end": 999
+    },
+    {
+      "kind": "tsunami",
+      "setting": 2,
+      "requested_region": 6186,
+      "resolved_region": 6186,
+      "duration_years": 0,
+      "affected_regions": 5,
+      "managed_food_after": 0.0019472208483426762,
+      "managed_food_at_end": 0.0019472208483426762,
+      "links_after": 999,
+      "links_at_end": 999
+    },
+    {
+      "kind": "megadrought",
+      "setting": 1,
+      "requested_region": 6186,
+      "resolved_region": 6186,
+      "duration_years": 20,
+      "affected_regions": 4,
+      "managed_food_after": 0.001947311535644527,
+      "managed_food_at_end": 0.0019404625319112527,
+      "links_after": 999,
+      "links_at_end": 999
+    },
+    {
+      "kind": "megadrought",
+      "setting": 2,
+      "requested_region": 6186,
+      "resolved_region": 6186,
+      "duration_years": 60,
+      "affected_regions": 4,
+      "managed_food_after": 0.001947311535644527,
+      "managed_food_at_end": 0.0019357679669175603,
+      "links_after": 999,
+      "links_at_end": 999
+    },
+    {
+      "kind": "explosive_eruption",
+      "setting": 1,
+      "requested_region": 6186,
+      "resolved_region": 6186,
+      "duration_years": 3,
+      "affected_regions": 5,
+      "managed_food_after": 0.0019439578271484331,
+      "managed_food_at_end": 0.0017495332038819206,
+      "links_after": 999,
+      "links_at_end": 976
+    },
+    {
+      "kind": "explosive_eruption",
+      "setting": 2,
+      "requested_region": 6186,
+      "resolved_region": 6186,
+      "duration_years": 8,
+      "affected_regions": 5,
+      "managed_food_after": 0.0019439578271484331,
+      "managed_food_at_end": 0.0014949543093419624,
+      "links_after": 999,
+      "links_at_end": 976
+    },
+    {
+      "kind": "solar_storm",
+      "setting": 1,
+      "requested_region": -1,
+      "resolved_region": -1,
+      "duration_years": 1,
+      "affected_regions": 1998,
+      "managed_food_after": 0.001947311535644527,
+      "managed_food_at_end": 0.001947311535644527,
+      "links_after": 0,
+      "links_at_end": 763
+    },
+    {
+      "kind": "solar_storm",
+      "setting": 2,
+      "requested_region": -1,
+      "resolved_region": -1,
+      "duration_years": 1,
+      "affected_regions": 1998,
+      "managed_food_after": 0.001947311535644527,
+      "managed_food_at_end": 0.001947311535644527,
+      "links_after": 0,
+      "links_at_end": 602
+    },
+    {
+      "kind": "nuclear_war",
+      "setting": 1,
+      "requested_region": -1,
+      "resolved_region": -1,
+      "duration_years": 8,
+      "affected_regions": 2167,
+      "managed_food_after": 0.0012982076904296904,
+      "managed_food_at_end": 0.000836390628154697,
+      "links_after": 0,
+      "links_at_end": 0
+    },
+    {
+      "kind": "nuclear_war",
+      "setting": 2,
+      "requested_region": -1,
+      "resolved_region": -1,
+      "duration_years": 8,
+      "affected_regions": 2167,
+      "managed_food_after": 0.001622759613037111,
+      "managed_food_at_end": 0.0011609418671683703,
+      "links_after": 0,
+      "links_at_end": 0
+    }
+  ]
+}

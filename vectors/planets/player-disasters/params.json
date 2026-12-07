@@ -1,0 +1,76 @@
+{
+  "starter": "earth-modern",
+  "seed": 23,
+  "actions": [
+    {
+      "offset": 0,
+      "kind": "tsunami",
+      "requested_region": -1,
+      "resolved_region": 490
+    },
+    {
+      "offset": 0,
+      "kind": "megadrought",
+      "requested_region": -1,
+      "resolved_region": 64
+    },
+    {
+      "offset": 0,
+      "kind": "solar_storm",
+      "requested_region": -1,
+      "resolved_region": -1
+    },
+    {
+      "offset": 1,
+      "kind": "nuclear_war",
+      "requested_region": -1,
+      "resolved_region": -1
+    },
+    {
+      "offset": 1,
+      "kind": "explosive_eruption",
+      "requested_region": -1,
+      "resolved_region": 1
+    },
+    {
+      "offset": 1,
+      "kind": "chicxulub_impact",
+      "requested_region": 20,
+      "resolved_region": 20
+    }
+  ],
+  "observations": [
+    {
+      "offset": 1,
+      "species": 21,
+      "residents": 8205207728,
+      "level": 2,
+      "links": 0,
+      "biomass": 0.21217722097581038
+    },
+    {
+      "offset": 2,
+      "species": 21,
+      "residents": 8115182217,
+      "level": 2,
+      "links": 0,
+      "biomass": 0.10560223827802925
+    },
+    {
+      "offset": 9,
+      "species": 21,
+      "residents": 7608923255,
+      "level": 2,
+      "links": 0,
+      "biomass": 0.02404916955832345
+    },
+    {
+      "offset": 40,
+      "species": 21,
+      "residents": 7667038505,
+      "level": 2,
+      "links": 919,
+      "biomass": 0.08453993089109584
+    }
+  ]
+}

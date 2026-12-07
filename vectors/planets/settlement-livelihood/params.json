@@ -1,0 +1,55 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "opening_year": 4540000000,
+  "water_change_percent": -25,
+  "region": 6186,
+  "species_id": 3000021,
+  "observations": [
+    {
+      "elapsed_years": 0,
+      "control_population": 8300678396,
+      "control_food": 0.8,
+      "control_residents": 107464084,
+      "changed_population": 8300678396,
+      "changed_food": 0.8,
+      "changed_residents": 107464084
+    },
+    {
+      "elapsed_years": 1,
+      "control_population": 8330164921,
+      "control_food": 0.8013595193519152,
+      "control_residents": 107848386,
+      "changed_population": 8329994000,
+      "changed_food": 0.7945619225923395,
+      "changed_residents": 107842013
+    },
+    {
+      "elapsed_years": 10,
+      "control_population": 8565907172,
+      "control_food": 0.8064849853757254,
+      "control_residents": 111042636,
+      "changed_population": 8556230126,
+      "changed_food": 0.7740600584970984,
+      "changed_residents": 110681815
+    },
+    {
+      "elapsed_years": 100,
+      "control_population": 9547346752,
+      "control_food": 0.8074999999845414,
+      "control_residents": 124771822,
+      "changed_population": 9469293055,
+      "changed_food": 0.7700000000618347,
+      "changed_residents": 121861493
+    },
+    {
+      "elapsed_years": 1000,
+      "control_population": 9741546201,
+      "control_food": 0.8075,
+      "control_residents": 127492703,
+      "changed_population": 9649678061,
+      "changed_food": 0.77,
+      "changed_residents": 124067285
+    }
+  ]
+}

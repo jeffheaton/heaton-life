@@ -1,0 +1,29 @@
+{
+  "starter": "earth-pangaea",
+  "seed": 58101,
+  "fish_species_id": 3000010,
+  "checks": [
+    {
+      "elapsed_myr": 6,
+      "region": 3228,
+      "intelligent_population": 7914341247799
+    },
+    {
+      "elapsed_myr": 11,
+      "region": 7937,
+      "intelligent_population": 6517817273595
+    }
+  ],
+  "food_press": {
+    "elapsed_myr": 33,
+    "region": 4129,
+    "species_id": 3000011
+  },
+  "exhausted_freight": {
+    "elapsed_myr": 40,
+    "region": 2420,
+    "species_id": 3000011,
+    "later_myr": 45,
+    "intelligent_population": 144897830543
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "opening_year": 4540000000,
+  "case": "Surveyed human census, live Digital service and ordinary forward update",
+  "first_intelligent_group": "Mammals",
+  "first_intelligent_year": 4540000000,
+  "observations": [
+    {
+      "elapsed_years": 0,
+      "animal_population": 21097667030661,
+      "intelligent_population": 8300678396,
+      "human_population": 8300678396,
+      "living_species": 21,
+      "settlements": 2167,
+      "current_level": 9,
+      "working_digital_links": 999
+    },
+    {
+      "elapsed_years": 1000000,
+      "animal_population": 18059532901707,
+      "intelligent_population": 9741606855,
+      "human_population": 9741606855,
+      "living_species": 25,
+      "settlements": 4578,
+      "current_level": 9,
+      "working_digital_links": 296
+    }
+  ]
+}

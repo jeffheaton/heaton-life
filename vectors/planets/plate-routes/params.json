@@ -1,0 +1,23 @@
+{
+  "terrain_profile": "plate-drift-v2",
+  "bands": 2,
+  "sectors": 8,
+  "source": [6, 7],
+  "cases": [
+    {
+      "name": "same plate crosses the longitude seam",
+      "destination": [1, 2, 3, 4, 5, 6, 7, 0, 9, 10, 11, 12, 13, 14, 15, 8],
+      "remembered_peer": [0, 7]
+    },
+    {
+      "name": "only the partner moves and stays adjacent",
+      "destination": [0, 1, 2, 3, 4, 7, 6, 5, 8, 9, 10, 11, 12, 13, 14, 15],
+      "remembered_peer": [5, 6]
+    },
+    {
+      "name": "a water cell opens between the two banks",
+      "destination": [7, 1, 2, 3, 4, 5, 6, 0, 8, 9, 10, 11, 12, 13, 14, 15],
+      "remembered_peer": [-1, -1]
+    }
+  ]
+}

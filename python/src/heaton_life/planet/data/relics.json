@@ -1,0 +1,10 @@
+{
+  "24x48": {
+    "file": "buried-works-0.7.0-24x48.json.gz",
+    "sha256": "819bc87868d2edb737c0db203c53f444989a826cc6ce7f30f0da1a2844ff3c0b"
+  },
+  "32x64": {
+    "file": "buried-works-0.7.0-32x64.json.gz",
+    "sha256": "6bd35c529520b3c5cd7ca7d8ae867483d92e7b0635b85dca3303252078b64685"
+  }
+}

@@ -1,0 +1,109 @@
+[
+  {
+    "name": "rift-coast",
+    "conditions": {
+      "bands": 4,
+      "formation_heat_k": 0,
+      "geological_activity": 1.6,
+      "moons": [],
+      "orbit_au": 0.96,
+      "sectors": 8,
+      "seed": 31,
+      "terrain_seed": 103,
+      "water_inventory": 0.55
+    },
+    "age_years": 160000000
+  },
+  {
+    "name": "deep-basin",
+    "conditions": {
+      "bands": 4,
+      "formation_heat_k": 0,
+      "geological_activity": 0.65,
+      "moons": [],
+      "orbit_au": 1.02,
+      "sectors": 8,
+      "seed": 31,
+      "terrain_seed": 105,
+      "water_inventory": 2.6
+    },
+    "age_years": 160000000
+  },
+  {
+    "name": "quiet-basin",
+    "conditions": {
+      "bands": 4,
+      "formation_heat_k": 0,
+      "geological_activity": 0.05,
+      "moons": [],
+      "orbit_au": 0.99,
+      "sectors": 8,
+      "seed": 31,
+      "terrain_seed": 119,
+      "water_inventory": 0.65
+    },
+    "age_years": 160000000
+  },
+  {
+    "name": "cooling-ridge",
+    "conditions": {
+      "bands": 4,
+      "formation_heat_k": 95,
+      "geological_activity": 1.6,
+      "moons": [],
+      "orbit_au": 1.12,
+      "sectors": 8,
+      "seed": 31,
+      "terrain_seed": 118,
+      "water_inventory": 0.45
+    },
+    "age_years": 160000000
+  },
+  {
+    "name": "twin-tides",
+    "conditions": {
+      "bands": 4,
+      "formation_heat_k": 0,
+      "geological_activity": 1.0,
+      "moons": [
+        {
+          "arrival_year": 0,
+          "drift_radii_per_myr": 0.0,
+          "mass_lunar": 0.4,
+          "moon_id": "inner",
+          "orbit_radii": 21,
+          "origin": "formation"
+        },
+        {
+          "arrival_year": 0,
+          "drift_radii_per_myr": 0.0,
+          "mass_lunar": 0.7,
+          "moon_id": "outer",
+          "orbit_radii": 42,
+          "origin": "formation"
+        }
+      ],
+      "orbit_au": 1.03,
+      "sectors": 8,
+      "seed": 83,
+      "terrain_seed": 120,
+      "water_inventory": 0.95
+    },
+    "age_years": 160000000
+  },
+  {
+    "name": "cooling-ridge",
+    "conditions": {
+      "bands": 4,
+      "formation_heat_k": 95,
+      "geological_activity": 1.6,
+      "moons": [],
+      "orbit_au": 1.12,
+      "sectors": 8,
+      "seed": 83,
+      "terrain_seed": 118,
+      "water_inventory": 0.45
+    },
+    "age_years": 160000000
+  }
+]

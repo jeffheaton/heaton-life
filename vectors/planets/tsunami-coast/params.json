@@ -1,0 +1,359 @@
+{
+  "cases": [
+    {
+      "name": "ridge shelters low basin",
+      "width": 6,
+      "height": 3,
+      "sea_level_km": 0.0,
+      "ground_km": [
+        -0.01,
+        0.002,
+        0.005,
+        0.021,
+        0.0,
+        0.0,
+        -0.01,
+        0.001,
+        0.003,
+        0.022,
+        -0.002,
+        0.0,
+        -0.01,
+        0.0,
+        0.002,
+        0.025,
+        0.0,
+        0.001
+      ],
+      "ocean": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "runup_km": [
+        0.0,
+        0.012,
+        0.012,
+        0.012,
+        0.012,
+        0.012,
+        0.0,
+        0.012,
+        0.012,
+        0.012,
+        0.012,
+        0.012,
+        0.0,
+        0.012,
+        0.012,
+        0.012,
+        0.012,
+        0.012
+      ],
+      "east_west_step_km": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "north_south_step_km": [
+        1.0,
+        1.0
+      ],
+      "wrap_longitude": false,
+      "expected_depths_km": [
+        0.0,
+        0.009,
+        0.003999999999999999,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.009999999999999998,
+        0.005999999999999999,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.011,
+        0.006999999999999999,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "breach, longer paths and lower runup limits",
+      "width": 6,
+      "height": 3,
+      "sea_level_km": 0.0,
+      "ground_km": [
+        -0.01,
+        0.0,
+        0.018,
+        0.0,
+        0.0,
+        0.0,
+        -0.01,
+        0.001,
+        0.001,
+        0.0,
+        0.0,
+        0.0,
+        -0.01,
+        0.002,
+        0.018,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ocean": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "runup_km": [
+        0.0,
+        0.012,
+        0.012,
+        0.006,
+        0.003,
+        0.0,
+        0.0,
+        0.012,
+        0.012,
+        0.006,
+        0.003,
+        0.0,
+        0.0,
+        0.012,
+        0.012,
+        0.006,
+        0.003,
+        0.0
+      ],
+      "east_west_step_km": [
+        2.0,
+        1.0,
+        2.0
+      ],
+      "north_south_step_km": [
+        0.5,
+        0.8
+      ],
+      "wrap_longitude": false,
+      "expected_depths_km": [
+        0.0,
+        0.011,
+        0.0,
+        0.0055,
+        0.003,
+        0.0,
+        0.0,
+        0.010499999999999999,
+        0.009499999999999998,
+        0.006,
+        0.003,
+        0.0,
+        0.0,
+        0.009,
+        0.0,
+        0.0052,
+        0.003,
+        0.0
+      ]
+    },
+    {
+      "name": "longitude seam open",
+      "width": 5,
+      "height": 1,
+      "sea_level_km": 0.125,
+      "ground_km": [
+        0.115,
+        0.128,
+        0.15,
+        0.145,
+        0.128
+      ],
+      "ocean": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "runup_km": [
+        0.0,
+        0.012,
+        0.012,
+        0.012,
+        0.012
+      ],
+      "east_west_step_km": [
+        2.0
+      ],
+      "north_south_step_km": [],
+      "wrap_longitude": false,
+      "expected_depths_km": [
+        0.0,
+        0.008000000000000007,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "longitude seam joined",
+      "width": 5,
+      "height": 1,
+      "sea_level_km": 0.125,
+      "ground_km": [
+        0.115,
+        0.128,
+        0.15,
+        0.145,
+        0.128
+      ],
+      "ocean": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "runup_km": [
+        0.0,
+        0.012,
+        0.012,
+        0.012,
+        0.012
+      ],
+      "east_west_step_km": [
+        2.0
+      ],
+      "north_south_step_km": [],
+      "wrap_longitude": true,
+      "expected_depths_km": [
+        0.0,
+        0.008000000000000007,
+        0.0,
+        0.0,
+        0.008000000000000007
+      ]
+    },
+    {
+      "name": "no ocean beyond the divide",
+      "width": 3,
+      "height": 1,
+      "sea_level_km": 0.0,
+      "ground_km": [
+        -0.003,
+        0.0,
+        -0.002
+      ],
+      "ocean": [
+        false,
+        false,
+        false
+      ],
+      "runup_km": [
+        0.012,
+        0.012,
+        0.012
+      ],
+      "east_west_step_km": [
+        1.0
+      ],
+      "north_south_step_km": [],
+      "wrap_longitude": false,
+      "expected_depths_km": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "residue_by_elapsed_year": [
+    {
+      "elapsed_years": -1,
+      "fraction": 0.0
+    },
+    {
+      "elapsed_years": 0,
+      "fraction": 0.0
+    },
+    {
+      "elapsed_years": 1,
+      "fraction": 1.0
+    },
+    {
+      "elapsed_years": 2,
+      "fraction": 0.5
+    },
+    {
+      "elapsed_years": 3,
+      "fraction": 0.0
+    },
+    {
+      "elapsed_years": 50,
+      "fraction": 0.0
+    }
+  ],
+  "modern": {
+    "starter": "earth-modern",
+    "seed": 58104,
+    "region": 5600,
+    "affected_regions": 2,
+    "sea_level_km": -5.312093646903104e-10,
+    "cells": [
+      {
+        "region_id": 5472,
+        "runup_km": 0.006,
+        "exposed_land_fraction": 0.013003829204686918
+      },
+      {
+        "region_id": 5600,
+        "runup_km": 0.012,
+        "exposed_land_fraction": 0.10779593995138029
+      }
+    ],
+    "managed_food_before": 0.001947311535644527,
+    "managed_food_after": 0.001947185931489629,
+    "biomass_before": 0.21524172650756856,
+    "biomass_after": 0.2152364948866519,
+    "intelligent_population_before": 8300678396,
+    "intelligent_population_after": 8300466807
+  },
+  "epsilon": {
+    "absolute": 1e-11
+  }
+}

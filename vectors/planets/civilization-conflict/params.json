@@ -1,0 +1,268 @@
+{
+  "starter": "earth-modern",
+  "source": 5665,
+  "target": 5664,
+  "outside": 5793,
+  "end_year": 40,
+  "cases": [
+    {
+      "name": "peace-with-relief",
+      "seed": 58104,
+      "canal": true,
+      "domestic_relief": true,
+      "drought_centers": [
+        5665
+      ],
+      "events": [],
+      "populations": [
+        3334522,
+        78111295,
+        7621426
+      ],
+      "nuclear_disasters": 0,
+      "clock_stops": [],
+      "withdrawals": []
+    },
+    {
+      "name": "drought-without-canal",
+      "seed": 58104,
+      "canal": false,
+      "domestic_relief": false,
+      "drought_centers": [
+        5665,
+        5664,
+        5793
+      ],
+      "events": [],
+      "populations": [
+        510456,
+        20528581,
+        6456176
+      ],
+      "nuclear_disasters": 0,
+      "clock_stops": [],
+      "withdrawals": []
+    },
+    {
+      "name": "armistice",
+      "seed": 58104,
+      "canal": true,
+      "domestic_relief": false,
+      "drought_centers": [
+        5665,
+        5664,
+        5793
+      ],
+      "events": [
+        {
+          "year": 2,
+          "phase": "dispute",
+          "reason": "contested_water",
+          "first_deaths": 0,
+          "second_deaths": 0
+        },
+        {
+          "year": 4,
+          "phase": "clash",
+          "reason": "persistent_claim",
+          "first_deaths": 1699,
+          "second_deaths": 6797
+        },
+        {
+          "year": 7,
+          "phase": "ceasefire",
+          "reason": "negotiated",
+          "first_deaths": 4395,
+          "second_deaths": 17582
+        },
+        {
+          "year": 10,
+          "phase": "peace",
+          "reason": "truce_held",
+          "first_deaths": 4395,
+          "second_deaths": 17582
+        }
+      ],
+      "populations": [
+        331442,
+        28490778,
+        6456176
+      ],
+      "nuclear_disasters": 0,
+      "clock_stops": [],
+      "withdrawals": []
+    },
+    {
+      "name": "conventional-war",
+      "seed": 1,
+      "canal": true,
+      "domestic_relief": false,
+      "drought_centers": [
+        5665,
+        5664,
+        5793
+      ],
+      "events": [
+        {
+          "year": 2,
+          "phase": "dispute",
+          "reason": "contested_water",
+          "first_deaths": 0,
+          "second_deaths": 0
+        },
+        {
+          "year": 4,
+          "phase": "clash",
+          "reason": "persistent_claim",
+          "first_deaths": 1699,
+          "second_deaths": 6797
+        },
+        {
+          "year": 7,
+          "phase": "war",
+          "reason": "failed_talks",
+          "first_deaths": 8713,
+          "second_deaths": 34854
+        },
+        {
+          "year": 8,
+          "phase": "war_year",
+          "reason": "continuing_claim",
+          "first_deaths": 12455,
+          "second_deaths": 49820
+        },
+        {
+          "year": 9,
+          "phase": "war_year",
+          "reason": "continuing_claim",
+          "first_deaths": 15713,
+          "second_deaths": 62854
+        },
+        {
+          "year": 10,
+          "phase": "war_year",
+          "reason": "continuing_claim",
+          "first_deaths": 18566,
+          "second_deaths": 74264
+        },
+        {
+          "year": 11,
+          "phase": "war_year",
+          "reason": "continuing_claim",
+          "first_deaths": 21077,
+          "second_deaths": 84307
+        },
+        {
+          "year": 12,
+          "phase": "ceasefire",
+          "reason": "provisions_exhausted",
+          "first_deaths": 21077,
+          "second_deaths": 84307
+        },
+        {
+          "year": 15,
+          "phase": "peace",
+          "reason": "truce_held",
+          "first_deaths": 21077,
+          "second_deaths": 84307
+        }
+      ],
+      "populations": [
+        395318,
+        25543682,
+        6456176
+      ],
+      "nuclear_disasters": 0,
+      "clock_stops": [
+        7
+      ],
+      "withdrawals": [
+        {
+          "year": 12,
+          "civ": 4,
+          "water_term": "upstream_drinking_first"
+        }
+      ]
+    },
+    {
+      "name": "nuclear-escalation",
+      "seed": 226,
+      "canal": true,
+      "domestic_relief": false,
+      "drought_centers": [
+        5665,
+        5664,
+        5793
+      ],
+      "events": [
+        {
+          "year": 2,
+          "phase": "dispute",
+          "reason": "contested_water",
+          "first_deaths": 0,
+          "second_deaths": 0
+        },
+        {
+          "year": 4,
+          "phase": "clash",
+          "reason": "persistent_claim",
+          "first_deaths": 1699,
+          "second_deaths": 6797
+        },
+        {
+          "year": 7,
+          "phase": "war",
+          "reason": "failed_talks",
+          "first_deaths": 8713,
+          "second_deaths": 34854
+        },
+        {
+          "year": 8,
+          "phase": "war_year",
+          "reason": "continuing_claim",
+          "first_deaths": 12455,
+          "second_deaths": 49820
+        },
+        {
+          "year": 9,
+          "phase": "war_year",
+          "reason": "continuing_claim",
+          "first_deaths": 15713,
+          "second_deaths": 62854
+        },
+        {
+          "year": 10,
+          "phase": "nuclear",
+          "reason": "prolonged_war",
+          "first_deaths": 18566,
+          "second_deaths": 74264
+        },
+        {
+          "year": 10,
+          "phase": "ceasefire",
+          "reason": "nuclear_exhaustion",
+          "first_deaths": 18566,
+          "second_deaths": 74264
+        },
+        {
+          "year": 11,
+          "phase": "peace",
+          "reason": "capacity_lost",
+          "first_deaths": 18566,
+          "second_deaths": 74264
+        }
+      ],
+      "populations": [
+        196939,
+        22963184,
+        3179365
+      ],
+      "nuclear_disasters": 1,
+      "clock_stops": [
+        7,
+        10
+      ],
+      "withdrawals": []
+    }
+  ]
+}

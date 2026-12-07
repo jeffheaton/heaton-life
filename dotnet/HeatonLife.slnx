@@ -5,4 +5,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/HeatonLife.Core.Tests/HeatonLife.Core.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/PlanetsEarthComparison/PlanetsEarthComparison.csproj" />
+  </Folder>
 </Solution>

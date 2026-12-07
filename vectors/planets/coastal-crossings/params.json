@@ -1,0 +1,48 @@
+{
+  "starter": "solar-earth",
+  "seed": 20005,
+  "year": 1750000000,
+  "through": 1800000000,
+  "cases": [
+    {
+      "kind": "land_bridge",
+      "region": 505,
+      "bank_a": 504,
+      "bank_b": 506,
+      "arrivals": [
+        {
+          "group": "Plants",
+          "species_id": 0,
+          "from_region": 504,
+          "to_region": 506,
+          "year": 1759000000,
+          "established_year": 1772000000
+        },
+        {
+          "group": "Invertebrates",
+          "species_id": 1000016,
+          "from_region": 504,
+          "to_region": 506,
+          "year": 1773000000,
+          "established_year": 1789000000
+        }
+      ]
+    },
+    {
+      "kind": "sea_channel",
+      "region": 373,
+      "bank_a": 372,
+      "bank_b": 374,
+      "arrivals": [
+        {
+          "group": "Invertebrates",
+          "species_id": 1,
+          "from_region": 374,
+          "to_region": 372,
+          "year": 1770000000,
+          "established_year": 1782000000
+        }
+      ]
+    }
+  ]
+}

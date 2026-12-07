@@ -1,0 +1,174 @@
+{
+  "starter": "earth-modern",
+  "seed": 58104,
+  "water_reserve_years": 0,
+  "regions": [
+    5665,
+    5664,
+    5793
+  ],
+  "domestic_relief_off": [
+    5665,
+    5664
+  ],
+  "cases": [
+    {
+      "name": "donor-only",
+      "droughts": [
+        {
+          "year": 0,
+          "regions": [
+            5665,
+            5664
+          ]
+        },
+        {
+          "year": 50,
+          "regions": [
+            5665,
+            5664
+          ]
+        },
+        {
+          "year": 100,
+          "regions": [
+            5793
+          ]
+        }
+      ],
+      "end_year": 140,
+      "local_populations": [
+        1946638,
+        6493991,
+        6721431
+      ],
+      "agreement_events": [
+        {
+          "year": 52,
+          "phase": "formed",
+          "reason": "repeated_deliveries",
+          "requester": 5665,
+          "supplier": 5793
+        },
+        {
+          "year": 101,
+          "phase": "suspended",
+          "reason": "supplier_shortage",
+          "requester": 5665,
+          "supplier": 5793
+        },
+        {
+          "year": 112,
+          "phase": "resumed",
+          "reason": "surplus_returned",
+          "requester": 5665,
+          "supplier": 5793
+        }
+      ]
+    },
+    {
+      "name": "available",
+      "droughts": [
+        {
+          "year": 0,
+          "regions": [
+            5665,
+            5664
+          ]
+        },
+        {
+          "year": 50,
+          "regions": [
+            5665,
+            5664
+          ]
+        },
+        {
+          "year": 100,
+          "regions": [
+            5665,
+            5664
+          ]
+        }
+      ],
+      "end_year": 140,
+      "local_populations": [
+        1429798,
+        1721428,
+        7467333
+      ],
+      "agreement_events": [
+        {
+          "year": 52,
+          "phase": "formed",
+          "reason": "repeated_deliveries",
+          "requester": 5665,
+          "supplier": 5793
+        },
+        {
+          "year": 101,
+          "phase": "supplying",
+          "reason": "standing_request",
+          "requester": 5665,
+          "supplier": 5793
+        }
+      ]
+    },
+    {
+      "name": "dry",
+      "droughts": [
+        {
+          "year": 0,
+          "regions": [
+            5665,
+            5664
+          ]
+        },
+        {
+          "year": 50,
+          "regions": [
+            5665,
+            5664
+          ]
+        },
+        {
+          "year": 100,
+          "regions": [
+            5665,
+            5664,
+            5793
+          ]
+        }
+      ],
+      "end_year": 140,
+      "local_populations": [
+        268760,
+        1699164,
+        6485950
+      ],
+      "agreement_events": [
+        {
+          "year": 52,
+          "phase": "formed",
+          "reason": "repeated_deliveries",
+          "requester": 5665,
+          "supplier": 5793
+        },
+        {
+          "year": 101,
+          "phase": "suspended",
+          "reason": "supplier_shortage",
+          "requester": 5665,
+          "supplier": 5793
+        },
+        {
+          "year": 118,
+          "phase": "resumed",
+          "reason": "surplus_returned",
+          "requester": 5665,
+          "supplier": 5793
+        }
+      ]
+    }
+  ]
+}

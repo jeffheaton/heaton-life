@@ -1,0 +1,98 @@
+{
+  "description": "Solar Earth at 4.54 billion years after the shared prey and workshop precision corrections. Run verify.py smoke to check all nine histories.",
+  "sample": [
+    {
+      "seed": 20005,
+      "arm": "fixed",
+      "qualified_groups": [
+        "Birds",
+        "Invertebrates",
+        "Reptiles"
+      ],
+      "closures": 0,
+      "history_sha256": "94550c9c036b428b3516c92c53468e0b79865bf521dc2423a57c32297930dbca"
+    },
+    {
+      "seed": 20005,
+      "arm": "drift",
+      "qualified_groups": [
+        "Birds",
+        "Invertebrates",
+        "Reptiles"
+      ],
+      "closures": 58,
+      "history_sha256": "d70ab476b06f56451f9eaf15583e561fe91569c648f72b62b70962d29303c3d4"
+    },
+    {
+      "seed": 20007,
+      "arm": "fixed",
+      "qualified_groups": [
+        "Amphibians",
+        "Birds",
+        "Reptiles"
+      ],
+      "closures": 0,
+      "history_sha256": "73b2c482ec2ae29b6def02ddf7c5325ea00ff6b664a9fa592192f96a3c56bfbf"
+    },
+    {
+      "seed": 20007,
+      "arm": "drift",
+      "qualified_groups": [
+        "Invertebrates"
+      ],
+      "closures": 1,
+      "history_sha256": "b803cf3e004f009d875cdd2b798aa967cc162def76fdbcd134dcbf2993cf90b6"
+    },
+    {
+      "seed": 20088,
+      "arm": "fixed",
+      "qualified_groups": [],
+      "closures": 0,
+      "history_sha256": "d75124dbdedf04ecd8aff697f617fbd2e726886a93da620079e0014630c0e74e"
+    },
+    {
+      "seed": 20088,
+      "arm": "drift",
+      "qualified_groups": [
+        "Invertebrates",
+        "Mammals",
+        "Reptiles"
+      ],
+      "closures": 37,
+      "history_sha256": "e52a290c54955faf701e5988e0b4dcda1fac09a14b8b84d4b250ad9449d4f99e"
+    },
+    {
+      "seed": 20005,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [
+        "Invertebrates"
+      ],
+      "closures": 58,
+      "history_sha256": "33b3b9318e13c158bd6508f7d59b9fefd52a5aa117edb9611ca61497004e13f4"
+    },
+    {
+      "seed": 20007,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [
+        "Invertebrates",
+        "Reptiles"
+      ],
+      "closures": 3,
+      "history_sha256": "5b7605375f31d9e5d887c63c3932b193768f2ffd2d7765a8c37cfe0ac434b99a"
+    },
+    {
+      "seed": 20088,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [
+        "Invertebrates",
+        "Mammals",
+        "Reptiles"
+      ],
+      "closures": 37,
+      "history_sha256": "a94e41a85f73ce22ef2386aea77c5f1151ff22a8c7ab5cc52a2fe9800bf365ec"
+    }
+  ]
+}

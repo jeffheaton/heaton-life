@@ -1,0 +1,418 @@
+{
+  "starter": "earth-snowball",
+  "seed": 58105,
+  "opening_year": 3900000000,
+  "abs_tol": 1e-08,
+  "reference_model": "planets-coastal/28",
+  "reference_unity_core_sha256": "10351b117947132ffd756bf4e4f85c7d487acb6f0e809082161ec4acaadd9d02",
+  "samples": [
+    {
+      "elapsed_years": 0,
+      "co2_ppm": 280.0,
+      "mean_temperature_k": 260.14998083,
+      "mean_ocean_ice_fraction": 0.56436102,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 0
+    },
+    {
+      "elapsed_years": 1000000,
+      "co2_ppm": 615.96587174,
+      "mean_temperature_k": 264.70385208,
+      "mean_ocean_ice_fraction": 0.37801695,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 0
+    },
+    {
+      "elapsed_years": 2000000,
+      "co2_ppm": 951.91312995,
+      "mean_temperature_k": 267.21994673,
+      "mean_ocean_ice_fraction": 0.28187871,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 1911
+    },
+    {
+      "elapsed_years": 3000000,
+      "co2_ppm": 1286.47109179,
+      "mean_temperature_k": 268.96219198,
+      "mean_ocean_ice_fraction": 0.23069086,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 2701
+    },
+    {
+      "elapsed_years": 4000000,
+      "co2_ppm": 1615.58597152,
+      "mean_temperature_k": 270.28092208,
+      "mean_ocean_ice_fraction": 0.19704455,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 3117
+    },
+    {
+      "elapsed_years": 5000000,
+      "co2_ppm": 1936.11185858,
+      "mean_temperature_k": 271.32951713,
+      "mean_ocean_ice_fraction": 0.17304762,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 3490
+    },
+    {
+      "elapsed_years": 6000000,
+      "co2_ppm": 2245.31115661,
+      "mean_temperature_k": 272.18870513,
+      "mean_ocean_ice_fraction": 0.1549145,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 3695
+    },
+    {
+      "elapsed_years": 7000000,
+      "co2_ppm": 2542.11775422,
+      "mean_temperature_k": 272.90934245,
+      "mean_ocean_ice_fraction": 0.14071814,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 3897
+    },
+    {
+      "elapsed_years": 8000000,
+      "co2_ppm": 2824.54284888,
+      "mean_temperature_k": 273.52146375,
+      "mean_ocean_ice_fraction": 0.12928777,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4094
+    },
+    {
+      "elapsed_years": 9000000,
+      "co2_ppm": 3092.03907887,
+      "mean_temperature_k": 274.04780336,
+      "mean_ocean_ice_fraction": 0.11993129,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4105
+    },
+    {
+      "elapsed_years": 10000000,
+      "co2_ppm": 3344.5462315,
+      "mean_temperature_k": 274.50498581,
+      "mean_ocean_ice_fraction": 0.1121874,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4282
+    },
+    {
+      "elapsed_years": 11000000,
+      "co2_ppm": 3582.23690755,
+      "mean_temperature_k": 274.90536134,
+      "mean_ocean_ice_fraction": 0.10557626,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4282
+    },
+    {
+      "elapsed_years": 12000000,
+      "co2_ppm": 3804.19370675,
+      "mean_temperature_k": 275.25645539,
+      "mean_ocean_ice_fraction": 0.09994296,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4470
+    },
+    {
+      "elapsed_years": 13000000,
+      "co2_ppm": 4010.87658414,
+      "mean_temperature_k": 275.56593684,
+      "mean_ocean_ice_fraction": 0.09522596,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4470
+    },
+    {
+      "elapsed_years": 14000000,
+      "co2_ppm": 4202.90136287,
+      "mean_temperature_k": 275.83998268,
+      "mean_ocean_ice_fraction": 0.09104905,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4470
+    },
+    {
+      "elapsed_years": 15000000,
+      "co2_ppm": 4380.95411197,
+      "mean_temperature_k": 276.0835942,
+      "mean_ocean_ice_fraction": 0.08735143,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4504
+    },
+    {
+      "elapsed_years": 16000000,
+      "co2_ppm": 4545.76186548,
+      "mean_temperature_k": 276.30087548,
+      "mean_ocean_ice_fraction": 0.08429434,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4674
+    },
+    {
+      "elapsed_years": 17000000,
+      "co2_ppm": 4698.07066194,
+      "mean_temperature_k": 276.49523372,
+      "mean_ocean_ice_fraction": 0.0816,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4674
+    },
+    {
+      "elapsed_years": 18000000,
+      "co2_ppm": 4838.62915806,
+      "mean_temperature_k": 276.66952633,
+      "mean_ocean_ice_fraction": 0.07918381,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4674
+    },
+    {
+      "elapsed_years": 19000000,
+      "co2_ppm": 4968.17651875,
+      "mean_temperature_k": 276.82617111,
+      "mean_ocean_ice_fraction": 0.07701228,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4674
+    },
+    {
+      "elapsed_years": 20000000,
+      "co2_ppm": 5086.85144175,
+      "mean_temperature_k": 276.96656952,
+      "mean_ocean_ice_fraction": 0.07506597,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4674
+    },
+    {
+      "elapsed_years": 21000000,
+      "co2_ppm": 5195.297068,
+      "mean_temperature_k": 277.09247471,
+      "mean_ocean_ice_fraction": 0.07332526,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4691
+    },
+    {
+      "elapsed_years": 22000000,
+      "co2_ppm": 5294.27055117,
+      "mean_temperature_k": 277.20554923,
+      "mean_ocean_ice_fraction": 0.07183429,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4882
+    },
+    {
+      "elapsed_years": 23000000,
+      "co2_ppm": 5384.49198326,
+      "mean_temperature_k": 277.30723406,
+      "mean_ocean_ice_fraction": 0.07056761,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4882
+    },
+    {
+      "elapsed_years": 24000000,
+      "co2_ppm": 5466.64197727,
+      "mean_temperature_k": 277.39878402,
+      "mean_ocean_ice_fraction": 0.06942718,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 4882
+    },
+    {
+      "elapsed_years": 25000000,
+      "co2_ppm": 7546.80170871,
+      "mean_temperature_k": 279.26379701,
+      "mean_ocean_ice_fraction": 0.047673,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 26000000,
+      "co2_ppm": 7452.19766225,
+      "mean_temperature_k": 279.19517014,
+      "mean_ocean_ice_fraction": 0.04842862,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 27000000,
+      "co2_ppm": 7363.60787346,
+      "mean_temperature_k": 279.1303282,
+      "mean_ocean_ice_fraction": 0.04914256,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 28000000,
+      "co2_ppm": 7280.64402554,
+      "mean_temperature_k": 279.06911164,
+      "mean_ocean_ice_fraction": 0.04981658,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 29000000,
+      "co2_ppm": 7202.94210312,
+      "mean_temperature_k": 279.01136271,
+      "mean_ocean_ice_fraction": 0.05045242,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 30000000,
+      "co2_ppm": 7130.16095642,
+      "mean_temperature_k": 278.95692594,
+      "mean_ocean_ice_fraction": 0.0510518,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 31000000,
+      "co2_ppm": 7061.98094084,
+      "mean_temperature_k": 278.90564871,
+      "mean_ocean_ice_fraction": 0.05161638,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 32000000,
+      "co2_ppm": 6998.10262886,
+      "mean_temperature_k": 278.85738169,
+      "mean_ocean_ice_fraction": 0.05214783,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 33000000,
+      "co2_ppm": 6938.24559153,
+      "mean_temperature_k": 278.8119792,
+      "mean_ocean_ice_fraction": 0.05264773,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 34000000,
+      "co2_ppm": 6882.14724665,
+      "mean_temperature_k": 278.76929952,
+      "mean_ocean_ice_fraction": 0.05311765,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 35000000,
+      "co2_ppm": 6829.5617707,
+      "mean_temperature_k": 278.7292052,
+      "mean_ocean_ice_fraction": 0.05355911,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 36000000,
+      "co2_ppm": 6780.2590718,
+      "mean_temperature_k": 278.6915632,
+      "mean_ocean_ice_fraction": 0.05397357,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 37000000,
+      "co2_ppm": 6734.02382078,
+      "mean_temperature_k": 278.65624509,
+      "mean_ocean_ice_fraction": 0.05436244,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 38000000,
+      "co2_ppm": 6690.65453773,
+      "mean_temperature_k": 278.62312717,
+      "mean_ocean_ice_fraction": 0.05472708,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 39000000,
+      "co2_ppm": 6649.96273124,
+      "mean_temperature_k": 278.59209049,
+      "mean_ocean_ice_fraction": 0.05506881,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 40000000,
+      "co2_ppm": 6611.87715099,
+      "mean_temperature_k": 278.56311262,
+      "mean_ocean_ice_fraction": 0.05538787,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 41000000,
+      "co2_ppm": 6577.0360906,
+      "mean_temperature_k": 278.53679052,
+      "mean_ocean_ice_fraction": 0.05567769,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 42000000,
+      "co2_ppm": 6545.13066908,
+      "mean_temperature_k": 278.51289514,
+      "mean_ocean_ice_fraction": 0.05594079,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 43000000,
+      "co2_ppm": 6515.88211975,
+      "mean_temperature_k": 278.49121593,
+      "mean_ocean_ice_fraction": 0.05617949,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 44000000,
+      "co2_ppm": 6489.03872876,
+      "mean_temperature_k": 278.47155953,
+      "mean_ocean_ice_fraction": 0.05639591,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 45000000,
+      "co2_ppm": 6464.37310599,
+      "mean_temperature_k": 278.45374857,
+      "mean_ocean_ice_fraction": 0.05659202,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 46000000,
+      "co2_ppm": 6441.67974898,
+      "mean_temperature_k": 278.43762047,
+      "mean_ocean_ice_fraction": 0.0567696,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 47000000,
+      "co2_ppm": 6420.77286568,
+      "mean_temperature_k": 278.42302637,
+      "mean_ocean_ice_fraction": 0.05693029,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 48000000,
+      "co2_ppm": 6401.4844261,
+      "mean_temperature_k": 278.40983001,
+      "mean_ocean_ice_fraction": 0.05707558,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 49000000,
+      "co2_ppm": 6383.66241675,
+      "mean_temperature_k": 278.39790681,
+      "mean_ocean_ice_fraction": 0.05720687,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    },
+    {
+      "elapsed_years": 50000000,
+      "co2_ppm": 6367.16927521,
+      "mean_temperature_k": 278.38714291,
+      "mean_ocean_ice_fraction": 0.05732538,
+      "ocean_regions": 6725,
+      "ice_free_ocean_regions": 5096
+    }
+  ]
+}
