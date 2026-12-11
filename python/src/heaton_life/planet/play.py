@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .simulator.console import play as play_session
 from .simulator.session import PlanetsSession
+from .summation import ordered_sum
 
 
 def play(
@@ -20,6 +21,6 @@ def play(
 ) -> None:
     if initial_world is not None and not isinstance(initial_world, PlanetsSession):
         raise TypeError("play expects a PlanetsSession.")
-    if sum(x is not None for x in (starter, checkpoint, initial_world)) > 1:
+    if ordered_sum(x is not None for x in (starter, checkpoint, initial_world)) > 1:
         raise ValueError("Choose one starting world or checkpoint.")
     play_session(directory, starter, checkpoint, initial_world, read, say)

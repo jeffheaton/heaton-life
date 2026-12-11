@@ -11,6 +11,7 @@ from . import city_nutrition, demography, dynamics
 from .demography import ANIMAL_SCALE, SpeciesRecord
 from .physics import Environment, PlanetConfig, SpeciesTemplate
 from .player_actions import pulse_footprint
+from .summation import ordered_sum
 from .types import InhabitantDifference
 
 
@@ -220,8 +221,8 @@ def identify(
 
 def total_population(bio: dynamics.SpeciesBiosphere, intelligent: bool = True) -> float:
     """Sum fractional regional cohorts before rounding. Includes people outside societies."""
-    return sum(
-        sum(lin.species.population)
+    return ordered_sum(
+        ordered_sum(lin.species.population)
         for lin in cast(list[dynamics.ModeledSpecies], bio.lineages)
         if not lin.extinct
         and lin.species.population is not None
@@ -277,7 +278,7 @@ def _observations(
         s = lin.species
         identity = origins[lin.id - 1]
         state = "extinct" if lin.extinct else "intelligent" if s.intelligent_year >= 0 else "living"
-        population = sum(s.population) if s.population is not None else None
+        population = ordered_sum(s.population) if s.population is not None else None
         regions = (
             [i for i, p in enumerate(s.population) if p >= 0.5]
             if s.population is not None
@@ -289,7 +290,7 @@ def _observations(
             state,
             regions,
             population,
-            sum(lin.biomass) / len(lin.biomass),
+            ordered_sum(lin.biomass) / len(lin.biomass),
             s.intelligent_year if s.intelligent_year >= 0 else None,
         )
     for civ in bio.civilizations:
@@ -307,7 +308,7 @@ def _observations(
         population = (
             0.0
             if civ.collapse_year >= 0
-            else sum(sum(p[i] for i in civ.territory) for p in members if p)
+            else ordered_sum(ordered_sum(p[i] for i in civ.territory) for p in members if p)
         )
         result[("society", identity)] = _Inhabitant(
             "society",

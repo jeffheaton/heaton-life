@@ -12,6 +12,9 @@ on:
       - 'dotnet/**'
       # The conformance vectors the suite replays.
       - 'vectors/**'
+      # Data files the assembly embeds or packs from the Python tree.
+      - 'python/src/heaton_life/planet/data/**'
+      - 'python/src/heaton_life/ca/rules/**'
       # Packed into the NuGet package.
       - 'docs/heaton_life_icon.png'
       - '.gitattributes'
@@ -20,6 +23,8 @@ on:
     paths:
       - 'dotnet/**'
       - 'vectors/**'
+      - 'python/src/heaton_life/planet/data/**'
+      - 'python/src/heaton_life/ca/rules/**'
       - 'docs/heaton_life_icon.png'
       - '.gitattributes'
       - '.github/workflows/test-lib-dotnet.yml'

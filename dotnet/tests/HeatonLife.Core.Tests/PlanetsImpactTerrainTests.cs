@@ -43,7 +43,8 @@ namespace HeatonLife.Tests
             var expected = new double[session.World.FoodWeb!.RegionCount];
             foreach (var cell in vector.GetProperty("regional_means").EnumerateArray())
                 expected[cell.GetProperty("region").GetInt32()] = cell.GetProperty("relief_km").GetDouble();
-            for (int r = 0; r < expected.Length; r++) Assert.InRange(Math.Abs(expected[r] - session.CraterMeanReliefKm(r)), 0, 1e-11);
+            // The cell means follow the Python reference operation for operation: equal to the bit.
+            for (int r = 0; r < expected.Length; r++) Assert.Equal(expected[r], session.CraterMeanReliefKm(r));
             var coast = vector.GetProperty("coastal_case");
             var second = session.RestartFromFormation();
             second.AdjustWater(coast.GetProperty("water_adjustment_percent").GetInt32());

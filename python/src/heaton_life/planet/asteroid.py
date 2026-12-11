@@ -11,6 +11,7 @@ from .dynamics import (
     SpeciesBiosphere,
 )
 from .physics import Environment, PlanetConfig
+from .summation import ordered_sum
 from .types import WorldEvent
 
 WINTER_YEARS = 20
@@ -43,9 +44,9 @@ def standing_food(state: Biosphere) -> list[float]:
 
 
 def animal_count(state: Biosphere) -> float | None:
-    counts = [sum(lineage.species.population) for lineage in state.lineages
+    counts = [ordered_sum(lineage.species.population) for lineage in state.lineages
               if isinstance(lineage, ModeledSpecies) and lineage.species.population is not None]
-    return sum(counts) if counts else None
+    return ordered_sum(counts) if counts else None
 
 
 def _remove_stock(state: Biosphere, lineage: Lineage, i: int, retained: float) -> None:

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from ..asteroid import WINTER_YEARS
 from ..random import Pcg32
+from ..summation import ordered_sum
 from .habitat import MILLION
 from .microbes import FOUNDER
 
@@ -212,8 +213,8 @@ def sample_biosphere(
     if web is not None and web.has_living_stock:
         web.census_populations(receipt, False)
         web.demography.count_species(receipt)
-    species = sum(group.living_species_before for group in receipt.groups.values())
-    prokaryotes = sum(
+    species = ordered_sum(group.living_species_before for group in receipt.groups.values())
+    prokaryotes = ordered_sum(
         receipt.groups[group].biomass_before
         for group in ("Bacteria", "Archaea", "Unclassified microbes")
         if group in receipt.groups
@@ -229,7 +230,7 @@ def sample_biosphere(
         float(receipt.biomass_before),
         species,
         prokaryotes * _MICROBIAL_CARBON_TONS_PER_UNIT,
-        sum(row.individuals for row in people),
+        ordered_sum(row.individuals for row in people),
         first_group,
         first_year,
     )

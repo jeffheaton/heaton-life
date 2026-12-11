@@ -310,8 +310,8 @@ namespace HeatonLife.Planet
             for (int i = 0; i < n; i++)
             {
                 double h = env.elevation_km[i], d = env.water_depth_km[i];
-                double t = TemperatureAt(absorbed[i], meanQ, cfg.opening?.greenhouse_k ?? 33, heat,
-                    h, thermalReference) + carbonWarming;
+                double t = TemperatureAt(absorbed[i], meanQ, cfg.opening?.greenhouse_k ?? 33, carbonWarming, heat,
+                    h, thermalReference);
                 SetLiquid(env, i, t, d / (0.02 + d), tide / (1 + tide), 1 + Math.Abs(h - sea) / 0.65);
             }
             return env;
@@ -325,9 +325,10 @@ namespace HeatonLife.Planet
             return tide;
         }
 
-        private static double TemperatureAt(double sunlight, double mean, double greenhouse, double heat,
-                                            double elevation, double reference) =>
-            Math.Pow((.55 * sunlight + .45 * mean) / Sigma, .25) + greenhouse + heat
+        // The Python reference's order of additions: greenhouse, then carbon, then formation heat.
+        private static double TemperatureAt(double sunlight, double mean, double greenhouse, double carbon,
+                                            double heat, double elevation, double reference) =>
+            Math.Pow((.55 * sunlight + .45 * mean) / Sigma, .25) + greenhouse + carbon + heat
                 - 5.5 * Math.Max(0, elevation - reference);
 
         private static void SetLiquid(Environment env, int i, double t, double depthAccess, double tideFraction,
@@ -384,9 +385,9 @@ namespace HeatonLife.Planet
                 }
                 for (int i = 0; i < n; i++)
                 {
-                    double t = hasCover ? TemperatureAt(absorbed[i], mean, greenhouse, 0, opening.elevation_km[i], sea)
-                        : opening.temperature_k[i];
-                    SetLiquid(env, i, t + carbonWarming, access[i], tideFraction, relief[i]);
+                    double t = hasCover ? TemperatureAt(absorbed[i], mean, greenhouse, carbonWarming, 0, opening.elevation_km[i], sea)
+                        : opening.temperature_k[i] + carbonWarming;
+                    SetLiquid(env, i, t, access[i], tideFraction, relief[i]);
                 }
             }
         }

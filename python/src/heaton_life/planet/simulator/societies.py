@@ -5,6 +5,7 @@ from collections import deque
 from dataclasses import dataclass
 
 from ..random import Pcg32
+from ..summation import ordered_sum
 from .adjustments import InterventionUnavailable
 from .civil_water import PlanetsCivilWaterTransfer
 from .distant_food import _DONOR_RESERVE, _RELIEF_TARGET, DistantFood, PlanetsDistantFoodRelief
@@ -58,13 +59,13 @@ class PlanetsCivilizationResidents:
 
 def _apportion_civic(census, total):
     """Use exact largest remainders; census order (civilization ID) breaks ties."""
-    surveyed = sum(row.inhabitants for row in census)
+    surveyed = ordered_sum(row.inhabitants for row in census)
     if total == surveyed:
         return census
     quotients = [divmod(row.inhabitants * total, surveyed) for row in census]
     counts = [whole for whole, _ in quotients]
     order = sorted(range(len(census)), key=lambda i: -quotients[i][1])
-    for i in order[: total - sum(counts)]:
+    for i in order[: total - ordered_sum(counts)]:
         counts[i] += 1
     return tuple(row.with_count(count) for row, count in zip(census, counts, strict=True) if count)
 

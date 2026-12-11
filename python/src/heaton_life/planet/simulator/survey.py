@@ -8,6 +8,7 @@ import numpy as np
 
 from .. import dynamics, physics, species
 from ..demography import GROUPS, SURVEY_CAPABILITIES
+from ..summation import ordered_sum
 from .climate import ClimateLog
 from .crafts import PlanetsRegionalPort
 from .habitat import MILLION
@@ -105,7 +106,7 @@ def _open_food_web(world, opening, source):
             if member.stock == 0:
                 member.found(web.year)
                 member.stock = 0
-            member.stock += sum(float(x) for x in stock)
+            member.stock += ordered_sum(float(x) for x in stock)
             member.check(web.year)
             continue
         slot = -1

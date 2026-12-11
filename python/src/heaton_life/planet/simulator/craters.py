@@ -101,10 +101,11 @@ class PlanetsImpactCrater:
         delta_lon = longitude_radians - self.longitude_radians
         cos_lat = math.cos(latitude_radians)
         cos_center = math.cos(self.latitude_radians)
-        half_chord_sq = (
-            math.sin((latitude_radians - self.latitude_radians) / 2) ** 2
-            + cos_center * cos_lat * math.sin(delta_lon / 2) ** 2
-        )
+        # Square by multiplying: ** goes through the platform's pow, which need not round
+        # a square the way a product does.
+        half_lat = math.sin((latitude_radians - self.latitude_radians) / 2)
+        half_lon = math.sin(delta_lon / 2)
+        half_chord_sq = half_lat * half_lat + cos_center * cos_lat * (half_lon * half_lon)
         arc = 2 * math.asin(math.sqrt(min(1.0, max(0.0, half_chord_sq))))
         if arc >= self.outer_radius_radians:
             return 0.0

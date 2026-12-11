@@ -20,7 +20,6 @@ class PlanetsTerrain:
             self.seed,
             config.terrain_profile,
             surveyed,
-            formation_order=True,
         )
         self.elevation = np.array(elevations)
         self.light = np.array(light)

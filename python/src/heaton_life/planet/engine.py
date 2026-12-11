@@ -29,6 +29,7 @@ from .dynamics import (
 )
 from .physics import Environment, MoonConfig, PlanetConfig, RegionalOpening, SpeciesTemplate
 from .random import Pcg32
+from .summation import ordered_sum
 from .types import Comparison, InhabitantDifference, PulsePreview, TurnSuggestion, WorldEvent
 
 MODEL = "0.13.0"
@@ -66,7 +67,9 @@ EPISODES = (("biosphere", 2_000_000), ("civilization", 5_000_000))
 
 
 def config_from_dict(data: Mapping[str, Any]) -> PlanetConfig:
-    fields = dict(data)
+    # A deep copy: the catalog caches its parsed recipes, and a config's lists must not be
+    # the cache's own, or editing one starter's config would change every later opening.
+    fields = deepcopy(dict(data))
     if "moons" in fields:
         fields["moons"] = [MoonConfig(**m) for m in fields["moons"]]
     if fields.get("opening") is not None:
@@ -731,14 +734,14 @@ class Engine:
             self._accept(self.age_years, scheduled=False)
         env = self._environment(self._bio, self._year)
         food = asteroid.standing_food(self._bio)
-        event = self._record("chicxulub_impact", "EXT", cell=cell, subject="asteroid", before=sum(food) / len(food))
+        event = self._record("chicxulub_impact", "EXT", cell=cell, subject="asteroid", before=ordered_sum(food) / len(food))
         event["impact_food_before"] = food
         count = asteroid.animal_count(self._bio)
         if count is not None:
             event["population_before"] = count
         asteroid.strike(self._config, self._bio, env, cell)
         self._impacts.append(event)
-        event["after"] = sum(asteroid.standing_food(self._bio)) / len(food)
+        event["after"] = ordered_sum(asteroid.standing_food(self._bio)) / len(food)
         count = asteroid.animal_count(self._bio)
         if count is not None:
             event["population_after"] = count
@@ -764,13 +767,13 @@ class Engine:
             film = min(0.005, 0.1 * self._config.water_inventory) + 1e-7
             ocean_ice = [ice for ice, depth in zip(env.ice_fraction, env.water_depth_km) if depth > film]
             if ocean_ice:
-                m["mean_ocean_ice_fraction"] = sum(ocean_ice) / len(ocean_ice)
+                m["mean_ocean_ice_fraction"] = ordered_sum(ocean_ice) / len(ocean_ice)
             m.update(
                 atmospheric_co2_ppm=concentration,
                 volcanic_co2_ppm_per_myr=volcanic,
                 weathering_co2_ppm_per_myr=weathering,
                 co2_warming_k=carbon.warming(concentration),
-                mean_ice_fraction=sum(env.ice_fraction) / len(env.ice_fraction),
+                mean_ice_fraction=ordered_sum(env.ice_fraction) / len(env.ice_fraction),
             )
         if self.model in CULTURE_MODELS:
             m.update(dynamics.culture_metrics(cast(ConnectedBiosphere, bio)))
@@ -787,19 +790,19 @@ class Engine:
             last_dt_years=self.last_dt,
             temperature_min_k=min(env.temperature_k),
             temperature_max_k=max(env.temperature_k),
-            temperature_mean_k=sum(env.temperature_k) / len(env.temperature_k),
-            mean_liquid_access=sum(env.wet) / len(env.wet),
+            temperature_mean_k=ordered_sum(env.temperature_k) / len(env.temperature_k),
+            mean_liquid_access=ordered_sum(env.wet) / len(env.wet),
             biosphere_established=self._episodes[0],
             civilization_established=self._episodes[1],
         )
         if isinstance(bio, SpeciesBiosphere):
             m.update(
                 intelligent_population=species.total_population(bio),
-                intelligent_species=sum(
+                intelligent_species=ordered_sum(
                     not l.extinct and l.species.intelligent_year >= 0
                     for l in cast(list[ModeledSpecies], bio.lineages)
                 ),
-                active_civilizations=sum(s.collapse_year < 0 for s in bio.civilizations),
+                active_civilizations=ordered_sum(s.collapse_year < 0 for s in bio.civilizations),
             )
         return m
 

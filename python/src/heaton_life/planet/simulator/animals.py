@@ -390,8 +390,6 @@ class AnimalRules:
             and (self.inheritance.has_living_stock if self.inheritance is not None else None)
             != True
         ) and self.hunters[1].population.count == 0:
-            if self.fish_coast_observed and self.hunters[1].population.count > 0:
-                self.observe_fish_coasts(shore, land, land.animals[1])
             return
         n = len(land.animals)
         # Alternate the first feeder so no body plan is always first at a shared food patch.

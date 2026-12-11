@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 from .demography import GROUPS
+from .summation import ordered_sum
 
 if TYPE_CHECKING:
     from .dynamics import ModeledSpecies, SpeciesBiosphere
@@ -55,7 +56,7 @@ def sources(bio: SpeciesBiosphere, animal: ModeledSpecies, cell: int) -> dict[st
     if (grazed := _rate(animal, cell, 1)) > 0:
         i = cell * len(GROUPS)
         local = bio.prey_composition[i : i + len(GROUPS)]
-        total = sum(local)
+        total = ordered_sum(local)
         for group, amount in zip(GROUPS, local, strict=True):
             if amount > 0:
                 result[group] = grazed * amount / total

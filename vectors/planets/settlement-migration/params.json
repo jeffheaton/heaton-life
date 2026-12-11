@@ -92,6 +92,100 @@
         }
       ],
       "receipts": []
+    },
+    {
+      "region": 6959,
+      "opening_population": 1167605,
+      "closing_population": 933307,
+      "departed": 10631,
+      "arrived": 0,
+      "food_deaths": 101796,
+      "water_deaths": 129449,
+      "background_net": 7578,
+      "observations": [
+        {
+          "year": 0,
+          "inhabitants": 1167605
+        },
+        {
+          "year": 1,
+          "inhabitants": 1063347
+        },
+        {
+          "year": 2,
+          "inhabitants": 1041518
+        },
+        {
+          "year": 3,
+          "inhabitants": 1035574
+        },
+        {
+          "year": 4,
+          "inhabitants": 1036381
+        },
+        {
+          "year": 9,
+          "inhabitants": 1025935
+        },
+        {
+          "year": 10,
+          "inhabitants": 1017561
+        },
+        {
+          "year": 40,
+          "inhabitants": 933307
+        }
+      ],
+      "receipts": [
+        {
+          "year": 2,
+          "first_need_year": 1,
+          "from_region": 6959,
+          "to_region": 6958,
+          "from_civilization_id": 6,
+          "to_civilization_id": 2,
+          "species_id": 3000021,
+          "individuals": 8146,
+          "food_short": false,
+          "water_short": true,
+          "source_before": 1065709,
+          "source_after": 1057563,
+          "target_before": 5327856,
+          "target_after": 5336002,
+          "source_food": 0.6550892713304124,
+          "source_water": 0.36942408308568053,
+          "target_food_before": 0.7125483721621402,
+          "target_food_after": 0.7123946474027505,
+          "target_water": 0.43489164211352266,
+          "host_capacity_before": 428828,
+          "biomass_moved": 4.514038738639582e-09,
+          "food_carried": 2.957098348052658e-09
+        },
+        {
+          "year": 3,
+          "first_need_year": 1,
+          "from_region": 6959,
+          "to_region": 6958,
+          "from_civilization_id": 6,
+          "to_civilization_id": 2,
+          "species_id": 3000021,
+          "individuals": 2485,
+          "food_short": false,
+          "water_short": true,
+          "source_before": 1043007,
+          "source_after": 1040522,
+          "target_before": 5346681,
+          "target_after": 5349166,
+          "source_food": 0.6125536008745719,
+          "source_water": 0.39046722705891534,
+          "target_food_before": 0.6822108430315268,
+          "target_food_after": 0.6821541200540104,
+          "target_water": 0.4419060234379342,
+          "host_capacity_before": 371087,
+          "biomass_moved": 1.3750763921431437e-09,
+          "food_carried": 8.423079954848975e-10
+        }
+      ]
     }
   ]
 }

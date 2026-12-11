@@ -13,6 +13,7 @@ from .engine import CONTROLS, CULTURE_MODELS, MAX_YEAR, SPECIES_MODELS, TERRAIN_
 from .player_actions import compare_outcomes
 from .research_runner import inspect_cell, load_checkpoint
 from .runner import write_json
+from .summation import ordered_sum
 from .types import Comparison
 
 
@@ -103,9 +104,9 @@ def describe_species(world: Engine, query: str) -> str:
             "extinct" if lin.extinct else "intelligent" if s.intelligent_year >= 0 else "living"
         )
         abundance = (
-            f"{sum(s.population):,.0f} estimated individuals"
+            f"{ordered_sum(s.population):,.0f} estimated individuals"
             if s.population is not None
-            else f"mean biomass {sum(lin.biomass) / len(lin.biomass):.4g}"
+            else f"mean biomass {ordered_sum(lin.biomass) / len(lin.biomass):.4g}"
         )
         line = f"{lin.id}. {s.name} ({s.group}), {status}, {abundance}."
         if query:
@@ -183,7 +184,7 @@ def play(
     if pointer.exists():
         if starter is not None or checkpoint is not None or initial_world is not None:
             raise ValueError("reopen a session using --session alone")
-        trail = json.loads(pointer.read_text())["trail"]
+        trail = json.loads(pointer.read_text(encoding="utf-8"))["trail"]
         if (
             not isinstance(trail, list)
             or not trail
@@ -356,7 +357,7 @@ def play(
                     )
             world = changed
             if cmd in ("turn", "next"):
-                births = sum(e["kind"] == "mutation" for e in new_events)
+                births = ordered_sum(e["kind"] == "mutation" for e in new_events)
                 if births:
                     say(
                         f"{births} new descendant {'lineage' if births == 1 else 'lineages'} appeared."

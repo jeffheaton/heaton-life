@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from ..summation import ordered_sum
 from .civil_water import DRINKING_WATER_TARGET
 from .water_requests import NO_OUTSIDE_WATER, OutsideWater
 
@@ -197,10 +198,10 @@ class FreshwaterDisputes:
                 requested,
             )
             domestic = exchanges.civil_water.domestic_deliveries
-            claim.source_domestic = sum(
+            claim.source_domestic = ordered_sum(
                 q for _, q in domestic.get((source, claim.source.civilization_id), ())
             )
-            claim.target_domestic = sum(
+            claim.target_domestic = ordered_sum(
                 q for _, q in domestic.get((target, claim.target.civilization_id), ())
             )
             claim.source_outside = world._water_requests.outside_water(

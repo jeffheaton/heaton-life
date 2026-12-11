@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from .foraging import ForagingPractice
 from .physics import Environment, PlanetConfig, neighbors
+from .summation import ordered_sum
 
 if TYPE_CHECKING:
     from .dynamics import Biosphere, SpeciesBiosphere
@@ -136,7 +137,7 @@ def initialize_population(
     if s is None or s.group not in ANIMAL_SCALE:
         return
     weights = capacity_weights(lin, env, habitat)
-    total = sum(weights)
+    total = ordered_sum(weights)
     if individuals is not None and individuals > 0 and total <= 0:
         raise ValueError("opening animal population needs a viable occupied region")
     n = len(weights)
@@ -169,7 +170,7 @@ def advance_population(
     population = s.population
     n = len(population)
     if lin.extinct:
-        s.deaths += sum(population)
+        s.deaths += ordered_sum(population)
         s.population = [0.0] * n
         return "biomass"
     generation = 25 if s.intelligent_year >= 0 else _GENERATION[s.group]
@@ -232,8 +233,8 @@ def advance_population(
         s.births += replacements + max(0.0, end - start)
         s.deaths += replacements + max(0.0, start - end)
         population[i] = end
-    if sum(population) < 0.5:
-        s.deaths += sum(population)
+    if ordered_sum(population) < 0.5:
+        s.deaths += ordered_sum(population)
         s.population = [0.0] * n
         for i, mass in enumerate(lin.biomass):
             bio.resource[i] += mass
@@ -252,7 +253,7 @@ def dry_boundary(bio: SpeciesBiosphere, year: int, end: int) -> int:
     for lin in bio.lineages:
         if not isinstance(lin, ModeledSpecies) or lin.extinct or lin.species.population is None:
             continue
-        p = sum(lin.species.population)
+        p = ordered_sum(lin.species.population)
         generation = 25 if lin.species.intelligent_year >= 0 else _GENERATION[lin.species.group]
         due = 1 if p < 0.5 else floor(generation * log(2 * p)) + 1
         end = min(end, year + due)

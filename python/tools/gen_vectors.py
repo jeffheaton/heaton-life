@@ -522,6 +522,7 @@ def main() -> None:
         write_planets_disaster_settings,
         write_planets_megadrought,
         write_planets_population_census,
+        write_planets_settlement_migration,
         write_planets_snowball_climate,
         write_planets_solar_storm,
         write_planets_tsunami,
@@ -541,6 +542,7 @@ def main() -> None:
     write_planets_disaster_settings(VECTOR_ROOT)
     write_planets_adjustments(VECTOR_ROOT)
     write_planets_crossings(VECTOR_ROOT)
+    write_planets_settlement_migration(VECTOR_ROOT)
 
     # -- lifelike ------------------------------------------------------------------
     pattern, _ = rle_decode(GLIDER_RLE)

@@ -210,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(details, indent=2))
             return 0
         if args.command == "run":
-            config = json.loads(args.config.read_text())
+            config = json.loads(args.config.read_text(encoding="utf-8"))
             if args.grid:
                 config["bands"], config["sectors"] = map(int, args.grid.split("x"))
             engine = Engine(

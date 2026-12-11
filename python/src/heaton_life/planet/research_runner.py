@@ -41,6 +41,7 @@ from .engine import (
 )
 from .physics import Environment, neighbors
 from .runner import write_json
+from .summation import ordered_sum
 
 TRANSITIONS = {
     "biosphere_established",
@@ -200,7 +201,7 @@ def _region_measures(
 ) -> tuple[tuple[str, str, float, list[float]], ...]:
     """Sample physical quantities used to recognize geographic transitions."""
     living = [lineage for lineage in bio.lineages if not lineage.extinct]
-    occupancy = [sum(l.biomass[i] for l in living) for i in range(len(bio.resource))]
+    occupancy = [ordered_sum(l.biomass[i] for l in living) for i in range(len(bio.resource))]
     frozen = [f if d > 0 else 0.0 for f, d in zip(env.ice_fraction, env.water_depth_km)]
     # A site qualifies only when all three published construction tests pass.
     construction = [
@@ -269,7 +270,7 @@ def run_job(
     definition = "\n\n".join(
         [policy] + [spec_root.joinpath(name).read_text(encoding="utf-8") for name in specs]
     )
-    (out / "model.md").write_text(definition)
+    (out / "model.md").write_text(definition, encoding="utf-8")
     started = time.monotonic()
     start_age, start_steps = engine.age_years, engine.steps
     deadline = started + seconds
@@ -286,9 +287,9 @@ def run_job(
         return "wall_budget" if time.monotonic() >= deadline else None
 
     with (
-        (out / "metrics.jsonl").open("w") as metrics_file,
-        (out / "events.jsonl").open("w") as event_file,
-        (out / "regions.jsonl").open("w") as region_file,
+        (out / "metrics.jsonl").open("w", encoding="utf-8") as metrics_file,
+        (out / "events.jsonl").open("w", encoding="utf-8") as event_file,
+        (out / "regions.jsonl").open("w", encoding="utf-8") as region_file,
     ):
 
         def save() -> None:
@@ -309,16 +310,18 @@ def run_job(
             m["runtime_seconds"] = time.monotonic() - started
             bio = engine.biosphere
             m["lineage_biomass"] = {
-                str(l.id): sum(l.biomass) / len(bio.resource) for l in bio.lineages if not l.extinct
+                str(l.id): ordered_sum(l.biomass) / len(bio.resource)
+                for l in bio.lineages
+                if not l.extinct
             }
             env = engine.environment
             count = len(bio.resource)
-            m["water_depth_mean_km"] = sum(env.water_depth_km) / count
+            m["water_depth_mean_km"] = ordered_sum(env.water_depth_km) / count
             m["ice_depth_mean_km"] = (
-                sum(f * d for f, d in zip(env.ice_fraction, env.water_depth_km)) / count
+                ordered_sum(f * d for f, d in zip(env.ice_fraction, env.water_depth_km)) / count
             )
             m["vapor_depth_mean_km"] = (
-                sum(f * d for f, d in zip(env.vapor_fraction, env.water_depth_km)) / count
+                ordered_sum(f * d for f, d in zip(env.vapor_fraction, env.water_depth_km)) / count
             )
             m["active_moons"] = [asdict(moon) for moon in env.moons]
             _line(metrics_file, m)
@@ -389,7 +392,7 @@ def run_job(
             if previous_handler is not None:
                 signal.signal(signal.SIGINT, previous_handler)
     if error and last_saved is not None:
-        snapshot = json.loads(last_saved.read_text())
+        snapshot = json.loads(last_saved.read_text(encoding="utf-8"))
     elif error:
         raise ValueError(f"invalid initial state: {error}")
     else:

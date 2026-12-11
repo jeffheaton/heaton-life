@@ -12,6 +12,8 @@ if TYPE_CHECKING:
 
 from copy import deepcopy
 
+from .summation import ordered_sum
+
 
 def pulse_footprint(bands: int, sectors: int, center: int) -> Iterator[tuple[int, float]]:
     """Yield (cell, covered fraction) over a 1/32-sphere equal-area rectangle."""
@@ -103,7 +105,7 @@ def comparison_measures(world: Engine, action: WorldEvent) -> dict[str, float]:
         weight_sum = biomass = resource = 0.0
         for i, weight in sites:
             weight_sum += weight
-            biomass += weight * sum(l.biomass[i] for l in state.lineages)
+            biomass += weight * ordered_sum(l.biomass[i] for l in state.lineages)
             resource += weight * state.resource[i]
         values.update(local_biomass=biomass / weight_sum, local_resource=resource / weight_sum)
     return values

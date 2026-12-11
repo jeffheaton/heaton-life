@@ -17,6 +17,7 @@ from .dynamics import (
 )
 from .physics import PlanetConfig
 from .spatial import KNOWLEDGE_SPEED, directional_contacts
+from .summation import ordered_sum
 
 # Absolute density tolerances. Pool updates involve subtraction; material_error is
 # a planet-wide mean of many floating-point transfers. Neither tolerance adds mass.
@@ -63,7 +64,7 @@ def validate_snapshot_state(
     for name in ("resource", "rock", "infrastructure", "trace"):
         values = getattr(bio, name)
         _array(name, values, n)
-        material += sum(values) / n
+        material += ordered_sum(values) / n
     _array("knowledge", bio.knowledge, n, maximum=1 + POOL_EPSILON)
     _array("primary_flux", bio.primary_flux, n)
     _array("construction_flux", bio.construction_flux, n)
@@ -151,7 +152,7 @@ def validate_snapshot_state(
         # Living biomass supplies cover and every dispersal edge. A negative
         # density cannot be passed on to the strictly bounded R02 cover interface.
         _array("biomass", lin.biomass, n, minimum=0)
-        total = sum(lin.biomass)
+        total = ordered_sum(lin.biomass)
         if (total == 0) != lin.extinct:
             raise ValueError("checkpoint extinction status disagrees with biomass")
         alive += not lin.extinct

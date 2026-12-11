@@ -18,6 +18,7 @@ from . import carbon
 from . import ecology2a as eco
 from .physics import PlanetConfig, moon_events, neighbors, validate
 from .random import Pcg32
+from .summation import ordered_sum
 
 
 def _fields(s: eco.Stocks) -> tuple[eco.FloatArray, ...]:
@@ -163,8 +164,8 @@ class Phase2aReference:
     def _channels(self, rates: eco.Rates) -> eco.FloatArray:
         return np.array(
             [
-                sum(rates.origin),
-                sum(rates.bud.T.flat),
+                ordered_sum(rates.origin),
+                ordered_sum(rates.bud.T.flat),
                 0,
                 0.005 * (1 + self.config.geological_activity),
             ]
@@ -452,7 +453,7 @@ class Phase2aReference:
             b = self.anchor.biomass[t]
             if not self.species_survives(b):
                 self.anchor.debris += b
-                self._record("extinction", trait=t, amount=sum(b))
+                self._record("extinction", trait=t, amount=ordered_sum(b))
                 del self.anchor.biomass[t]
         gone = groups - {t.group for t in self.anchor.biomass}
         for group in sorted(gone, key=eco.GROUPS.index):
@@ -462,7 +463,7 @@ class Phase2aReference:
         options = [(i, float(v)) for i, v in enumerate(weights) if v > 0]
         if not options:
             return None
-        mark = rng.uniform() * sum(v for _, v in options)
+        mark = rng.uniform() * ordered_sum(v for _, v in options)
         acc = 0.0
         for i, value in options:
             acc += value
@@ -695,7 +696,7 @@ class Phase2aReference:
         if tuple(sorted(self.anchor.biomass)) != r.traits:
             r = self._rates(self.anchor, self.time)
         self._food(r)
-        mass = self.anchor.nutrient + self.anchor.debris + sum(self.anchor.biomass.values(), 0)
+        mass = self.anchor.nutrient + self.anchor.debris + ordered_sum(self.anchor.biomass.values(), 0)
         if not np.all(np.isfinite(mass)) or abs(float(np.mean(mass)) - eco.K) > 1e-9 * eco.K:
             raise ArithmeticError("Reference material budget failed")
 

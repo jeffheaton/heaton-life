@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, NamedTuple
 
+from ..summation import ordered_sum
 from .civil_water import DRINKING_WATER_TARGET, _eligible, _WaterAllocation, _WaterLink
 from .exchanges import local_freshwater
 from .habitat import clamp
@@ -98,7 +99,7 @@ class FreshwaterRequests:
             delivered,
             world._available_freshwater(need.region, year),
             world._available_freshwater(need.neighbor_region, year) if neighbor else 0.0,
-            sum(amount for _, amount in deliveries),
+            ordered_sum(amount for _, amount in deliveries),
             tuple(sorted({r for r, _ in deliveries})),
         )
         self.history.append(event)

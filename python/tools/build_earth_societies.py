@@ -27,7 +27,11 @@ EARTH_RADIUS_KM = 6371.0
 
 def un_groups(html_path: Path) -> dict[str, int]:
     """Read the English M49 region tree and propagate our six selected parent codes."""
-    html = html_path.read_text().split('id="GeoGroupsENG"', 1)[1].split("</table>", 1)[0]
+    html = (
+        html_path.read_text(encoding="utf-8")
+        .split('id="GeoGroupsENG"', 1)[1]
+        .split("</table>", 1)[0]
+    )
     ids = {}
     groups = {}
     for attrs, row in re.findall(r"<tr\b([^>]*)>(.*?)</tr>", html, re.DOTALL):
@@ -187,7 +191,7 @@ def main():
     parser.add_argument("--m49", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    catalog = json.loads(args.catalog.read_text())
+    catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
     world = catalog["earth-modern"]
     config = world["conditions"]
     opening = config["opening"]
@@ -229,7 +233,7 @@ def main():
         + json.dumps(v, ensure_ascii=False, separators=(",", ":"))
         for k, v in catalog.items()
     ]
-    args.output.write_text("{\n" + ",\n".join(entries) + "\n}\n")
+    args.output.write_text("{\n" + ",\n".join(entries) + "\n}\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

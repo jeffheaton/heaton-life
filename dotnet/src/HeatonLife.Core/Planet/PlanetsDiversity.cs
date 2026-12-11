@@ -210,11 +210,7 @@ namespace HeatonLife.Planet
         private void AdvanceLand(ShoreFoodWeb shore, PlanetsDiversity land)
         {
             if (shore.Plants.Population.RawOccupied == 0 && !land.HasLivingStock && inheritance?.HasLivingStock != true && hunters[1].Population.Count == 0)
-            {
-                if (FishCoastObserved != null && hunters[1].Population.Count > 0)
-                    ObserveFishCoasts(shore, land, land.Animals[1]);
                 return;
-            }
             int n = land.Animals.Count;
             // Alternate the first feeder so no body plan is always first at a shared food patch.
             land.FirstFeeder = (land.FirstFeeder + 1) % n;

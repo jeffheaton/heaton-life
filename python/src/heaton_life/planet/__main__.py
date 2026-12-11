@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if options.command == "run":
             if options.config is not None:
-                config = config_from_dict(json.loads(options.config.read_text()))
+                config = config_from_dict(json.loads(options.config.read_text(encoding="utf-8")))
                 session = PlanetsSession.create(
                     config, config.seed if options.seed is None else options.seed
                 )

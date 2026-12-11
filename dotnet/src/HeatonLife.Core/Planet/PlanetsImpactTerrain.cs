@@ -40,13 +40,16 @@ namespace HeatonLife.Planet
         /// <summary>Local change in rock elevation relative to the site's previous ground, in kilometers.</summary>
         public double ReliefKmAt(double latitudeRadians, double longitudeRadians)
         {
-            double lat = Math.Sin(.5 * (latitudeRadians - LatitudeRadians));
-            double lon = Math.Sin(.5 * (longitudeRadians - LongitudeRadians));
-            double halfChordSquared = lat * lat + Math.Cos(latitudeRadians) * Math.Cos(LatitudeRadians) * lon * lon;
-            double distance = 2 * Math.Asin(Math.Sqrt(Math.Clamp(halfChordSquared, 0, 1)));
+            // The Python reference's expression shapes, operation for operation.
+            double deltaLon = longitudeRadians - LongitudeRadians;
+            double cosLat = Math.Cos(latitudeRadians), cosCenter = Math.Cos(LatitudeRadians);
+            double halfLat = Math.Sin((latitudeRadians - LatitudeRadians) / 2);
+            double halfLon = Math.Sin(deltaLon / 2);
+            double halfChordSquared = halfLat * halfLat + cosCenter * cosLat * (halfLon * halfLon);
+            double distance = 2 * Math.Asin(Math.Sqrt(Math.Min(1.0, Math.Max(0.0, halfChordSquared))));
             if (distance >= OuterRadiusRadians) return 0;
-            double east = Math.Cos(latitudeRadians) * Math.Sin(longitudeRadians - LongitudeRadians);
-            double north = Math.Sin(latitudeRadians - LatitudeRadians) + 2 * Math.Sin(LatitudeRadians) * Math.Cos(latitudeRadians) * lon * lon;
+            double east = cosLat * Math.Sin(deltaLon);
+            double north = cosCenter * Math.Sin(latitudeRadians) - Math.Sin(LatitudeRadians) * cosLat * Math.Cos(deltaLon);
             return ReliefKmAtDistance(distance, Math.Atan2(north, east));
         }
 
@@ -87,6 +90,14 @@ namespace HeatonLife.Planet
 
         private static double Smooth(double t) => t * t * (3 - 2 * t);
 
+        // Python's float %: an exact fmod whose nonzero remainder takes the divisor's sign.
+        private static double FloorMod(double value, double divisor)
+        {
+            double mod = value % divisor;
+            if (mod == 0) return 0.0;
+            return (divisor < 0) != (mod < 0) ? mod + divisor : mod;
+        }
+
         // Deposit equal solid-angle samples of each annulus onto the equal-area physical cells.
         // A narrow crater in a wide cell changes that cell only in proportion to the area covered.
         internal void AccumulateCellMeans(Dictionary<int, double> means, int bands, int sectors)
@@ -96,25 +107,25 @@ namespace HeatonLife.Planet
             var shape = new (double Radius, double Crest, double North, double East)[directions];
             for (int spoke = 0; spoke < directions; spoke++)
             {
-                double a = (spoke + .5) * (2 * Math.PI / directions);
+                // The Python reference's expression shapes, operation for operation.
+                double a = 2 * Math.PI * (spoke + .5) / directions;
                 shape[spoke] = (RimRadiusAtBearing(a), CrestHeightKm(a), Math.Sin(a), Math.Cos(a));
             }
             for (int ring = 0; ring < rings; ring++)
             {
                 foreach (var spoke in shape)
                 {
-                    double edge = OuterRadiusFactor * spoke.Radius;
+                    double edge = spoke.Radius * OuterRadiusFactor;
                     double inner = edge * ring / rings, outer = edge * (ring + 1) / rings;
-                    double angle = .5 * (inner + outer), cosAngle = Math.Cos(angle), sinAngle = Math.Sin(angle);
+                    double angle = (inner + outer) / 2, cosAngle = Math.Cos(angle), sinAngle = Math.Sin(angle);
                     double share = (Math.Cos(inner) - Math.Cos(outer)) * (bands * sectors) / (2 * directions);
-                    double contribution = RadialReliefKm(angle / spoke.Radius, spoke.Crest) * share;
-                    double north = sinAngle * spoke.North, east = sinAngle * spoke.East;
-                    double y = sinLat * cosAngle + cosLat * north;
-                    double lon = LongitudeRadians + Math.Atan2(east, cosLat * cosAngle - sinLat * north);
-                    if (lon < 0) lon += 2 * Math.PI;
-                    if (lon >= 2 * Math.PI) lon -= 2 * Math.PI;
-                    int row = Math.Clamp((int)((y + 1) * .5 * bands), 0, bands - 1);
-                    int col = Math.Min(sectors - 1, (int)(lon * sectors / (2 * Math.PI)));
+                    double contribution = share * RadialReliefKm(angle / spoke.Radius, spoke.Crest);
+                    double y = sinLat * cosAngle + cosLat * sinAngle * spoke.North;
+                    double lon = LongitudeRadians + Math.Atan2(sinAngle * spoke.East, cosLat * cosAngle - sinLat * sinAngle * spoke.North);
+                    // Python's floor modulo: the remainder takes the divisor's sign.
+                    lon = FloorMod(lon, 2 * Math.PI);
+                    int row = Math.Min(bands - 1, Math.Max(0, (int)((y + 1) * bands / 2)));
+                    int col = (int)(lon * sectors / (2 * Math.PI)) % sectors;
                     int at = row * sectors + col;
                     means.TryGetValue(at, out double previous);
                     means[at] = previous + contribution;

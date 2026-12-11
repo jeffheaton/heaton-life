@@ -54,9 +54,7 @@ def test_modern_shelf_crater_survives_winter_save_and_rewind():
     for run in (session, reopened):
         means = {r["region"]: r["relief_km"] for r in CASE["regional_means"]}
         for region in range(web.region_count):
-            assert run.crater_mean_relief_km(region) == pytest.approx(
-                means.get(region, 0.0), abs=1e-11, rel=0
-            )
+            assert run.crater_mean_relief_km(region) == means.get(region, 0.0)
         for sample in CASE["radial_samples"]:
             for wrap in (0, math.tau):
                 amount = run.craters[0].relief_km_at(

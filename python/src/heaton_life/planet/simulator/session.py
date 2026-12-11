@@ -15,6 +15,7 @@ from ..demography import GROUPS
 from ..engine import _config_record, config_from_dict
 from ..physics import MAX_AGE, Environment, PlanetConfig, _sample_orbit, _surface_film_km, validate
 from ..starters import list_starters
+from ..summation import ordered_sum
 from .adjustments import (
     CLIMATE_CHANGES,
     GIFT_KINDS,
@@ -104,11 +105,11 @@ class PlanetsSnapshot:
 
     @property
     def animal_population(self) -> int:
-        return sum(p.individuals for p in self.populations)
+        return ordered_sum(p.individuals for p in self.populations)
 
     @property
     def intelligent_population(self) -> int:
-        return sum(p.individuals for p in self.populations if p.intelligent)
+        return ordered_sum(p.individuals for p in self.populations if p.intelligent)
 
     @property
     def region_count(self) -> int:
@@ -126,11 +127,11 @@ class PlanetsRegionSnapshot:
 
     @property
     def animal_population(self) -> int:
-        return sum(p.individuals for p in self.populations)
+        return ordered_sum(p.individuals for p in self.populations)
 
     @property
     def intelligent_population(self) -> int:
-        return sum(p.individuals for p in self.populations if p.intelligent)
+        return ordered_sum(p.individuals for p in self.populations if p.intelligent)
 
 
 def _groups(
@@ -144,10 +145,10 @@ def _groups(
                 group,
                 row.living_species_before if row else 0,
                 row.biomass_before if row else 0.0,
-                sum(p.individuals for p in populations if p.group == group)
+                ordered_sum(p.individuals for p in populations if p.group == group)
                 if group in GROUPS[6:]
                 else None,
-                sum(p.individuals for p in populations if p.group == group and p.intelligent),
+                ordered_sum(p.individuals for p in populations if p.group == group and p.intelligent),
             )
         )
     return tuple(rows)

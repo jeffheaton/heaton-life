@@ -1,4 +1,7 @@
-"""Regenerate only the Planets clock-and-impact conformance case."""
+"""Writers for the Planets conformance cases, called from gen_vectors.py.
+
+Run as a script, this module writes only the clock-and-impact case.
+"""
 
 from __future__ import annotations
 
@@ -484,29 +487,31 @@ def write_planets_solar_storm(vector_root: Path) -> None:
 
 
 def write_planets_climate_case(vector_root: Path) -> None:
-    """Cross-check the clock with mean temperature calculated from the full surface grid."""
+    """Record the engine's own climate and biosphere samples around two volcanic releases."""
     session = PlanetsSession.create("solar-earth", 20005)
+    session.advance_to(218_000_000)
+    climate = {s.year: s for s in session.world.climate_history}
+    life = {s.year: s for s in session.world.biosphere_history}
     samples = []
-    for year in (0, 1_000_000, 47_000_000, 48_000_000, 100_000_000):
-        session.advance_to(year)
-        temperatures = session.observe_surface().temperature_k
-        census = session.snapshot()
+    for year in (0, 1_000_000, 47_000_000, 48_000_000, 100_000_000,
+                 131_000_000, 132_000_000, 217_000_000, 218_000_000):
+        sample, census = climate[year], life[year]
         samples.append(
             {
                 "year": year,
-                "mean_temperature_k": sum(temperatures) / len(temperatures),
-                "carbon_dioxide_ppm": session.world.habitat.atmospheric_carbon_ppm,
-                "biomass": float(census.biomass),
-                "living_species": sum(g.living_species for g in census.groups),
-                "microbial_carbon_metric_tons": sum(
-                    g.biomass for g in census.groups if g.group in ("Bacteria", "Archaea")
-                )
-                * (77e9 / 0.026245996719751606),
+                "mean_temperature_k": sample.mean_temperature_k,
+                "carbon_dioxide_ppm": sample.carbon_dioxide_ppm,
+                "volcanic_release_ppm": sample.volcanic_release_ppm,
+                "volcanic_warming_k": sample.volcanic_warming_k,
+                "biomass": census.biomass,
+                "living_species": census.living_species,
+                "microbial_carbon_metric_tons": census.microbial_carbon_metric_tons,
             }
         )
     case = {
         "family": "planets",
-        "spec_version": session.replay_model,
+        # The model that first produced this case; later models reproduce it.
+        "spec_version": "planets-coastal/15",
         "starter": "solar-earth",
         "seed": session.seed,
         "samples": samples,
@@ -698,6 +703,72 @@ def write_planets_crossings(vector_root: Path) -> None:
     path.write_text(json.dumps({
         "starter": starter, "seed": seed, "year": year, "through": through, "cases": cases
     }, indent=2) + "\n", encoding="utf-8")
+
+
+# Each scenario opens a 40-year megadrought at one Modern Earth region. The first two find
+# relief at home and move nobody. The third, 6959, is a mixed settlement (one governing
+# civilization, residents of another) whose water shortage persists after aid and sends
+# people across a civilization boundary.
+_MIGRATION_REGIONS = (5665, 5516, 6959)
+_MIGRATION_OBSERVATIONS = (0, 1, 2, 3, 4, 9, 10, 40)
+_MIGRATION_RECEIPT_FIELDS = (
+    "from_region", "to_region", "from_civilization_id", "to_civilization_id", "species_id",
+    "individuals", "food_short", "water_short", "source_before", "source_after", "target_before",
+    "target_after", "source_food", "source_water", "target_food_before", "target_food_after",
+    "target_water", "host_capacity_before", "biomass_moved", "food_carried",
+)
+
+
+def write_planets_settlement_migration(vector_root: Path) -> None:
+    """Record drought deaths, departures and arrivals at each scenario's settlement."""
+    starter, seed, duration = "earth-modern", 58104, _MIGRATION_OBSERVATIONS[-1]
+    scenarios = []
+    for region in _MIGRATION_REGIONS:
+        session = PlanetsSession.create(starter, seed)
+        start = session.opening_year
+        culture = session.world.food_web.societies
+        moves, deaths = [], []
+        culture.residents_migrated.append(moves.append)
+        culture.drought_survival_observed.append(deaths.append)
+        opening = session.inspect_region(region).intelligent_population
+        session.trigger_disaster("megadrought", region)
+        observations = []
+        for year in _MIGRATION_OBSERVATIONS:
+            session.advance_to(start + year)
+            observations.append({
+                "year": year,
+                "inhabitants": session.inspect_region(region).settlements[0].inhabitants,
+            })
+        closing = session.inspect_region(region).intelligent_population
+        related = [m for m in moves if region in (m.from_region, m.to_region)]
+        departed = sum(m.individuals for m in related if m.from_region == region)
+        arrived = sum(m.individuals for m in related if m.to_region == region)
+        dead = [r for r in deaths if r.region == region]
+        food_deaths = sum(r.food_deaths for r in dead)
+        water_deaths = sum(r.water_deaths for r in dead)
+        scenarios.append({
+            "region": region,
+            "opening_population": opening,
+            "closing_population": closing,
+            "departed": departed,
+            "arrived": arrived,
+            "food_deaths": food_deaths,
+            "water_deaths": water_deaths,
+            "background_net": closing - opening + departed - arrived + food_deaths + water_deaths,
+            "observations": observations,
+            "receipts": [
+                {
+                    "year": m.year - start,
+                    "first_need_year": m.first_need_year - start,
+                    **{key: getattr(m, key) for key in _MIGRATION_RECEIPT_FIELDS},
+                }
+                for m in related
+            ],
+        })
+    case = {"starter": starter, "seed": seed, "duration": duration, "scenarios": scenarios}
+    path = vector_root / "planets" / "settlement-migration" / "params.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(case, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

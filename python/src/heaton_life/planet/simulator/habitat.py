@@ -8,6 +8,7 @@ from bisect import bisect_right
 from .. import carbon
 from ..physics import MAX_AGE, PlanetConfig
 from ..random import Pcg32
+from ..summation import ordered_sum
 from .terrain import PlanetsTerrain
 
 BANDS = 12
@@ -164,7 +165,7 @@ class PlanetsHabitat:
                 for t, b in zip(observed, band_at, strict=True)
             ]
         level = PlanetsTerrain(config).waterline(config.water_inventory)
-        self.opening_land_fraction = sum(height >= level for height in measured.elevation_km) / n
+        self.opening_land_fraction = ordered_sum(height >= level for height in measured.elevation_km) / n
         self._sample(tick, False)
 
     def surface_mineral_share(self, age_myr: int) -> float:

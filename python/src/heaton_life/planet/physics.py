@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import TypedDict, cast
 
+from .summation import ordered_sum
 from .terrain import CONTINENTAL_PROFILE, DRIFT_PROFILES, RIFT_PROFILE, continental_relief
 
 MAX_AGE = 10_000_000_000
@@ -223,7 +224,7 @@ def validate(config: PlanetConfig) -> None:
                          or len(t.regional_individuals) != config.bands * config.sectors
                          or any(type(x) not in (int, float) or not math.isfinite(x) or x < 0 for x in t.regional_individuals)
                          or type(t.individuals) not in (int, float)
-                         or abs(sum(t.regional_individuals) - t.individuals) > .001)
+                         or abs(ordered_sum(t.regional_individuals) - t.individuals) > .001)
                     or t.habit not in ("any", "land", "shore", "marine")
                     or type(t.weight) not in (int, float)
                     or not math.isfinite(t.weight)
@@ -388,8 +389,6 @@ def _geometry(
     seed: int,
     profile: str | None,
     surveyed: tuple[float, ...] | None = None,
-    *,
-    formation_order: bool = False,
 ) -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ...]]:
     # Start with the classic long-wavelength surface at each region center.
     if surveyed is not None:
@@ -410,14 +409,14 @@ def _geometry(
             lon = 2 * math.pi * (col + 0.5) / sectors
             z = (
                 1.6 * ring * math.cos(lon + phase)
-                + (0.9 * ring * ring if formation_order else 0.9 * ring**2) * math.sin(2 * lon - phase)
+                + 0.9 * ring * ring * math.sin(2 * lon - phase)
                 + 1.1 * y * ring * math.cos(lon - 2 * phase)
                 + 0.8 * (3 * y * y - 1)
             )
             heights.append(z)
             weights.append(1 - 0.42 * ((3 * y * y - 1) / 2 - mean_p2))
     if profile in (CONTINENTAL_PROFILE, RIFT_PROFILE, *DRIFT_PROFILES):
-        heights = continental_relief(heights, bands, sectors, seed, formation_order=formation_order)
+        heights = continental_relief(heights, bands, sectors, seed)
     elif profile is not None:
         raise ValueError(f"unknown terrain profile {profile!r}")
     return tuple(heights), tuple(weights), tuple(sorted(heights))
@@ -462,7 +461,7 @@ def _sample_orbit(config: PlanetConfig, age_years: int) -> tuple[float, list[Moo
     solar_tide = (
         GM_SUN / GM_MOON * config.stellar_mass_solar * (384_400 / (config.orbit_au * AU_KM)) ** 3
     )
-    tide = solar_tide + sum(m.tide_lunar for m in moons)
+    tide = solar_tide + ordered_sum(m.tide_lunar for m in moons)
     return planet_period, moons, tide
 
 
@@ -504,7 +503,7 @@ def forcing(
     stellar = config.stellar_luminosity_solar / config.orbit_au**2
     light = [stellar * w for w in weights]
     absorbed = [(1361 / 4) * q * (0.70 + 0.09 * c) for q, c in zip(light, cover)]
-    mean_q = sum(absorbed) / len(absorbed)
+    mean_q = ordered_sum(absorbed) / len(absorbed)
     formation_heat = config.formation_heat_k * math.exp(-absolute_age_years / 8e6)
     temperature, wet, mixing, ice, vapor = [], [], [], [], []
     for h, d, q in zip(heights, depths, absorbed):

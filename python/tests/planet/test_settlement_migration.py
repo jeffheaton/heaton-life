@@ -182,7 +182,7 @@ def test_incompatible_or_undersupplied_destination_cannot_host(barrier):
     assert not c.migrations
 
 
-@pytest.mark.parametrize("index", [0, 1])
+@pytest.mark.parametrize("index", [0, 1, 2])
 def test_shared_drought_histories_balance_local_changes_before_and_after_moves(index):
     fixture = json.loads(VECTOR.read_text())
     case = fixture["scenarios"][index]

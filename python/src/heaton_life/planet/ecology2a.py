@@ -13,6 +13,7 @@ from numpy.typing import NDArray
 from . import carbon
 from .physics import Environment, PlanetConfig, RegionalOpening, forcing, neighbors
 from .random import Pcg32
+from .summation import ordered_sum
 
 FloatArray = NDArray[np.float64]
 IndexArray = NDArray[np.intp]
@@ -253,7 +254,9 @@ def fluxes(
     D, Y, J = stocks.nutrient, stocks.debris, stocks.charge
     n, keys = len(D), tuple(sorted(stocks.biomass))
     B = np.array([stocks.biomass[k] for k in keys]).reshape(len(keys), n)
-    light_b = sum((B[k] for k, t in enumerate(keys) if t.energy == 1 and not t.host), np.zeros(n))
+    light_b = ordered_sum(
+        (B[k] for k, t in enumerate(keys) if t.energy == 1 and not t.host), np.zeros(n)
+    )
     env = forcing(
         cfg,
         math.floor(age_myr * 1e6),
@@ -300,7 +303,14 @@ def fluxes(
         upkeep[i] = (
             M
             * B[i]
-            * (1 + size + z + c + learning + sum(v != 0 for v in (t.support, t.appendage, t.young)))
+            * (
+                1
+                + size
+                + z
+                + c
+                + learning
+                + ordered_sum(v != 0 for v in (t.support, t.appendage, t.young))
+            )
         )
         if t.energy < 2 and not t.host:
             request[i] = Q[i] * _sat(D / K) * (1 + (t.energy == 1 and t.support == 1)) ** gamma
@@ -324,7 +334,7 @@ def fluxes(
                 handling /= 2 ** (p.size - t.size)
             edible[j] *= handling
             if p.energy < 2 and p.cell < 3:
-                host_mass = sum(
+                host_mass = ordered_sum(
                     (
                         np.where(B[h] >= B_MIN, B[h], 0)
                         for h, a in enumerate(keys)
@@ -372,13 +382,13 @@ def fluxes(
         bud[i] = np.where(B[i] >= 2 * B_MIN, lv / n * B[i] / (K + local) * H[i] * isolation, 0)
 
     def selected_sum(rows: FloatArray, pred: Callable[[Traits], bool]) -> FloatArray:
-        return sum((rows[i] for i, t in enumerate(keys) if pred(t)), np.zeros(n))
+        return ordered_sum((rows[i] for i, t in enumerate(keys) if pred(t)), np.zeros(n))
 
     primary = selected_sum(I, lambda t: t.energy < 2 and not t.host)
     organic = selected_sum(gross, lambda t: t.energy >= 2 or t.host)
     detritus = selected_sum(gross, lambda t: t.energy == 3)
     light_intake = selected_sum(I, lambda t: t.energy == 1 and not t.host)
-    spent = sum((upkeep[i] * t.organization * ox for i, t in enumerate(keys)), np.zeros(n))
+    spent = ordered_sum((upkeep[i] * t.organization * ox for i, t in enumerate(keys)), np.zeros(n))
     unused = np.maximum(0, sources[0] - selected_sum(gross, lambda t: t.energy == 0 and not t.host))
     d_charge = np.where((land == 0) & (wet > 0), unused, 0) - M * J
     d_charge = np.where((J >= 2 * B_MIN) & (d_charge > 0), 0, d_charge)

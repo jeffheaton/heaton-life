@@ -8,6 +8,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from ..summation import ordered_sum
 from .craters import PlanetsImpactCrater
 
 # The coastal crest loses one meter of water level per kilometer traveled over land.
@@ -43,10 +44,16 @@ class PlanetsTsunami:
             # Neighbor order is west, east, then any south and north faces.
             faces = web.neighbors[i]
             fx = min(
-                1.0, sum(liquid(j) for j in faces[:2]) * head / (_HEAD_LOSS * width_ew + 2 * height)
+                1.0,
+                ordered_sum(liquid(j) for j in faces[:2])
+                * head
+                / (_HEAD_LOSS * width_ew + 2 * height),
             )
             fy = min(
-                1.0, sum(liquid(j) for j in faces[2:]) * head / (_HEAD_LOSS * width_ns + 2 * height)
+                1.0,
+                ordered_sum(liquid(j) for j in faces[2:])
+                * head
+                / (_HEAD_LOSS * width_ns + 2 * height),
             )
             exposed[i] = fx + fy - fx * fy
         # Capture the neighboring terrain used by bilinear sampling at the event boundary.

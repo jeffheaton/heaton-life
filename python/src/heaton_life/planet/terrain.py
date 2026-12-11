@@ -41,9 +41,7 @@ def _noise(seed: int, x: float, y: float, z: float) -> float:
     return _mix(plane(k), plane(k + 1), w)
 
 
-def continental_relief(
-    classic: list[float], bands: int, sectors: int, seed: int, *, formation_order: bool = False
-) -> list[float]:
+def continental_relief(classic: list[float], bands: int, sectors: int, seed: int) -> list[float]:
     resolution = min(bands, sectors / 2)
     if resolution <= 8:
         return classic
@@ -76,20 +74,16 @@ def continental_relief(
             heights.append(h)
 
     # Keep relief on a comparable kilometer scale as individual seeds and grid sizes vary.
-    if formation_order:
-        # Planets accumulates in geographic order. Python 3.12+ sums floats with
-        # compensation; changing the last bit can alter a later founder opportunity.
-        total = 0.0
-        for height in heights:
-            total += height
-        mean = total / len(heights)
-        variance = 0.0
-        for height in heights:
-            variance += (height - mean) * (height - mean)
-        width = math.sqrt(variance / len(heights))
-    else:
-        mean = sum(heights) / len(heights)
-        width = math.sqrt(sum((h - mean) ** 2 for h in heights) / len(heights))
+    # Accumulate in geographic order, one add at a time, and square by multiplying, as the
+    # .NET port does: a last bit here can alter a later founder opportunity.
+    total = 0.0
+    for height in heights:
+        total += height
+    mean = total / len(heights)
+    variance = 0.0
+    for height in heights:
+        variance += (height - mean) * (height - mean)
+    width = math.sqrt(variance / len(heights))
     return [
         _mix(base, 3.95 * math.tanh((h - mean) / width * 1.8 / 3.95), strength)
         for base, h in zip(classic, heights)

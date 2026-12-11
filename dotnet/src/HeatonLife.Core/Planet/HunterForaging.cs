@@ -122,8 +122,11 @@ namespace HeatonLife.Planet
                     bool hungry = hunter.CatchRate[home] * GrazingYield < hunter.Upkeep;
                     // Well-fed communities scout on one of every four steps. The scheduled step
                     // in each block is independent of the route choice; food shortages override it.
-                    int block = (tick - 1) / 4;
-                    bool scout = ((tick - 1) % 4) == (RouteDraw(home, block, hunter.SpeciesId, 0xD1B54A35u) & 3);
+                    // Python's floor division and modulo: the first million years (tick 0) is the
+                    // last step of block -1. Past it, truncation and flooring agree.
+                    int block = tick > 0 ? (tick - 1) / 4 : -1;
+                    int phase = tick > 0 ? (tick - 1) % 4 : 3;
+                    bool scout = phase == (RouteDraw(home, block, hunter.SpeciesId, 0xD1B54A35u) & 3);
                     if (algalRate[home] > 0 && (hungry || scout))
                     {
                         bool canRemember = state.UseMemory && (state.FocalSpecies == 0 || state.FocalSpecies == hunter.SpeciesId)

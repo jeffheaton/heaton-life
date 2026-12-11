@@ -45,7 +45,7 @@ def test_caldera_matches_shared_floor_wall_and_low_lip_across_ash_and_replay():
             ) == pytest.approx(row["relief_km"], rel=0, abs=1e-11)
         means = {r["region"]: r["relief_km"] for r in CASE["regional_means"]}
         for i in range(web.region_count):
-            assert s.crater_mean_relief_km(i) == pytest.approx(means.get(i, 0), rel=0, abs=1e-11)
+            assert s.crater_mean_relief_km(i) == means.get(i, 0)
         assert s.natural_elevation_km(region) == pytest.approx(CASE["center_elevation_after_km"])
         assert web.waterline == pytest.approx(CASE["waterline_after_km"], abs=1e-11)
         assert s.surface_water_inventory == inventory

@@ -14,6 +14,7 @@ namespace HeatonLife.Tests
         [Theory]
         [InlineData(5665)]
         [InlineData(5516)]
+        [InlineData(6959)] // A mixed settlement whose residents cross a civilization boundary.
         public void AfterAidDroughtMigrationsMatchNativePortsAndReplay(int region)
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestPaths.VectorRoot(), "planets", "settlement-migration", "params.json")));

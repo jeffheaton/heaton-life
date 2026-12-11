@@ -16,7 +16,9 @@ def write_json(path: Path, value: object) -> None:
     """Publish a single complete file even when an experiment is interrupted."""
     staging = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
     try:
-        staging.write_text(json.dumps(value, allow_nan=False, separators=(",", ":")) + "\n")
+        staging.write_text(
+            json.dumps(value, allow_nan=False, separators=(",", ":")) + "\n", encoding="utf-8"
+        )
         staging.replace(path)
     finally:
         staging.unlink(missing_ok=True)

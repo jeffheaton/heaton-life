@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from ..summation import ordered_sum
+
 if TYPE_CHECKING:
     from .societies import PlanetsSettlement
 
@@ -25,7 +27,10 @@ class PlanetsPowerOutage:
 
     def is_powered_at(self, year: int) -> bool:
         """Was electricity observed on by this year in the recorded aftermath?"""
-        return year < self._outage_year or sum(change <= year for change in self._changes) % 2 == 1
+        return (
+            year < self._outage_year
+            or ordered_sum(change <= year for change in self._changes) % 2 == 1
+        )
 
     def _observe(self, year: int, powered: bool) -> None:
         if powered == (len(self._changes) % 2 == 1):

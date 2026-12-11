@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..demography import GROUPS
+from ..summation import ordered_sum
 
 _GENERATION_YEARS = dict(zip(GROUPS[6:], (1, 4, 3, 9, 4, 12), strict=True))
 
@@ -28,7 +29,7 @@ def _rounded(values):
 def _distribute(total, weights):
     """Apportion a surveyed total exactly, resolving ties by regional index."""
     result = np.zeros(len(weights), dtype=np.int64)
-    weight = sum(float(w) for w in weights)
+    weight = ordered_sum(float(w) for w in weights)
     if total <= 0:
         return result
     if weight <= 0:
@@ -112,11 +113,11 @@ class PlanetsDemography:
             initial = np.zeros(len(pop.stock))
             for row in rows:
                 initial += row.survey_stock
-            total = sum(float(x) for x in initial)
+            total = ordered_sum(float(x) for x in initial)
             for row in rows:
                 template, stock = row.template, row.survey_stock
                 if len(rows) > 1:
-                    fraction = sum(float(x) for x in stock) / total if total else 0
+                    fraction = ordered_sum(float(x) for x in stock) / total if total else 0
                     row.share = np.divide(
                         stock, initial, out=np.full(len(stock), fraction), where=initial > 0
                     )
@@ -125,7 +126,7 @@ class PlanetsDemography:
                 row.survey_stock = row.template = None
                 if body.producer:
                     continue
-                total_stock = sum(float(x) for x in local)
+                total_stock = ordered_sum(float(x) for x in local)
                 row.scale = (
                     template.individuals / total_stock
                     if template.individuals is not None and total_stock > 0
@@ -209,7 +210,7 @@ class PlanetsDemography:
         rows = self.cohorts[pop]
         if len(rows) == 1:
             return
-        total = sum(
+        total = ordered_sum(
             row.share[region] * (1.0 if row.species_id in protected_species else raw_retained)
             for row in rows
         )

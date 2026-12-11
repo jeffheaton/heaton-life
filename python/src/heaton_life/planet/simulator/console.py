@@ -10,12 +10,13 @@ from uuid import uuid4
 from ..physics import MAX_AGE
 from ..runner import write_json
 from ..starters import load_relic, load_starter
+from ..summation import ordered_sum
 from .session import PlanetsSession
 
 
 def _describe(session) -> str:
     state = session.snapshot()
-    species = sum(g.living_species for g in state.groups)
+    species = ordered_sum(g.living_species for g in state.groups)
     return (
         f"{species} living species. Estimated intelligent population {state.intelligent_population:,}. "
         f"{len(state.settlements):,} settlements. Technology level {state.current_level}. "

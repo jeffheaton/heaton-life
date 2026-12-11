@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from ..summation import ordered_sum
 from .habitat import MILLION, clamp
 
 if TYPE_CHECKING:
@@ -77,7 +78,7 @@ class SettlementLivelihood:
                 web.light[region] * flux * web.exposed[web.region_band[region]] * light_fraction
             )
             neighbors = web.neighbors[region]
-            wet = sum(web.depth_at(n) > 0 for n in neighbors) / len(neighbors)
+            wet = ordered_sum(web.depth_at(n) > 0 for n in neighbors) / len(neighbors)
             suitable = (hunter is not None) == (web.depth_at(region) > 0)
             support = (1 if suitable else 0.25) * (
                 0.20 + 0.40 * harvest + 0.25 * sunshine + 0.15 * wet

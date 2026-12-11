@@ -33,6 +33,19 @@ def _milestones(world):
     ]
 
 
+def test_a_starters_config_is_detached_from_the_catalog():
+    edited = _config("earth-modern")
+    assert edited.opening is not None
+    original = edited.opening.elevation_km[0]
+    edited.opening.elevation_km[0] = original + 19.0
+    fresh = _config("earth-modern")
+    assert fresh.opening is not None
+    assert fresh.opening.elevation_km[0] == original
+    opening = load_starter("earth-modern", at_formation=True).initial_conditions.opening
+    assert opening is not None
+    assert opening.elevation_km[0] == original
+
+
 @pytest.mark.parametrize("row", VECTORS["baseline"], ids=lambda row: row["starter"])
 def test_planet_histories_match_ancestral_reference(row):
     world = PlanetsEcology(_config(row["starter"]), row["seed"], legacy_carbon=True)

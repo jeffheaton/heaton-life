@@ -47,7 +47,7 @@ namespace HeatonLife.Tests
             foreach (var item in reference.GetProperty("regional_means").EnumerateArray())
                 means[item.GetProperty("region").GetInt32()] = item.GetProperty("relief_km").GetDouble();
             for (int i = 0; i < means.Length; i++)
-                Assert.InRange(Math.Abs(means[i] - session.CraterMeanReliefKm(i)), 0, 1e-11);
+                Assert.Equal(means[i], session.CraterMeanReliefKm(i));
             Assert.InRange(Math.Abs(before.water_depth_km.Average() - after.water_depth_km.Average()), 0, 1e-11);
             Assert.True(session.World.DisasterSunlightFraction < 1);
             session.AdvanceTo(eruption.EndYear);
