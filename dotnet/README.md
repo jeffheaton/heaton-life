@@ -53,7 +53,7 @@ For Unity (2021.2 or newer, which supports .NET Standard 2.1), copy
 `HeatonLife.Core.dll` and the `HeatonLife.Core.xml` beside it (for IntelliSense) into
 your project's `Assets/Plugins` folder. There is no native code and nothing else to
 install. Each release also ships the DLL, the XML docs, and the PDB together as
-[`heaton-life-dotnet-1.2.0.zip`](https://data.heatonresearch.com/library/heaton-life-dotnet-1.2.0.zip).
+[`heaton-life-dotnet-1.3.0.zip`](https://data.heatonresearch.com/library/heaton-life-dotnet-1.3.0.zip).
 The NuGet package also carries a symbols package (`.snupkg`, a portable PDB with
 SourceLink to this repository), so a debugger configured for the NuGet.org symbol
 server can step into the library's source.
