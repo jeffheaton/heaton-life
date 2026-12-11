@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from enum import Enum
 
 import numpy as np
+
+from heaton_life.core import detmath
 
 from ..random import Pcg32
 
@@ -57,7 +58,7 @@ class FoodWebPopulation:
         self.reset_opportunity()
 
     def reset_opportunity(self) -> None:
-        self.opportunity_left = -math.log(self.random.uniform())
+        self.opportunity_left = -detmath.log(self.random.uniform())
 
     def biomass_at(self, region: int) -> float:
         return float(self.stock[region])

@@ -1,6 +1,6 @@
 {
   "family": "planets",
-  "spec_version": "planets-coastal/28-original-weathering",
+  "spec_version": "planets-coastal/29-original-weathering",
   "tier": "epsilon",
   "epsilon": {
     "absolute": 1e-16,

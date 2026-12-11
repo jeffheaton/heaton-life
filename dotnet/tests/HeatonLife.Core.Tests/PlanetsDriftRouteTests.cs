@@ -151,7 +151,7 @@ namespace HeatonLife.Tests
             var flooded = Market(Geography.SupplierSeparated);
             Assert.Equal(control, shifted);
             Assert.All(control, r => Assert.True(r.Online));
-            const int reserveShifts = 11;
+            const int reserveShifts = 7;
             Assert.All(flooded.Take(reserveShifts), r => Assert.True(r.Online));
             Assert.All(flooded.Skip(reserveShifts), r => Assert.False(r.Online));
             Assert.Contains(control, r => r.Supplied > 0);
@@ -173,8 +173,8 @@ namespace HeatonLife.Tests
 
         private static MarketUpdate[] Market(Geography mode)
         {
-            const int seed = 20004, opening = 2957;
-            const int sendingRegion = 599, receivingRegion = 600, supplierRegion = 648, island = 649;
+            const int seed = 20004, opening = 2968;
+            const int sendingRegion = 503, receivingRegion = 504, supplierRegion = 552, island = 553;
             var session = EarthAt(opening, seed);
             var web = session.World.FoodWeb!;
             var culture = web.Societies!;

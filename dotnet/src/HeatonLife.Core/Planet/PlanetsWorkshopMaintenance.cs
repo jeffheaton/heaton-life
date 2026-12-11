@@ -36,7 +36,7 @@ namespace HeatonLife.Planet
             SpareParts *= .96;
             pupilsDue = Trainees;
             Trainees = Graduates = TrainingLabor = SpecialistCapacity = availableSkill = 0;
-            double stages = Math.Log(Math.Max(1, openingRatio), 2);
+            double stages = DetMath.Log2(Math.Max(1, openingRatio));
             double bearingStock = (.10 + .03 * stages) * survivingMill;
             MillPartsRequired = WornParts = Math.Min(bearingStock, WornParts + .30 * bearingStock);
             PartsMade = PartsInstalled = MachiningPower = 0;
@@ -70,7 +70,7 @@ namespace HeatonLife.Planet
         internal double ServiceMill(PlanetsIndustry site, PlanetsWorkshopCrew crew,
             int rigRatio, double installedMachine, double installedComputer, double work)
         {
-            double rigStages = Math.Log(Math.Max(1, rigRatio), 2);
+            double rigStages = DetMath.Log2(Math.Max(1, rigRatio));
             fittingLabor = (1 + .20 * rigStages) / crew.Manipulation;
             // A shrinking community cannot deploy more specialists than trained helpers.
             SpecialistsRetired += Math.Max(0, Specialists - crew.Helpers);

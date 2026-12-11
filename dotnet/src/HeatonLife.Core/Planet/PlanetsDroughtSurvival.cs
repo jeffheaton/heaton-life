@@ -29,7 +29,7 @@ namespace HeatonLife.Planet
             double foodHazard = .12 * (1 - FoodSufficiency);
             double waterHazard = .20 * (1 - WaterSufficiency);
             double hazard = foodHazard + waterHazard;
-            double expected = hazard == 0 ? 0 : before * (1 - Math.Exp(-hazard)) + remainder;
+            double expected = hazard == 0 ? 0 : before * (1 - DetMath.Exp(-hazard)) + remainder;
             long losses = Math.Min(before, RoundCount(expected));
             FoodDeaths = hazard == 0 ? 0 : Math.Min(losses, RoundCount(losses * foodHazard / hazard));
             WaterDeaths = losses - FoodDeaths;

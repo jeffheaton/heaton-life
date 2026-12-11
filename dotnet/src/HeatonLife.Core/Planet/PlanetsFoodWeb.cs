@@ -54,7 +54,7 @@ namespace HeatonLife.Planet
             ResetOpportunity();
         }
 
-        internal void ResetOpportunity() => OpportunityLeft = -Math.Log(Random.Uniform());
+        internal void ResetOpportunity() => OpportunityLeft = -DetMath.Log(Random.Uniform());
     }
 
     /// <summary>Aquatic primary production and herbivory on the planet's equal-area terrain grid.</summary>

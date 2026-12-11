@@ -64,13 +64,13 @@ namespace HeatonLife.Planet
                         continue;
                     }
                     double lon = 2 * Math.PI * (col + 0.5) / sectors;
-                    double classic = 1.6 * ring * Math.Cos(lon + phase)
-                        + 0.9 * ring * ring * Math.Sin(2 * lon - phase)
-                        + 1.1 * y * ring * Math.Cos(lon - 2 * phase) + 0.8 * (3 * y * y - 1);
+                    double classic = 1.6 * ring * DetMath.Cos(lon + phase)
+                        + 0.9 * ring * ring * DetMath.Sin(2 * lon - phase)
+                        + 1.1 * y * ring * DetMath.Cos(lon - 2 * phase) + 0.8 * (3 * y * y - 1);
                     elevations[i] = classic;
                     light[i] = 1 - 0.42 * ((3 * y * y - 1) / 2 - meanP2);
                     if (continental != null)
-                        continental[i] = ContinentalHeight(ring * Math.Cos(lon), y, ring * Math.Sin(lon), classic, middle, fine);
+                        continental[i] = ContinentalHeight(ring * DetMath.Cos(lon), y, ring * DetMath.Sin(lon), classic, middle, fine);
                 }
             }
             if (continental != null) BlendContinents(continental, strength);
@@ -111,7 +111,7 @@ namespace HeatonLife.Planet
             double width = Math.Sqrt(variance / continental.Length);
             for (int i = 0; i < continental.Length; i++)
             {
-                double relief = 3.95 * Math.Tanh((continental[i] - mean) / width * 1.8 / 3.95);
+                double relief = 3.95 * DetMath.Tanh((continental[i] - mean) / width * 1.8 / 3.95);
                 elevations[i] += strength * (relief - elevations[i]);
             }
         }
@@ -151,7 +151,7 @@ namespace HeatonLife.Planet
             double y = (2.0 * (region / sectors) + 1) / bands - 1;
             double ring = Math.Sqrt(1 - y * y);
             double lon = 2 * Math.PI * (region % sectors + .5) / sectors;
-            double x = 3.2 * ring * Math.Cos(lon), z = 3.2 * ring * Math.Sin(lon);
+            double x = 3.2 * ring * DetMath.Cos(lon), z = 3.2 * ring * DetMath.Sin(lon);
             return Math.Max(0, Noise(x, 3.2 * y, z, 4493) - .30);
         }
 

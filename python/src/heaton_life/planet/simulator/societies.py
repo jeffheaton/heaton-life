@@ -1,8 +1,9 @@
 """Local societies, subsistence, trade and the ordered settlement season."""
 
-import math
 from collections import deque
 from dataclasses import dataclass
+
+from heaton_life.core import detmath
 
 from ..random import Pcg32
 from ..summation import ordered_sum
@@ -397,7 +398,9 @@ class PlanetsSocieties:
         distant = self._distant_food.dispatch(self, year)
         return local or distant
 
-    def transfer_food(self, year: int, donor: PlanetsSettlement, recipient: PlanetsSettlement, quantity: float) -> None:
+    def transfer_food(
+        self, year: int, donor: PlanetsSettlement, recipient: PlanetsSettlement, quantity: float
+    ) -> None:
         """Move stored food once and publish the same receipt to both civilizations' aid ledgers."""
         donor.household_food -= quantity / donor.stock
         recipient.household_food += quantity / recipient.stock
@@ -720,7 +723,7 @@ class SocietyRules(HusbandryRules):
             1,
             sunlight
             * self.exposed[self.region_band[region]]
-            * math.exp(-self.depth_at(region) / 0.05),
+            * detmath.exp(-self.depth_at(region) / 0.05),
         )
         previous_team = site.cooperative_catch * self.grazing_yield > site.cooperative_cost
         previous_farm_work = site.managed_harvest > 0
@@ -848,9 +851,7 @@ class SocietyRules(HusbandryRules):
             meal += self.grazing_yield * extra
         if site.food_press is not None and self.crevices is not None:
             pool = self.crevices[region]
-            protected_prey = min(
-                self.grazers.stock[region], pool.mature_sheltered
-            )
+            protected_prey = min(self.grazers.stock[region], pool.mature_sheltered)
             _, shelled = site.food_press.harvest(
                 self.year,
                 upkeep,

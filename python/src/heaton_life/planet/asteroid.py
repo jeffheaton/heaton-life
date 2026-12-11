@@ -2,6 +2,8 @@
 
 import math
 
+from heaton_life.core import detmath
+
 from .dynamics import (
     Biosphere,
     ContributingLineage,
@@ -29,9 +31,9 @@ def forcing(impacts: list[WorldEvent], year: float) -> tuple[float, float]:
             break
         if age >= 0:
             tail = 1 - age / WINTER_YEARS
-            opacity += 6 * math.exp(-age / 2.5) * tail
-            thermal += (1 - math.exp(-age)) * math.exp(-age / 7) * tail
-    return math.exp(-opacity), 25 * (1 - math.exp(-1.25 * thermal))
+            opacity += 6 * detmath.exp(-age / 2.5) * tail
+            thermal += (1 - detmath.exp(-age)) * detmath.exp(-age / 7) * tail
+    return detmath.exp(-opacity), 25 * (1 - detmath.exp(-1.25 * thermal))
 
 
 def standing_food(state: Biosphere) -> list[float]:
@@ -44,8 +46,11 @@ def standing_food(state: Biosphere) -> list[float]:
 
 
 def animal_count(state: Biosphere) -> float | None:
-    counts = [ordered_sum(lineage.species.population) for lineage in state.lineages
-              if isinstance(lineage, ModeledSpecies) and lineage.species.population is not None]
+    counts = [
+        ordered_sum(lineage.species.population)
+        for lineage in state.lineages
+        if isinstance(lineage, ModeledSpecies) and lineage.species.population is not None
+    ]
     return ordered_sum(counts) if counts else None
 
 
@@ -77,9 +82,11 @@ def strike(cfg: PlanetConfig, state: Biosphere, env: Environment, cell: int) -> 
         row, col = divmod(i, cfg.sectors)
         lat_sin = (2 * row + 1) / cfg.bands - 1
         lon = (2 * math.pi / cfg.sectors) * (col - center_col)
-        dot = center_sin * lat_sin + center_cos * math.sqrt(1 - lat_sin * lat_sin) * math.cos(lon)
-        angle = math.acos(max(-1.0, min(1.0, dot)))
-        shock = 0.97 * math.exp(-0.5 * angle * angle / (0.13 * 0.13))
+        dot = center_sin * lat_sin + center_cos * math.sqrt(1 - lat_sin * lat_sin) * detmath.cos(
+            lon
+        )
+        angle = detmath.acos(max(-1.0, min(1.0, dot)))
+        shock = 0.97 * detmath.exp(-0.5 * angle * angle / (0.13 * 0.13))
         retained = 1 - shock * (1 - 0.45 * _refuge(env, i))
         for lineage in state.lineages:
             if not lineage.extinct:
@@ -101,8 +108,14 @@ def strike(cfg: PlanetConfig, state: Biosphere, env: Environment, cell: int) -> 
                 society.buried[i] += buried
 
 
-def winter(state: Biosphere, env: Environment, impacts: list[WorldEvent], start: int, end: int,
-           cutoffs: set[int] | None) -> None:
+def winter(
+    state: Biosphere,
+    env: Environment,
+    impacts: list[WorldEvent],
+    start: int,
+    end: int,
+    cutoffs: set[int] | None,
+) -> None:
     light, cooling = forcing(impacts, start + 0.5 * (end - start))
     stock = standing_food(state)
     reference = impacts[-1]["impact_food_before"]
@@ -130,8 +143,10 @@ def winter(state: Biosphere, env: Environment, impacts: list[WorldEvent], start:
             hazard = 0.52 * hunger + 0.18 * cold * (1 - 0.7 * _refuge(env, i))
             before_mass += mass
             before_count += people
-            _remove_stock(state, lineage, i, math.exp(-hazard * (end - start)))
+            _remove_stock(state, lineage, i, detmath.exp(-hazard * (end - start)))
             after_mass += lineage.biomass[i]
             after_count += population[i] if population is not None else 0.0
-        if cutoffs is not None and (after_mass < 1e-8 * len(stock) <= before_mass or after_count < 0.5 <= before_count):
+        if cutoffs is not None and (
+            after_mass < 1e-8 * len(stock) <= before_mass or after_count < 0.5 <= before_count
+        ):
             cutoffs.add(lineage.id)

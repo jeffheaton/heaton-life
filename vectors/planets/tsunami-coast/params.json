@@ -338,18 +338,18 @@
       {
         "region_id": 5472,
         "runup_km": 0.006,
-        "exposed_land_fraction": 0.013003829204686918
+        "exposed_land_fraction": 0.013003829204686889
       },
       {
         "region_id": 5600,
         "runup_km": 0.012,
-        "exposed_land_fraction": 0.10779593995138029
+        "exposed_land_fraction": 0.10779593995138032
       }
     ],
     "managed_food_before": 0.001947311535644527,
     "managed_food_after": 0.001947185931489629,
-    "biomass_before": 0.21524172650756856,
-    "biomass_after": 0.2152364948866519,
+    "biomass_before": 0.2152417265075685,
+    "biomass_after": 0.21523649488665184,
     "intelligent_population_before": 8300678396,
     "intelligent_population_after": 8300466807
   },

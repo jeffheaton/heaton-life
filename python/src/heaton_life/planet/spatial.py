@@ -9,7 +9,9 @@ if TYPE_CHECKING:
     from .physics import PlanetConfig
 
 from functools import lru_cache
-from math import asin, ceil, cos, pi, sin, sqrt
+from math import ceil, pi, sqrt
+
+from heaton_life.core.detmath import asin, cos, sin
 
 
 def proposal_cell(word: int, bands: int, sectors: int) -> int:

@@ -109,6 +109,7 @@ namespace HeatonLife
             ("zoom-plan", SelfCheckScope.Movies, CheckZoomPlan),
             ("color", SelfCheckScope.Color, CheckColor),
             ("hashlife", SelfCheckScope.Simulations, CheckHashLife),
+            ("detmath", SelfCheckScope.Simulations, CheckDetMath),
         };
 
         /// <summary>Every check's name, in run order (fp-contract first).</summary>
@@ -354,6 +355,33 @@ namespace HeatonLife
                 string what = "cis_turns(" + k.ToString(CultureInfo.InvariantCulture) + ", " + n.ToString(CultureInfo.InvariantCulture) + ")";
                 Expect(Bits(gotRe), re, what);
                 Expect(Bits(gotIm), im, what);
+            }
+        }
+
+        private static void CheckDetMath()
+        {
+            foreach (var (function, a, b, expected) in SelfCheckData.DetMath)
+            {
+                double x = BitConverter.Int64BitsToDouble(unchecked((long)a));
+                double y = BitConverter.Int64BitsToDouble(unchecked((long)b));
+                double got;
+                switch (function)
+                {
+                    case "exp": got = HeatonLife.DetMath.Exp(x); break;
+                    case "expm1": got = HeatonLife.DetMath.Expm1(x); break;
+                    case "log": got = HeatonLife.DetMath.Log(x); break;
+                    case "log2": got = HeatonLife.DetMath.Log2(x); break;
+                    case "log10": got = HeatonLife.DetMath.Log10(x); break;
+                    case "pow": got = HeatonLife.DetMath.Pow(x, y); break;
+                    case "sin": got = HeatonLife.DetMath.Sin(x); break;
+                    case "cos": got = HeatonLife.DetMath.Cos(x); break;
+                    case "atan2": got = HeatonLife.DetMath.Atan2(x, y); break;
+                    case "asin": got = HeatonLife.DetMath.Asin(x); break;
+                    case "acos": got = HeatonLife.DetMath.Acos(x); break;
+                    case "tanh": got = HeatonLife.DetMath.Tanh(x); break;
+                    default: throw new InvalidOperationException("unknown detmath function " + function);
+                }
+                Expect(double.IsNaN(got) ? CanonicalNaN : Bits(got), expected, function + "(" + Hex(a) + (function == "pow" || function == "atan2" ? ", " + Hex(b) : "") + ")");
             }
         }
 

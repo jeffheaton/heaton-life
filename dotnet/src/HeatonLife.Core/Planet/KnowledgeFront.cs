@@ -17,12 +17,12 @@ namespace HeatonLife.Planet
                 InverseDistance = new double[4 * n];
                 var latitude = new double[bands];
                 for (int row = 0; row < bands; row++)
-                    latitude[row] = Math.Asin(-1 + (2.0 * row + 1) / bands);
+                    latitude[row] = DetMath.Asin(-1 + (2.0 * row + 1) / bands);
 
                 for (int row = 0; row < bands; row++)
                 {
                     int start = row * sectors;
-                    double east = 1 / (2 * Math.Asin(Math.Cos(latitude[row]) * Math.Sin(Math.PI / sectors)));
+                    double east = 1 / (2 * DetMath.Asin(DetMath.Cos(latitude[row]) * DetMath.Sin(Math.PI / sectors)));
                     for (int col = 0; col < sectors; col++)
                     {
                         int i = start + col, slot = 4 * i;

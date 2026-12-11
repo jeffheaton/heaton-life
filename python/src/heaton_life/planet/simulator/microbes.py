@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
+
+from heaton_life.core import detmath
 
 from ..random import Pcg32
 
@@ -50,7 +51,7 @@ class PlanetsMicrobialWeb:
         self.litter = 0.0
 
     def _draw(self) -> float:
-        return -math.log(self.random.uniform())
+        return -detmath.log(self.random.uniform())
 
     def start(self, year: int, surface_share: float) -> None:
         population = self.bacteria if self.random.uniform() < surface_share else self.archaea

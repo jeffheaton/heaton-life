@@ -30,7 +30,7 @@ namespace HeatonLife.Planet
 
         // Under similar proportions the force a muscle can apply scales with cross section.
         // Only a few trained handlers can grip the same coupling at once.
-        internal double UnaidedForce => Math.Pow(BodySize, 2.0 / 3.0) * Manipulation *
+        internal double UnaidedForce => DetMath.Pow(BodySize, 2.0 / 3.0) * Manipulation *
             (1 + Math.Min(2, 6 * Helpers));
         private static double Fraction(double x) => Math.Max(0, Math.Min(1, x));
     }

@@ -148,7 +148,9 @@ def _groups(
                 ordered_sum(p.individuals for p in populations if p.group == group)
                 if group in GROUPS[6:]
                 else None,
-                ordered_sum(p.individuals for p in populations if p.group == group and p.intelligent),
+                ordered_sum(
+                    p.individuals for p in populations if p.group == group and p.intelligent
+                ),
             )
         )
     return tuple(rows)
@@ -190,8 +192,10 @@ def _integer(value: object, low: int, high: int, name: str) -> int:
 class PlanetsSession:
     """A generated or surveyed world with its own initial conditions and random streams."""
 
-    MODEL = "planets-coastal/28"
-    ORIGINAL_MODEL = "planets-coastal/28-original-weathering"
+    MODEL = "planets-coastal/29"
+    ORIGINAL_MODEL = "planets-coastal/29-original-weathering"
+    _BEFORE_DETERMINISTIC_MATH = "planets-coastal/28"
+    _BEFORE_DETERMINISTIC_MATH_ORIGINAL = "planets-coastal/28-original-weathering"
     _BEFORE_REGIONAL_BUDGETS = "planets-coastal/27"
     _BEFORE_REGIONAL_BUDGETS_ORIGINAL = "planets-coastal/27-original-weathering"
     _BEFORE_PLANT_RECOVERY = "planets-coastal/26"
@@ -599,7 +603,10 @@ class PlanetsSession:
         habitat, impacts = self.world.habitat, self.world.impacts
         period, moons, tide = _sample_orbit(config, self.age_years)
         flux = formation_flux(config) * (
-            1 + 0.000095 * config.stellar_mass_solar**2 * habitat.sampled_tick
+            1
+            + 0.000095
+            * (config.stellar_mass_solar * config.stellar_mass_solar)
+            * habitat.sampled_tick
         )
         flux *= self.world.sunlight_multiplier
         disasters = self.world.disasters
@@ -664,7 +671,10 @@ class PlanetsSession:
         )
 
     def _inspect_region(
-        self, region: int, bodies: Iterable[ImpactPopulation], sites: tuple[PlanetsSettlementSnapshot, ...]
+        self,
+        region: int,
+        bodies: Iterable[ImpactPopulation],
+        sites: tuple[PlanetsSettlementSnapshot, ...],
     ) -> PlanetsRegionSnapshot:
         web = self._web
         receipt = PlanetsImpactReport()
@@ -794,6 +804,8 @@ class PlanetsSession:
         source_model = record["model"]
         current_models = (cls.MODEL, cls.ORIGINAL_MODEL)
         previous_models = (
+            cls._BEFORE_DETERMINISTIC_MATH,
+            cls._BEFORE_DETERMINISTIC_MATH_ORIGINAL,
             cls._BEFORE_REGIONAL_BUDGETS,
             cls._BEFORE_REGIONAL_BUDGETS_ORIGINAL,
             cls._BEFORE_PLANT_RECOVERY,
@@ -1025,6 +1037,7 @@ class PlanetsSession:
             if source_model
             in (
                 cls.MODEL,
+                cls._BEFORE_DETERMINISTIC_MATH,
                 cls._BEFORE_REGIONAL_BUDGETS,
                 cls._BEFORE_PLANT_RECOVERY,
                 cls._BEFORE_SOLAR_REPAIR,

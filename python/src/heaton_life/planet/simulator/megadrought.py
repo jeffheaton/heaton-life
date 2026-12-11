@@ -9,6 +9,8 @@ from types import MappingProxyType
 import numpy as np
 from numpy.typing import NDArray
 
+from heaton_life.core import detmath
+
 
 @dataclass(frozen=True, slots=True)
 class PlanetsDroughtResponse:
@@ -62,8 +64,8 @@ class PlanetsMegadrought:
         drawdown = weight * response.lake_drawdown_km
         if elapsed > duration:
             recovery_years = elapsed - duration
-            stress *= 0.75**recovery_years
-            drawdown *= 0.92**recovery_years
+            stress *= detmath.pow(0.75, recovery_years)
+            drawdown *= detmath.pow(0.92, recovery_years)
         return PlanetsDroughtResponse(
             stress if stress >= 0.0001 else 0.0,
             drawdown if drawdown >= 0.00001 else 0.0,

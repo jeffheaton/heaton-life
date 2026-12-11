@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from math import exp, log
+from heaton_life.core.detmath import exp, log, pow
 
 from .physics import Environment, PlanetConfig
 
@@ -37,7 +37,7 @@ def wet_rock_sink(
     # One unit of evaporating ocean supplies rain to at most half a unit of land.
     rain = min(1.0, 0.5 * evaporating / land) if land > 0 else 0.0
     reaction = (rain * land_reaction + 0.06 * sea_reaction) * min(1.0, water_km / 0.1)
-    return REFERENCE_FLUX * (ppm / REFERENCE_PPM) ** 0.35 * reaction / 0.27
+    return REFERENCE_FLUX * pow(ppm / REFERENCE_PPM, 0.35) * reaction / 0.27
 
 
 def fluxes(
@@ -80,7 +80,7 @@ def fluxes(
     weatherable = total / len(env.water_depth_km) * wet_supply / REFERENCE_WEATHERING
     return (
         REFERENCE_FLUX * config.geological_activity,
-        REFERENCE_FLUX * (concentration / REFERENCE_PPM) ** 0.35 * weatherable,
+        REFERENCE_FLUX * pow(concentration / REFERENCE_PPM, 0.35) * weatherable,
     )
 
 

@@ -6,6 +6,8 @@ import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING, NamedTuple
 
+from heaton_life.core import detmath
+
 from ..asteroid import WINTER_YEARS
 from ..physics import MAX_AGE, PlanetConfig, validate
 from ..random import Pcg32
@@ -98,11 +100,11 @@ class PlanetsEcology:
         self.water_request_observed = self._water_requests.observed
         self.water_agreement_observed = self._water_requests.agreements.observed
         self.microbes = PlanetsMicrobialWeb(seed) if microbes else None
-        self.origin_mean = origin_median_myr / math.log(2.0)
+        self.origin_mean = origin_median_myr / detmath.log(2.0)
         self.innovation_biomass = innovation_biomass
         self.origin_random, self.mutation_random = Pcg32(seed, 401), Pcg32(seed, 402)
-        self.origin_wait = -math.log(self.origin_random.uniform()) * self.origin_mean
-        self.mutation_wait = -math.log(self.mutation_random.uniform()) * innovation_biomass
+        self.origin_wait = -detmath.log(self.origin_random.uniform()) * self.origin_mean
+        self.mutation_wait = -detmath.log(self.mutation_random.uniform()) * innovation_biomass
         self.previous_area = self.habitat.band_habitat.copy()
         self.previous_quality = self.habitat.band_productivity.copy()
         self.active_area, self.active_food = [0.0] * BANDS, [0.0] * BANDS
@@ -122,7 +124,9 @@ class PlanetsEcology:
         self.livelihood = SettlementLivelihood()
         self._reserves = WaterReserves(config.water_reserve_years)
         self.water_reserve_observed = self._reserves.observed
-        self.livelihood.review_water_reserves = lambda year, assess: self._reserves.sync(self, year, assess=assess)
+        self.livelihood.review_water_reserves = lambda year, assess: self._reserves.sync(
+            self, year, assess=assess
+        )
         self._temporary_census = False
         self._census_years = []
         self.permanent_sunlight = 1.0
@@ -163,7 +167,11 @@ class PlanetsEcology:
 
     def water_reserve_at(self, region: int) -> PlanetsWaterReserveReading:
         """Return a settled region's drinking-water balance at the displayed year."""
-        if self.food_web is None or type(region) is not int or not 0 <= region < self.food_web.region_count:
+        if (
+            self.food_web is None
+            or type(region) is not int
+            or not 0 <= region < self.food_web.region_count
+        ):
             raise ValueError("Invalid water reserve region")
         return self._reserves.at(region, self.age_years)
 
@@ -184,7 +192,12 @@ class PlanetsEcology:
 
     def _observe_digital_network(self, year: int) -> None:
         web = self.food_web
-        if self.digital_network_observed and web is not None and web.societies is not None and web.societies.peak_level >= 9:
+        if (
+            self.digital_network_observed
+            and web is not None
+            and web.societies is not None
+            and web.societies.peak_level >= 9
+        ):
             site = web.first_working_digital_site()
             for observer in self.digital_network_observed:
                 observer(year, site)
@@ -327,11 +340,17 @@ class PlanetsEcology:
         self._advance_to(age_years)
 
     def _landscape_freshwater(self, region, year):
-        return clamp(local_freshwater(self, region, year) + self.food_web.diverted_water.get(region, 0.0))
+        return clamp(
+            local_freshwater(self, region, year) + self.food_web.diverted_water.get(region, 0.0)
+        )
 
     def _available_freshwater(self, region, year):
         raw = self._landscape_freshwater(region, year)
-        return clamp(raw + self._reserves.draw(region, year, raw) + self.food_web.civil_drinking_water.get(region, 0.0))
+        return clamp(
+            raw
+            + self._reserves.draw(region, year, raw)
+            + self.food_web.civil_drinking_water.get(region, 0.0)
+        )
 
     def _assess_migration(self, year, affected=None):
         web = self.food_web
@@ -426,7 +445,7 @@ class PlanetsEcology:
         self.microbial_branch = self.reproducing_compartments = self.reproducing_tissue = False
         self.qualified_complex_cells = self.tissue_parent_qualified = False
         self.living_habitat_myr = 0
-        self.mutation_wait = -math.log(self.mutation_random.uniform()) * self.innovation_biomass
+        self.mutation_wait = -detmath.log(self.mutation_random.uniform()) * self.innovation_biomass
 
     def _tick(self, age_myr: int, year: int) -> None:
         climate = self.habitat
@@ -494,7 +513,7 @@ class PlanetsEcology:
                 if self.microbes is not None:
                     self.microbes.start(year, climate.band_surface_share[self.founder_band])
                 self.origins += 1
-                self.origin_wait = -math.log(self.origin_random.uniform()) * self.origin_mean
+                self.origin_wait = -detmath.log(self.origin_random.uniform()) * self.origin_mean
 
         living_bands = self.occupied_bands.bit_count()
         local_area = local_food = surface_food = 0.0
@@ -649,7 +668,9 @@ class PlanetsEcology:
                 self.tissue_parent_qualified = self.qualified_complex_cells
                 self.reproducing_tissue = False
                 self.tissue_buds += 1
-            self.mutation_wait = -math.log(self.mutation_random.uniform()) * self.innovation_biomass
+            self.mutation_wait = (
+                -detmath.log(self.mutation_random.uniform()) * self.innovation_biomass
+            )
         if self.microbes is not None:
             self.microbes.partition_primary(self.microbe)
         if (

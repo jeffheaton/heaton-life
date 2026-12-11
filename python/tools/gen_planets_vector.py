@@ -12,6 +12,7 @@ import math
 from copy import deepcopy
 from pathlib import Path
 
+from heaton_life.core import detmath
 from heaton_life.planet import PlanetsMegadrought, PlanetsSession, PlanetsTsunami, load_starter
 
 
@@ -120,16 +121,16 @@ def _landform_samples(crater, profile_points):
                     "bearing_degrees_east_to_north": bearing_degrees,
                     "radius_fraction": fraction,
                     "rim_radius_radians": radius,
-                    "latitude_radians": math.asin(
-                        math.sin(lat) * math.cos(arc)
-                        + math.cos(lat) * math.sin(arc) * math.sin(bearing)
+                    "latitude_radians": detmath.asin(
+                        detmath.sin(lat) * detmath.cos(arc)
+                        + detmath.cos(lat) * detmath.sin(arc) * detmath.sin(bearing)
                     ),
                     "longitude_radians": (
                         crater.longitude_radians
-                        + math.atan2(
-                            math.sin(arc) * math.cos(bearing),
-                            math.cos(lat) * math.cos(arc)
-                            - math.sin(lat) * math.sin(arc) * math.sin(bearing),
+                        + detmath.atan2(
+                            detmath.sin(arc) * detmath.cos(bearing),
+                            detmath.cos(lat) * detmath.cos(arc)
+                            - detmath.sin(lat) * detmath.sin(arc) * detmath.sin(bearing),
                         )
                     )
                     % math.tau,

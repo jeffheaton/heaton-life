@@ -66,14 +66,14 @@ namespace HeatonLife.Planet
                 double longitude = longitudeSpan * (i % config.sectors + .5);
                 y[i] = 2 * (i / config.sectors + .5) / config.bands - 1;
                 double cosine = Math.Sqrt(1 - y[i] * y[i]);
-                x[i] = cosine * Math.Cos(longitude); z[i] = cosine * Math.Sin(longitude);
+                x[i] = cosine * DetMath.Cos(longitude); z[i] = cosine * DetMath.Sin(longitude);
             }
             for (int i = 0; i < n; i++)
             {
                 neighbors[i] = Physics.Neighbors(config, i); weights[i] = new double[neighbors[i].Length];
                 int row = i / config.sectors;
                 double low = 2.0 * row / config.bands - 1, high = 2.0 * (row + 1) / config.bands - 1;
-                double meridian = Math.Asin(high) - Math.Asin(low);
+                double meridian = DetMath.Asin(high) - DetMath.Asin(low);
                 for (int f = 0; f < neighbors[i].Length; f++)
                 {
                     int j = neighbors[i][f];
@@ -84,7 +84,7 @@ namespace HeatonLife.Planet
             }
         }
 
-        public double Distance(int a, int b) => a == b ? 0 : Math.Acos(Math.Max(-1, Math.Min(1,
+        public double Distance(int a, int b) => a == b ? 0 : DetMath.Acos(Math.Max(-1, Math.Min(1,
             x[a] * x[b] + y[a] * y[b] + z[a] * z[b])));
 
         private double[][] Pair() => new[] { new double[n], new double[n] };
@@ -204,11 +204,11 @@ namespace HeatonLife.Planet
                 flux.Y[i] = organic && flux.D[i] == 0 ? 0 : -flux.D[i];
                 flux.BoundEnergyNet -= law.M * state.Y[i];
             }
-            double twice = Math.Pow(2, law.Gamma);
+            double twice = DetMath.Pow(2, law.Gamma);
             for (int k = 0; k < traits.Length; k++)
             {
                 var t = traits[k]; int start = k * n;
-                double aerobic = Math.Pow(1 + law.Chi * t.Z * ox, law.Gamma);
+                double aerobic = DetMath.Pow(1 + law.Chi * t.Z * ox, law.Gamma);
                 double bill = law.M * (1 + t.Size + t.Z + t.Cooperation + t.Learning + t.FeatureCost);
                 if (sameHabitat[k] >= 0) Array.Copy(flux.Habitat, sameHabitat[k] * n, flux.Habitat, start, n);
                 else for (int i = 0; i < n; i++)

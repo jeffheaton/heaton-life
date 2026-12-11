@@ -8,6 +8,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from heaton_life.core import detmath
+
 from ..summation import ordered_sum
 from .craters import PlanetsImpactCrater
 
@@ -30,7 +32,7 @@ class PlanetsTsunami:
     def from_coast(cls, web, footprint: dict[int, float], liquid: Callable[[int], bool]):
         """Estimate the flooded fraction from the region's sea-facing edges and mean slope."""
         radius = web.crater_terrain.planet_radius_km
-        area = 4 * math.pi * radius**2 / web.region_count
+        area = 4 * math.pi * radius * radius / web.region_count
         bands = web.region_count // web.sectors
         runup = {i: 0.012 * weight for i, weight in footprint.items()}
         exposed = {}
@@ -38,7 +40,7 @@ class PlanetsTsunami:
             row = i // web.sectors
             height = max(0.0, float(web.elevation[i]) - web.waterline)
             width_ns = radius * (
-                math.asin(2 * (row + 1) / bands - 1) - math.asin(2 * row / bands - 1)
+                detmath.asin(2 * (row + 1) / bands - 1) - detmath.asin(2 * row / bands - 1)
             )
             width_ew = area / width_ns
             # Neighbor order is west, east, then any south and north faces.

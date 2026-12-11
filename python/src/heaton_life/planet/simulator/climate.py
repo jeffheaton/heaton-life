@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
+
+from heaton_life.core import detmath
 
 from .habitat import BANDS
 
@@ -90,7 +91,7 @@ class ClimateLog:
                     cause = "volcanic_pulse"
             else:
                 loss = h.initial_heat * (
-                    math.exp(-(tick - 1) / h.cooling_time) - math.exp(-tick / h.cooling_time)
+                    detmath.exp(-(tick - 1) / h.cooling_time) - detmath.exp(-tick / h.cooling_time)
                 )
                 if loss >= -delta * 0.5:
                     cause = "formation_cooling"

@@ -127,13 +127,13 @@ namespace HeatonLife.Planet
                 previousArea[i] = habitat.BandHabitat[i];
                 previousQuality[i] = habitat.BandProductivity[i];
             }
-            originMean = originMedianMyr / Math.Log(2);
+            originMean = originMedianMyr / DetMath.Log(2);
             this.innovationBiomass = innovationBiomass;
             originRandom = new Pcg32(unchecked((ulong)seed), 401);
             mutationRandom = new Pcg32(unchecked((ulong)seed), 402);
             conflictRandom = new Pcg32(unchecked((ulong)seed), 447);
-            originWait = -Math.Log(originRandom.Uniform()) * originMean;
-            mutationWait = -Math.Log(mutationRandom.Uniform()) * innovationBiomass;
+            originWait = -DetMath.Log(originRandom.Uniform()) * originMean;
+            mutationWait = -DetMath.Log(mutationRandom.Uniform()) * innovationBiomass;
         }
 
         public void AdvanceTo(long ageYears)
@@ -289,7 +289,7 @@ namespace HeatonLife.Planet
                     startup = microbe = FoundingStock;
                     microbes?.Start(year, habitat.BandSurfaceShare[founderBand]);
                     Origins++;
-                    originWait = -Math.Log(originRandom.Uniform()) * originMean;
+                    originWait = -DetMath.Log(originRandom.Uniform()) * originMean;
                 }
             }
 
@@ -420,7 +420,7 @@ namespace HeatonLife.Planet
                     reproducingTissue = false;
                     TissueBuds++;
                 }
-                mutationWait = -Math.Log(mutationRandom.Uniform()) * innovationBiomass;
+                mutationWait = -DetMath.Log(mutationRandom.Uniform()) * innovationBiomass;
             }
 
             microbes?.PartitionPrimary(microbe);
@@ -438,7 +438,7 @@ namespace HeatonLife.Planet
             microbialBranch = reproducingCompartments = reproducingTissue = false;
             qualifiedComplexCells = tissueParentQualified = false;
             livingHabitatMyr = 0;
-            mutationWait = -Math.Log(mutationRandom.Uniform()) * innovationBiomass;
+            mutationWait = -DetMath.Log(mutationRandom.Uniform()) * innovationBiomass;
         }
 
         internal static double LivePrimary(double stock, double food) => Live(stock, food, .04);

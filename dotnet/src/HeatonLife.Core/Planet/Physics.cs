@@ -150,7 +150,7 @@ namespace HeatonLife.Planet
 
         private static double OuterRadius(PlanetConfig cfg)
         {
-            double hillKm = cfg.orbit_au * AuKm * Math.Pow(GmEarth / (3 * GmSun * cfg.stellar_mass_solar), 1.0 / 3);
+            double hillKm = cfg.orbit_au * AuKm * DetMath.Pow(GmEarth / (3 * GmSun * cfg.stellar_mass_solar), 1.0 / 3);
             return 0.49 * hillKm / EarthRadiusKm;
         }
 
@@ -211,7 +211,7 @@ namespace HeatonLife.Planet
             double speed = moon.drift_radii_per_myr;
             if (speed == 0) return null;
             double bound = speed < 0 ? InnerRadius : OuterRadius(cfg);
-            double travel = moon.orbit_radii * (Math.Pow(bound / moon.orbit_radii, 6.5) - 1) / 6.5;
+            double travel = moon.orbit_radii * (DetMath.Pow(bound / moon.orbit_radii, 6.5) - 1) / 6.5;
             if (Math.Abs(travel) > Math.Abs(speed) * ((MaxAge - moon.arrival_year) / 1e6)) return null;
             return moon.arrival_year + Math.Max(1L, (long)Math.Ceiling(travel / speed * 1e6));
         }
@@ -238,7 +238,7 @@ namespace HeatonLife.Planet
         }
 
         private static double PeriodDays(double distanceKm, double gm)
-            => 2 * Math.PI * Math.Sqrt(Math.Pow(distanceKm, 3) / gm) / 86400;
+            => 2 * Math.PI * Math.Sqrt(DetMath.Pow(distanceKm, 3) / gm) / 86400;
 
         private static void SampleMoons(PlanetConfig cfg, long age, Environment env)
         {
@@ -247,7 +247,7 @@ namespace HeatonLife.Planet
                 if (age < moon.arrival_year || age >= LossYear(cfg, moon)) continue;
                 double elapsedMyr = (age - moon.arrival_year) / 1e6;
                 double ratio = 1 + 6.5 * moon.drift_radii_per_myr * elapsedMyr / moon.orbit_radii;
-                double radius = moon.orbit_radii * Math.Pow(ratio, 1 / 6.5);
+                double radius = moon.orbit_radii * DetMath.Pow(ratio, 1 / 6.5);
                 double sidereal = PeriodDays(radius * EarthRadiusKm, GmEarth + moon.mass_lunar * GmMoon);
                 double synodic = 1 / (1 / sidereal - 1 / env.planet_period_days);
                 env.moons.Add(new MoonState
@@ -257,7 +257,7 @@ namespace HeatonLife.Planet
                     sidereal_days = sidereal,
                     synodic_days = synodic,
                     spring_neap_days = synodic / 2,
-                    tide_lunar = moon.mass_lunar * Math.Pow((384400.0 / EarthRadiusKm) / radius, 3)
+                    tide_lunar = moon.mass_lunar * DetMath.Pow((384400.0 / EarthRadiusKm) / radius, 3)
                 });
             }
         }
@@ -306,7 +306,7 @@ namespace HeatonLife.Planet
                 meanQ += absorbed[i];
             }
             meanQ /= n;
-            double heat = cfg.formation_heat_k * Math.Exp(-absoluteAgeYears / 8e6);
+            double heat = cfg.formation_heat_k * DetMath.Exp(-absoluteAgeYears / 8e6);
             for (int i = 0; i < n; i++)
             {
                 double h = env.elevation_km[i], d = env.water_depth_km[i];
@@ -320,7 +320,7 @@ namespace HeatonLife.Planet
         {
             env.planet_period_days = PeriodDays(cfg.orbit_au * AuKm, GmSun * cfg.stellar_mass_solar + GmEarth);
             SampleMoons(cfg, age, env);
-            double tide = GmSun / GmMoon * cfg.stellar_mass_solar * Math.Pow(384400 / (cfg.orbit_au * AuKm), 3);
+            double tide = GmSun / GmMoon * cfg.stellar_mass_solar * DetMath.Pow(384400 / (cfg.orbit_au * AuKm), 3);
             foreach (var moon in env.moons) tide += moon.tide_lunar;
             return tide;
         }
@@ -328,7 +328,7 @@ namespace HeatonLife.Planet
         // The Python reference's order of additions: greenhouse, then carbon, then formation heat.
         private static double TemperatureAt(double sunlight, double mean, double greenhouse, double carbon,
                                             double heat, double elevation, double reference) =>
-            Math.Pow((.55 * sunlight + .45 * mean) / Sigma, .25) + greenhouse + carbon + heat
+            DetMath.Pow((.55 * sunlight + .45 * mean) / Sigma, .25) + greenhouse + carbon + heat
                 - 5.5 * Math.Max(0, elevation - reference);
 
         private static void SetLiquid(Environment env, int i, double t, double depthAccess, double tideFraction,
@@ -354,7 +354,7 @@ namespace HeatonLife.Planet
                 this.opening = opening;
                 sea = SurfaceTerrain.For(config).Waterline(config.water_inventory);
                 greenhouse = config.opening?.greenhouse_k ?? 33;
-                double tide = GmSun / GmMoon * config.stellar_mass_solar * Math.Pow(384400 / (config.orbit_au * AuKm), 3);
+                double tide = GmSun / GmMoon * config.stellar_mass_solar * DetMath.Pow(384400 / (config.orbit_au * AuKm), 3);
                 tideFraction = tide / (1 + tide);
                 int n = opening.temperature_k.Length;
                 access = new double[n]; relief = new double[n]; incident = new double[n]; absorbed = new double[n];

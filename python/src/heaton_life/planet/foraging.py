@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import exp
 from typing import TYPE_CHECKING
+
+from heaton_life.core.detmath import exp
 
 if TYPE_CHECKING:
     from .dynamics import ModeledSpecies

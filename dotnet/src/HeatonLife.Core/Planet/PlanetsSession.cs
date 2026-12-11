@@ -11,7 +11,9 @@ namespace HeatonLife.Planet
     {
         // A change to the rules, order, default parameters, or numerical meaning of a replay
         // needs a new model ID and an explicit decision on support for older replay recipes.
-        public const string Model = "planets-coastal/28";
+        public const string Model = "planets-coastal/29";
+        private const string BeforeDeterministicMathModel = "planets-coastal/28";
+        private const string BeforeDeterministicMathOriginalModel = "planets-coastal/28-original-weathering";
         private const string BeforeRegionalBudgetsModel = "planets-coastal/27";
         private const string BeforeRegionalBudgetsOriginalModel = "planets-coastal/27-original-weathering";
         private const string BeforeVegetationRecoveryModel = "planets-coastal/26";
@@ -58,7 +60,7 @@ namespace HeatonLife.Planet
         private const string PreCivilWaterOriginalModel = "planets-coastal/6-original-weathering";
         private const string PreDroughtModel = "planets-coastal/5";
         private const string PreDroughtOriginalModel = "planets-coastal/5-original-weathering";
-        internal const string OriginalModel = "planets-coastal/28-original-weathering";
+        internal const string OriginalModel = "planets-coastal/29-original-weathering";
         private const string PreAffiliationModel = "planets-coastal/4";
         private const string PreAffiliationOriginalModel = "planets-coastal/4-original-weathering";
         private const string GeologicalModel = "planets-coastal/3";
@@ -265,8 +267,8 @@ namespace HeatonLife.Planet
                                           Func<PlanetConfig, string?>? recoverStarter)
         {
             var recipe = ReadRecipe(input, recoverStarter);
-            var model = recipe.ModelId == PreviousModel || recipe.ModelId == GeologicalModel || recipe.ModelId == PreAffiliationModel || recipe.ModelId == PreDroughtModel || recipe.ModelId == PreCivilWaterModel || recipe.ModelId == PreFreightModel || recipe.ModelId == PreMigrationModel || recipe.ModelId == PreWaterDisputeModel || recipe.ModelId == PreWaterRequestModel || recipe.ModelId == PreOutsideCanalModel || recipe.ModelId == PreStandingWaterModel || recipe.ModelId == PreReserveModel || recipe.ModelId == PreConflictModel || recipe.ModelId == PreTerritoryModel || recipe.ModelId == RoundCraterModel || recipe.ModelId == PreCraterModel || recipe.ModelId == BeforeCalderaModel || recipe.ModelId == BeforeTsunamiModel || recipe.ModelId == BeforeGridRecoveryModel || recipe.ModelId == BeforeContactProductionModel || recipe.ModelId == BeforeLongerContactTradeModel || recipe.ModelId == BeforeTerminalReserveModel || recipe.ModelId == BeforeNeighborRecheckModel || recipe.ModelId == BeforeStormRepairModel || recipe.ModelId == BeforeVegetationRecoveryModel || recipe.ModelId == BeforeRegionalBudgetsModel ? Model :
-                recipe.ModelId == PreviousOriginalModel || recipe.ModelId == LegacyModel || recipe.ModelId == GeologicalOriginalModel || recipe.ModelId == PreAffiliationOriginalModel || recipe.ModelId == PreDroughtOriginalModel || recipe.ModelId == PreCivilWaterOriginalModel || recipe.ModelId == PreFreightOriginalModel || recipe.ModelId == PreMigrationOriginalModel || recipe.ModelId == PreWaterDisputeOriginalModel || recipe.ModelId == PreWaterRequestOriginalModel || recipe.ModelId == PreOutsideCanalOriginalModel || recipe.ModelId == PreStandingWaterOriginalModel || recipe.ModelId == PreReserveOriginalModel || recipe.ModelId == PreConflictOriginalModel || recipe.ModelId == PreTerritoryOriginalModel || recipe.ModelId == RoundCraterOriginalModel || recipe.ModelId == PreCraterOriginalModel || recipe.ModelId == BeforeCalderaOriginalModel || recipe.ModelId == BeforeTsunamiOriginalModel || recipe.ModelId == BeforeGridRecoveryOriginalModel || recipe.ModelId == BeforeContactProductionOriginalModel || recipe.ModelId == BeforeLongerContactTradeOriginalModel || recipe.ModelId == BeforeTerminalReserveOriginalModel || recipe.ModelId == BeforeNeighborRecheckOriginalModel || recipe.ModelId == BeforeStormRepairOriginalModel || recipe.ModelId == BeforeVegetationRecoveryOriginalModel || recipe.ModelId == BeforeRegionalBudgetsOriginalModel ? OriginalModel : recipe.ModelId;
+            var model = recipe.ModelId == PreviousModel || recipe.ModelId == GeologicalModel || recipe.ModelId == PreAffiliationModel || recipe.ModelId == PreDroughtModel || recipe.ModelId == PreCivilWaterModel || recipe.ModelId == PreFreightModel || recipe.ModelId == PreMigrationModel || recipe.ModelId == PreWaterDisputeModel || recipe.ModelId == PreWaterRequestModel || recipe.ModelId == PreOutsideCanalModel || recipe.ModelId == PreStandingWaterModel || recipe.ModelId == PreReserveModel || recipe.ModelId == PreConflictModel || recipe.ModelId == PreTerritoryModel || recipe.ModelId == RoundCraterModel || recipe.ModelId == PreCraterModel || recipe.ModelId == BeforeCalderaModel || recipe.ModelId == BeforeTsunamiModel || recipe.ModelId == BeforeGridRecoveryModel || recipe.ModelId == BeforeContactProductionModel || recipe.ModelId == BeforeLongerContactTradeModel || recipe.ModelId == BeforeTerminalReserveModel || recipe.ModelId == BeforeNeighborRecheckModel || recipe.ModelId == BeforeStormRepairModel || recipe.ModelId == BeforeVegetationRecoveryModel || recipe.ModelId == BeforeRegionalBudgetsModel || recipe.ModelId == BeforeDeterministicMathModel ? Model :
+                recipe.ModelId == PreviousOriginalModel || recipe.ModelId == LegacyModel || recipe.ModelId == GeologicalOriginalModel || recipe.ModelId == PreAffiliationOriginalModel || recipe.ModelId == PreDroughtOriginalModel || recipe.ModelId == PreCivilWaterOriginalModel || recipe.ModelId == PreFreightOriginalModel || recipe.ModelId == PreMigrationOriginalModel || recipe.ModelId == PreWaterDisputeOriginalModel || recipe.ModelId == PreWaterRequestOriginalModel || recipe.ModelId == PreOutsideCanalOriginalModel || recipe.ModelId == PreStandingWaterOriginalModel || recipe.ModelId == PreReserveOriginalModel || recipe.ModelId == PreConflictOriginalModel || recipe.ModelId == PreTerritoryOriginalModel || recipe.ModelId == RoundCraterOriginalModel || recipe.ModelId == PreCraterOriginalModel || recipe.ModelId == BeforeCalderaOriginalModel || recipe.ModelId == BeforeTsunamiOriginalModel || recipe.ModelId == BeforeGridRecoveryOriginalModel || recipe.ModelId == BeforeContactProductionOriginalModel || recipe.ModelId == BeforeLongerContactTradeOriginalModel || recipe.ModelId == BeforeTerminalReserveOriginalModel || recipe.ModelId == BeforeNeighborRecheckOriginalModel || recipe.ModelId == BeforeStormRepairOriginalModel || recipe.ModelId == BeforeVegetationRecoveryOriginalModel || recipe.ModelId == BeforeRegionalBudgetsOriginalModel || recipe.ModelId == BeforeDeterministicMathOriginalModel ? OriginalModel : recipe.ModelId;
             var session = new PlanetsSession(recipe.Config, recipe.Seed, model, recipe.StarterId);
             if (recipe.ModelId != model) session.UpgradedFromModel = recipe.ModelId;
             created?.Invoke(session);
@@ -366,7 +368,8 @@ namespace HeatonLife.Planet
                 recipe.ModelId == BeforeNeighborRecheckModel || recipe.ModelId == BeforeNeighborRecheckOriginalModel ||
                 recipe.ModelId == BeforeStormRepairModel || recipe.ModelId == BeforeStormRepairOriginalModel ||
                 recipe.ModelId == BeforeVegetationRecoveryModel || recipe.ModelId == BeforeVegetationRecoveryOriginalModel ||
-                recipe.ModelId == BeforeRegionalBudgetsModel || recipe.ModelId == BeforeRegionalBudgetsOriginalModel;
+                recipe.ModelId == BeforeRegionalBudgetsModel || recipe.ModelId == BeforeRegionalBudgetsOriginalModel ||
+                recipe.ModelId == BeforeDeterministicMathModel || recipe.ModelId == BeforeDeterministicMathOriginalModel;
             bool actionModel = migrationMarkers ||
                 recipe.ModelId == GeologicalModel || recipe.ModelId == GeologicalOriginalModel;
             bool current = recipe.Format == SaveFormat && (actionModel || recipe.ModelId == PreviousModel ||

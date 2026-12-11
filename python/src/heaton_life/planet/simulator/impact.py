@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
+
+from heaton_life.core import detmath
 
 from ..asteroid import WINTER_YEARS
 from ..random import Pcg32
@@ -91,9 +92,9 @@ class PlanetsImpacts:
                 break
             if age >= 0:
                 optical_depth += (
-                    event.initial_optical_depth * math.exp(-age / 2.5) * (1 - age / WINTER_YEARS)
+                    event.initial_optical_depth * detmath.exp(-age / 2.5) * (1 - age / WINTER_YEARS)
                 )
-        return math.exp(-optical_depth)
+        return detmath.exp(-optical_depth)
 
     def cooling(self, year: float) -> float:
         thermal = 0.0
@@ -102,9 +103,11 @@ class PlanetsImpacts:
             if age >= WINTER_YEARS:
                 break
             if age >= 0:
-                response = (1 - math.exp(-age)) * math.exp(-age / 7) * (1 - age / WINTER_YEARS)
+                response = (
+                    (1 - detmath.exp(-age)) * detmath.exp(-age / 7) * (1 - age / WINTER_YEARS)
+                )
                 thermal += event.initial_optical_depth / 6 * response
-        return 25 * (1 - math.exp(-1.25 * thermal))
+        return 25 * (1 - detmath.exp(-1.25 * thermal))
 
     def close_light_budget(self, additional_shade_years: float = 0.0) -> float:
         light = 1 - min(1, (additional_shade_years + self.uncounted_shade_years) / MILLION)
@@ -132,7 +135,11 @@ class PlanetsImpacts:
             _disturb_basal(world, shade_years, False, start + 1)
             if world.food_web is not None:
                 world.food_web.disturb_by_impact(
-                    start + 1, -1, shade_years, False, self.cooling(start + 0.5),
+                    start + 1,
+                    -1,
+                    shade_years,
+                    False,
+                    self.cooling(start + 0.5),
                     clear_year=self.history[-1].year + WINTER_YEARS,
                 )
 
@@ -157,7 +164,9 @@ class PlanetsImpacts:
         _disturb_basal(world, 0.025, True, world.age_years)
         if web is not None:
             web.hold_plant_recovery(world.age_years + WINTER_YEARS)
-            web.disturb_by_impact(world.age_years, region, 1, True, clear_year=world.age_years + WINTER_YEARS)
+            web.disturb_by_impact(
+                world.age_years, region, 1, True, clear_year=world.age_years + WINTER_YEARS
+            )
             web.excavate_basin(region, "impact", world.surface_water_inventory)
         census(world, receipt, True)
         world._record_biosphere(world.age_years)
@@ -165,21 +174,21 @@ class PlanetsImpacts:
 
 
 def _disturb_basal(world: PlanetsEcology, exposure: float, blast: bool, year: int) -> None:
-    wet = math.exp(-exposure * (0.6 if blast else 0.16))
+    wet = detmath.exp(-exposure * (0.6 if blast else 0.16))
     m = world.microbes
     if m is None:
         world.microbe *= wet
     else:
         named = m.bacteria.stock + m.archaea.stock
         m.bacteria.stock *= wet
-        m.archaea.stock *= math.exp(-exposure * (0.4 if blast else 0.035))
-        m.protists.stock *= math.exp(-exposure * (0.7 if blast else 0.22))
-        m.fungi.stock *= math.exp(-exposure * (0.6 if blast else 0.07))
+        m.archaea.stock *= detmath.exp(-exposure * (0.4 if blast else 0.035))
+        m.protists.stock *= detmath.exp(-exposure * (0.7 if blast else 0.22))
+        m.fungi.stock *= detmath.exp(-exposure * (0.6 if blast else 0.07))
         for population in m.populations:
             population.check(year)
         world.microbe = m.bacteria.stock + m.archaea.stock if named > 0 else world.microbe * wet
     world.compartment *= wet
-    tissue = math.exp(-exposure * (0.65 if blast else 0.23))
+    tissue = detmath.exp(-exposure * (0.65 if blast else 0.23))
     world.feeders *= tissue
     world.supports *= tissue
 

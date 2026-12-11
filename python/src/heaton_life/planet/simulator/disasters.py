@@ -7,6 +7,8 @@ from contextlib import ExitStack
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
+from heaton_life.core import detmath
+
 from ..physics import MAX_AGE
 from .adjustments import InterventionUnavailable
 from .civil_water import DRINKING_WATER_TARGET
@@ -437,7 +439,7 @@ class PlanetsDisasters:
             if site.last_drought_survival_year != year - 1 or hazard == 0:
                 site.drought_death_remainder = 0.0
             site.last_drought_survival_year = year
-            expected = before * (1 - math.exp(-hazard)) + site.drought_death_remainder
+            expected = before * (1 - detmath.exp(-hazard)) + site.drought_death_remainder
             deaths = max(0, min(before, math.floor(expected + 0.5)))
             site.drought_death_remainder = expected - deaths
             food_deaths = math.floor(deaths * food_hazard / hazard + 0.5) if hazard else 0

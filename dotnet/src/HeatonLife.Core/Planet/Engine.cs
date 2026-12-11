@@ -61,7 +61,7 @@ namespace HeatonLife.Planet
         }
 
         internal double Uniform() => (NextWord() + 0.5) / 4294967296.0;
-        internal long Wait(long mean) => Math.Max(1L, (long)Math.Ceiling(-Math.Log(Uniform()) * mean));
+        internal long Wait(long mean) => Math.Max(1L, (long)Math.Ceiling(-DetMath.Log(Uniform()) * mean));
     }
 
     public sealed partial class Engine

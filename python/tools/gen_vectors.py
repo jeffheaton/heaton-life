@@ -12,6 +12,7 @@ import dataclasses
 import hashlib
 import io
 import json
+import math
 import struct
 import sys
 from pathlib import Path
@@ -995,6 +996,7 @@ def main() -> None:
     write_t2_cases()
     write_t2_bla_cases()
     write_turns_cases()
+    write_detmath_cases()
     write_zoom_cases()
 
     # -- HashLife: the unbounded universe (spec/hashlife.md, macrocell.md) ------------
@@ -3314,6 +3316,102 @@ def write_turns_cases() -> None:
     meta = {"spec_version": "0.12.0", "family": "turns", "tier": "bit-exact", "cases": cases}
     (case_dir / "params.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
     print("wrote vectors/turns/known-answers")
+
+
+def write_detmath_cases() -> None:
+    """spec/detmath.md (0.17.0): each function's argument and result as IEEE-754 bit
+    patterns, or the error it raises ("domain" or "range"). Arguments: the edges the page
+    names, then seeded random draws over each function's working range."""
+    import random
+
+    from heaton_life.core import detmath
+
+    tiny = 5e-324
+    inf = float("inf")
+    nan = float("nan")
+    functions = {
+        "exp": detmath.exp,
+        "expm1": detmath.expm1,
+        "log": detmath.log,
+        "log2": detmath.log2,
+        "log10": detmath.log10,
+        "pow": detmath.pow,
+        "sin": detmath.sin,
+        "cos": detmath.cos,
+        "atan2": detmath.atan2,
+        "asin": detmath.asin,
+        "acos": detmath.acos,
+        "tanh": detmath.tanh,
+    }
+    # fmt: off
+    edges: dict[str, list[tuple[float, ...]]] = {
+        "exp": [(0.0,), (-0.0,), (1.0,), (-1.0,), (detmath.EXP_MAX,), (710.0,), (inf,), (-inf,),
+                (nan,), (-745.25,), (-745.3,), (-740.0,), (-708.5,), (-708.39,), (1e-300,),
+                (0.34657359027997264,), (-0.34657359027997264,), (-250000.0,)],
+        "expm1": [(0.0,), (-0.0,), (1e-310,), (0.34657359027997264,), (0.3466,), (-0.3466,),
+                  (36.0,), (36.5,), (-40.0,), (-41.0,), (710.0,), (nan,)],
+        "log": [(1.0,), (2.0,), (0.5,), (tiny,), (2.2250738585072014e-308,), (1.7976931348623157e308,),
+                (0.7071067811865476,), (0.7071067811865475,), (1.0000000000000002,),
+                (0.9999999999999999,), (0.0,), (-1.0,), (inf,), (nan,)],
+        "log2": [(1.0,), (8.0,), (0.1,), (3.0,), (1e300,)],
+        "log10": [(1.0,), (10.0,), (1000.0,), (2.0,), (1e-300,)],
+        "pow": [(2.0, 0.0), (nan, 0.0), (1.0, nan), (0.3, 1.0), (0.3, 2.0), (2.0, 0.5),
+                (-2.0, 3.0), (-2.0, 2.0), (-2.0, 0.5), (0.0, 3.0), (-0.0, 3.0), (0.0, -1.0),
+                (inf, 2.0), (inf, -2.0), (-inf, 3.0), (0.5, inf), (2.0, inf), (0.5, -inf),
+                (-1.0, inf), (nan, 1.0), (0.08, 840.0), (1.2, 840.0), (10.0, 400.0),
+                (0.75, 13.0), (0.96, 104.0), (1.37, 0.35), (2.0, -1074.0), (2.0, -1075.0),
+                (10.0, 308.0), (10.0, 309.0), (1e-300, 1e-300), (3.0, 1.0 / 3.0)],
+        "sin": [(0.0,), (-0.0,), (1e-300,), (1.5707963267948966,), (3.141592653589793,),
+                (0.7853981633974483,), (0.7853981633974484,), (-2.829,), (1048576.0,),
+                (1048577.0,), (inf,), (nan,)],
+        "cos": [(0.0,), (-0.0,), (1.5707963267948966,), (3.141592653589793,),
+                (0.7853981633974483,), (-5.85436,), (9.17764,), (-1048576.0,), (-inf,)],
+        "atan2": [(0.0, 0.0), (-0.0, 0.0), (0.0, -0.0), (-0.0, -0.0), (1.0, 0.0), (-1.0, -0.0),
+                  (0.0, -1.0), (-0.0, -1.0), (1.0, 1.0), (1.0, -1.0), (-1.0, -1.0),
+                  (inf, inf), (inf, -inf), (-inf, inf), (1.0, inf), (-1.0, inf), (1.0, -inf),
+                  (-1.0, -inf), (inf, 1.0), (-inf, -1.0), (nan, 1.0), (1.0, nan),
+                  (1e-300, 1e300), (1e300, 1e-300)],
+        "asin": [(0.0,), (-0.0,), (1.0,), (-1.0,), (0.5,), (1.0000000000000002,), (nan,)],
+        "acos": [(0.0,), (1.0,), (-1.0,), (0.5,), (-1.0000000000000002,), (nan,)],
+        "tanh": [(0.0,), (-0.0,), (1e-300,), (22.0,), (22.5,), (-30.0,), (0.17,), (nan,)],
+    }
+    # fmt: on
+    rng = random.Random(20261211)
+    draws: dict[str, list[tuple[float, ...]]] = {
+        "exp": [(rng.uniform(-745.0, 709.0),) for _ in range(24)]
+        + [(rng.uniform(-1.0, 1.5),) for _ in range(24)],
+        "expm1": [(rng.uniform(-2.0, 2.0),) for _ in range(32)],
+        "log": [(math.exp(rng.uniform(-700.0, 700.0)),) for _ in range(24)]
+        + [(rng.uniform(0.002, 310.0),) for _ in range(24)],
+        "log2": [(rng.uniform(0.001, 1000.0),) for _ in range(8)],
+        "log10": [(rng.uniform(0.001, 1000.0),) for _ in range(8)],
+        "pow": [(rng.uniform(0.05, 1.3), float(rng.randint(3, 900))) for _ in range(24)]
+        + [(rng.uniform(0.01, 2.0), rng.uniform(-40.0, 40.0)) for _ in range(24)],
+        "sin": [(rng.uniform(-10.0, 10.0),) for _ in range(32)]
+        + [(rng.uniform(-1e6, 1e6),) for _ in range(8)],
+        "cos": [(rng.uniform(-10.0, 10.0),) for _ in range(32)]
+        + [(rng.uniform(-1e6, 1e6),) for _ in range(8)],
+        "atan2": [(rng.uniform(-5.0, 5.0), rng.uniform(-5.0, 5.0)) for _ in range(32)],
+        "asin": [(rng.uniform(-1.0, 1.0),) for _ in range(24)],
+        "acos": [(rng.uniform(-1.0, 1.0),) for _ in range(24)],
+        "tanh": [(rng.uniform(-3.0, 3.0),) for _ in range(24)],
+    }
+    cases: list[dict[str, object]] = []
+    for name, fn in functions.items():
+        for args in edges[name] + draws[name]:
+            case: dict[str, object] = {"function": name, "args": [_bits(a) for a in args]}
+            try:
+                case["expected"] = _bits(fn(*args))
+            except ValueError:
+                case["error"] = "domain"
+            except OverflowError:
+                case["error"] = "range"
+            cases.append(case)
+    case_dir = VECTOR_ROOT / "detmath" / "known-answers"
+    case_dir.mkdir(parents=True, exist_ok=True)
+    meta = {"spec_version": "0.17.0", "family": "detmath", "tier": "bit-exact", "cases": cases}
+    (case_dir / "params.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
+    print(f"wrote vectors/detmath/known-answers ({len(cases)} cases)")
 
 
 def write_t2_bla_cases() -> None:

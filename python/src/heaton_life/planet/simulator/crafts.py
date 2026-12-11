@@ -7,6 +7,8 @@ import math
 from enum import IntEnum
 from typing import TYPE_CHECKING
 
+from heaton_life.core import detmath
+
 from ..random import Pcg32
 
 if TYPE_CHECKING:
@@ -53,7 +55,9 @@ class PlanetsWorkshopCrew:
     @property
     def unaided_force(self) -> float:
         return (
-            math.pow(self.body_size, 2.0 / 3.0) * self.manipulation * (1 + min(2, 6 * self.helpers))
+            detmath.pow(self.body_size, 2.0 / 3.0)
+            * self.manipulation
+            * (1 + min(2, 6 * self.helpers))
         )
 
     @staticmethod
@@ -408,7 +412,7 @@ class PlanetsWorkshopMaintenance:
         self.training_labor = self.specialist_capacity
         self.graduates = self.training_labor
         self.trainees = self.graduates
-        stages = math.log(max(1, opening_ratio), 2)  # noqa: FURB163 -- same rounding as Math.Log(x, 2)
+        stages = detmath.log2(max(1, opening_ratio))
         bearing_stock = (0.1 + 0.03 * stages) * surviving_mill
         self.worn_parts = min(bearing_stock, self.worn_parts + 0.3 * bearing_stock)
         self.mill_parts_required = self.worn_parts
@@ -452,7 +456,7 @@ class PlanetsWorkshopMaintenance:
         installed_computer: float,
         work: float,
     ) -> float:
-        rig_stages = math.log(max(1, rig_ratio), 2)  # noqa: FURB163 -- same rounding as Math.Log(x, 2)
+        rig_stages = detmath.log2(max(1, rig_ratio))
         self._fitting_labor = (1 + 0.2 * rig_stages) / crew.manipulation
         # A shrinking community cannot deploy more specialists than trained helpers.
         self.specialists_retired += max(0, self.specialists - crew.helpers)

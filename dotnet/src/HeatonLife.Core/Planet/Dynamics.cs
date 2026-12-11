@@ -324,13 +324,13 @@ namespace HeatonLife.Planet
                 // Grazers cannot consume the trophic fraction of a population.
                 // Even the harshest mortality rate is below 1/Myr. Skip families
                 // certain to survive, with a generous margin for roundoff.
-                double survivalFloor = Math.Exp(-h);
+                double survivalFloor = DetMath.Exp(-h);
                 for (int j = 0; j < living.Count; j++)
                     if (PlanetMath.Sum(living[j].biomass) * living[j].trophic * survivalFloor <= 2e-8 * n)
                         budgets[j] = new ExtinctionBudget();
             }
-            double traceErosion = 1 - Math.Exp(-0.003 * h), sorption = 1 - Math.Exp(-0.020 * h);
-            double decay = 1 - Math.Exp(-0.09 * h);
+            double traceErosion = 1 - DetMath.Exp(-0.003 * h), sorption = 1 - DetMath.Exp(-0.020 * h);
+            double decay = 1 - DetMath.Exp(-0.09 * h);
             if (owners != null) SpeciesSocieties.Decay(bio, decay, traceErosion);
             bool culture = bio.knowledge_received != null;
             bool twoUses = variant == "two_uses" || variant == "two_uses_no_exchange";
@@ -366,15 +366,14 @@ namespace HeatonLife.Planet
                     double releaseRate = 0.016 * config.geological_activity * env.mixing[i];
                     double totalRate = releaseRate + 0.020;
                     double x = totalRate * h;
-                    // Resolve 1 - exp(-x) at very short intervals on .NET Standard.
-                    double fraction = x < 1e-5 ? x * (1 - x * (0.5 - x / 6)) : 1 - Math.Exp(-x);
+                    double fraction = -DetMath.Expm1(-x);
                     double transfer = (releaseRate * bio.rock[i] - 0.020 * bio.resource[i]) * fraction / totalRate;
                     bio.rock[i] += eroded - transfer;
                     bio.resource[i] += transfer;
                 }
                 else
                 {
-                    double released = bio.rock[i] * (1 - Math.Exp(-0.016 * h * config.geological_activity * env.mixing[i]));
+                    double released = bio.rock[i] * (1 - DetMath.Exp(-0.016 * h * config.geological_activity * env.mixing[i]));
                     double buried = bio.resource[i] * sorption;
                     bio.rock[i] += buried + eroded - released;
                     bio.resource[i] += released - buried;
@@ -405,7 +404,7 @@ namespace HeatonLife.Planet
                     double mortality = 0.18 + 0.14 * s * s + 0.10 * t * t + 0.35 * (1 - fit);
                     if (niches != null) mortality += niches[j].Upkeep;
                     if (culture) mortality += 0.08 * lin.mobility!.Value * lin.mobility!.Value;
-                    survival[j] = Math.Exp(-h * mortality);
+                    survival[j] = DetMath.Exp(-h * mortality);
                     var budget = budgets[j];
                     if (budget != null) { budget.Thermal = thermal; budget.Mortality = mortality; }
                 }
@@ -504,7 +503,7 @@ namespace HeatonLife.Planet
                 double innovation = variant == "no_learning" ? 0 : 3.0 * study / h + .15 * sharedLearning;
                 double forgetting = 0.08 / (1 + 3 * support), rate = innovation + forgetting;
                 double target = innovation / rate;
-                bio.knowledge[i] = k + (target - k) * (1 - Math.Exp(-h * rate));
+                bio.knowledge[i] = k + (target - k) * (1 - DetMath.Exp(-h * rate));
                 bio.primary_flux[i] = fixedStock / h;
                 bio.construction_flux[i] = build / h;
                 if (culture) contact![i] = support / (0.1 + support);
@@ -536,7 +535,7 @@ namespace HeatonLife.Planet
                 {
                     double edgeRate = 0.012 * (n / 24.0) * mobility;
                     int passes = linearDispersal ? Math.Max(1, (int)Math.Ceiling(8 * edgeRate * h)) : 1;
-                    double exchange = linearDispersal ? edgeRate * h / passes : (1 - Math.Exp(-4 * edgeRate * h)) / 4;
+                    double exchange = linearDispersal ? edgeRate * h / passes : (1 - DetMath.Exp(-4 * edgeRate * h)) / 4;
                     for (int pass = 0; pass < passes; pass++)
                     {
                         var old = (double[])lin.biomass.Clone();
@@ -569,7 +568,7 @@ namespace HeatonLife.Planet
         {
             int n = bio.resource.Length;
             var known = (double[])bio.knowledge.Clone();
-            double rate = (1 - Math.Exp(-4 * 0.02 * (n / 24.0) * h)) / 4;
+            double rate = (1 - DetMath.Exp(-4 * 0.02 * (n / 24.0) * h)) / 4;
             for (int i = 0; i < n; i++)
             {
                 if (contact[i] == 0) continue;
@@ -585,7 +584,7 @@ namespace HeatonLife.Planet
                         {
                             double a = previousCommunication![i], b = previousCommunication![j];
                             double boost = 1 + Math.Min(a / (0.08 + a), b / (0.08 + b));
-                            edgeRate = (1 - Math.Exp(-4 * 0.02 * (n / 24.0) * h * boost)) / 4;
+                            edgeRate = (1 - DetMath.Exp(-4 * 0.02 * (n / 24.0) * h * boost)) / 4;
                         }
                         double copied = edgeRate * Math.Min(contact[i], contact[j]) * (known[j] - known[i]);
                         bio.knowledge[i] += copied;

@@ -63,16 +63,16 @@ def test_replay_keeps_its_original_plate_rule(profile, tmp_path):
 
 
 def test_drifting_workshops_exhaust_contacts_only_when_their_supplier_is_isolated():
-    seed, opening_myr = 20004, 2957
+    seed, opening_myr = 20004, 2968
     session = PlanetsSession.create("solar-earth", seed, model=PlanetsSession.ORIGINAL_MODEL)
     session.advance_to(opening_myr * 1_000_000)
     web = session.world.food_web
     first = next(
-        s for s in web.societies.sites if s.region == 599 and s.industry.last_packet_peer == 600
+        s for s in web.societies.sites if s.region == 503 and s.industry.last_packet_peer == 504
     )
-    second = web.societies.site_in_region(first, 600)
-    assert second.industry.regional_port.supplier == 648
-    supplier = web.societies.site_in_region(second, 648)
+    second = web.societies.site_in_region(first, 504)
+    assert second.industry.regional_port.supplier == 552
+    supplier = web.societies.site_in_region(second, 552)
     animals = web.diversity.animals + web.inheritance.animals
     animal = next(a for a in animals if a.species_id == first.species_id)
 
@@ -98,7 +98,7 @@ def test_drifting_workshops_exhaust_contacts_only_when_their_supplier_is_isolate
         if mode == "shift":
             destination = destination // web.sectors * web.sectors + (destination + 1) % web.sectors
         elif mode == "flood":
-            destination[649], destination[648] = 648, 649
+            destination[553], destination[552] = 552, 553
         culture.move_with_crust(destination, web.neighbors)
         left, right, hub = culture.sites
         assert right.region in web.neighbors[left.region]
@@ -164,8 +164,8 @@ def test_drifting_workshops_exhaust_contacts_only_when_their_supplier_is_isolate
     assert all(online for online, *_ in fixed)
     assert any(delivered > 0 for _, _, delivered, _, _ in fixed)
     flooded = run_market("flood")
-    assert [row[0] for row in flooded] == [True] * 11 + [False] * 5
+    assert [row[0] for row in flooded] == [True] * 7 + [False] * 9
     assert all(delivered == 0 for _, _, delivered, _, _ in flooded)
-    _, contacts, _, power, crew = flooded[11]
+    _, contacts, _, power, crew = flooded[7]
     assert contacts < 0.0002 * first.stock / second.stock
     assert power >= 0.00030 and crew > 0.001

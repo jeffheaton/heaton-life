@@ -257,7 +257,7 @@ namespace HeatonLife.Planet
             // Benthic collectors receive attenuated surface light, with a 50-meter optical depth.
             // Increasing water depth, ice, dimmer sunlight and local shade all limit usable power.
             double sunlight = light[region] * initialFlux * (1 + brightening * (year / 1_000_000L));
-            site.EnergyAccess = Math.Min(1, sunlight * exposed[regionBand[region]] * Math.Exp(-DepthAt(region) / .05));
+            site.EnergyAccess = Math.Min(1, sunlight * exposed[regionBand[region]] * DetMath.Exp(-DepthAt(region) / .05));
             bool previousTeam = site.CooperativeCatch * GrazingYield > site.CooperativeCost;
             bool previousFarmWork = site.ManagedHarvest > 0;
             site.CooperativeCatch = site.CooperativeCost = site.ManagedHarvest = site.Labor = site.FoodForTrade = 0;

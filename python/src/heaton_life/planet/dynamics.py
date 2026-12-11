@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields
-from math import ceil, exp, expm1, sqrt
+from math import ceil, sqrt
 from typing import Any, cast
+
+from heaton_life.core.detmath import exp, expm1
 
 from . import city_nutrition, demography, societies
 from .demography import Civilization, SpeciesRecord
@@ -14,6 +16,11 @@ from .physics import Environment, PlanetConfig, neighbors
 from .spatial import copy_knowledge_on_sphere, disperse_on_sphere
 from .summation import ordered_sum
 from .types import WorldEvent
+
+
+def _square(x: float) -> float:
+    """x * x: one rounding, the same on every platform (x ** 2 goes through libm pow)."""
+    return x * x
 
 
 @dataclass
@@ -163,8 +170,18 @@ def load_biosphere(
         state_type, lineage_type = ObservedBiosphere, FeedingLineage
     try:
         if species:
-            required_species = {f.name for f in fields(SpeciesRecord)} - {"population", "food_partner", "food_rates", "foraging", "regional_capacity_scale"}
-            required_society = {f.name for f in fields(Civilization)} - {"food_observed_years", "food_surplus_years", "surveyed_capabilities"}
+            required_species = {f.name for f in fields(SpeciesRecord)} - {
+                "population",
+                "food_partner",
+                "food_rates",
+                "foraging",
+                "regional_capacity_scale",
+            }
+            required_society = {f.name for f in fields(Civilization)} - {
+                "food_observed_years",
+                "food_surplus_years",
+                "surveyed_capabilities",
+            }
             if any(
                 not required_species.issubset(lin["species"]) for lin in data["lineages"]
             ) or any(not required_society.issubset(civ) for civ in data["civilizations"]):
@@ -195,7 +212,8 @@ def active(bio: Biosphere) -> bool:
 def cover(bio: Biosphere) -> list[float]:
     living = [lin for lin in bio.lineages if not lin.extinct]
     surface = [
-        ordered_sum(lin.biomass[i] * (1 - lin.trophic) for lin in living) for i in range(len(bio.resource))
+        ordered_sum(lin.biomass[i] * (1 - lin.trophic) for lin in living)
+        for i in range(len(bio.resource))
     ]
     return [b / (0.25 + b) for b in surface]
 
@@ -462,7 +480,8 @@ def evolve(
     survival_floor = exp(-h)
     budgets = [
         ExtinctionBudget()
-        if extinctions is not None and ordered_sum(lin.biomass) * lin.trophic * survival_floor <= 2e-8 * n
+        if extinctions is not None
+        and ordered_sum(lin.biomass) * lin.trophic * survival_floor <= 2e-8 * n
         else None
         for lin in living
     ]
@@ -563,8 +582,14 @@ def evolve(
                 species = cast(ModeledSpecies, lin).species
                 if species.foraging is not None and species.population is not None:
                     adjustment = species.foraging.food_adjustment(
-                        i, species.population[i], primary, consumed, loss + (b - remaining),
-                        end_year, variant != "without_foraging", record_practice,
+                        i,
+                        species.population[i],
+                        primary,
+                        consumed,
+                        loss + (b - remaining),
+                        end_year,
+                        variant != "without_foraging",
+                        record_practice,
                     )
                     consumed += adjustment
                     returned -= adjustment
@@ -721,7 +746,9 @@ def evolve(
             if habitat is not None:
                 member = cast(ModeledSpecies, lin)
                 before = (
-                    ordered_sum(member.species.population or []) if population_losses is not None else 0.0
+                    ordered_sum(member.species.population or [])
+                    if population_losses is not None
+                    else 0.0
                 )
                 cause = demography.advance_population(
                     config, bio, member, env, habitat[j], dt_years, ecology
@@ -745,7 +772,8 @@ def metrics(bio: Biosphere) -> dict[str, float]:
     lineage_masses = [ordered_sum(lin.biomass) for lin in living]
     consumer = ordered_sum(mass * lin.trophic for mass, lin in zip(lineage_masses, living)) / n
     squared_mass = ordered_sum(mass * mass for mass in lineage_masses)
-    effective_diversity = ordered_sum(lineage_masses) ** 2 / squared_mass if squared_mass > 0 else 0.0
+    total_mass = ordered_sum(lineage_masses)
+    effective_diversity = total_mass * total_mass / squared_mass if squared_mass > 0 else 0.0
     material = biomass + ordered_sum(
         ordered_sum(a) / n for a in (bio.resource, bio.rock, bio.infrastructure, bio.trace)
     )
@@ -778,7 +806,9 @@ def culture_metrics(bio: ConnectedBiosphere) -> dict[str, float]:
     builders = cast(list[ContributingLineage], bio.lineages)
     masses = [ordered_sum(lin.biomass) for lin in builders]
     total = ordered_sum(masses)
-    contributions = [ordered_sum(lin.standing_built) + ordered_sum(lin.buried_built) for lin in builders]
+    contributions = [
+        ordered_sum(lin.standing_built) + ordered_sum(lin.buried_built) for lin in builders
+    ]
     squares = ordered_sum(x * x for x in contributions)
     return {
         "mobility_mean": ordered_sum(lin.mobility * b for lin, b in zip(builders, masses)) / total
@@ -788,7 +818,9 @@ def culture_metrics(bio: ConnectedBiosphere) -> dict[str, float]:
         if total
         else 0.0,
         "knowledge_copied": ordered_sum(bio.knowledge_received) / len(bio.resource),
-        "builder_effective_diversity": ordered_sum(contributions) ** 2 / squares if squares else 0.0,
+        "builder_effective_diversity": _square(ordered_sum(contributions)) / squares
+        if squares
+        else 0.0,
     }
 
 
@@ -810,6 +842,8 @@ def feeding_metrics(bio: ObservedBiosphere) -> dict[str, float]:
         "realized_grazing_share": grazing / total if total else 0.0,
         "recent_grazing_share": recent_grazing_share(bio),
         "communication_works": ordered_sum(bio.communication_works) / n,
-        "processing_works": ordered_sum(w - c for w, c in zip(bio.infrastructure, bio.communication_works))
+        "processing_works": ordered_sum(
+            w - c for w, c in zip(bio.infrastructure, bio.communication_works)
+        )
         / n,
     }

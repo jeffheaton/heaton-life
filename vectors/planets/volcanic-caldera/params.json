@@ -14,7 +14,7 @@
       "bearing_degrees_east_to_north": 0,
       "radius_fraction": 0,
       "rim_radius_radians": 0.0028885703742973262,
-      "latitude_radians": 0.3675980636032758,
+      "latitude_radians": 0.36759806360327574,
       "longitude_radians": 4.6878452877785195,
       "relief_km": -0.9
     },
@@ -22,7 +22,7 @@
       "bearing_degrees_east_to_north": 0,
       "radius_fraction": 0.34,
       "rim_radius_radians": 0.0028885703742973262,
-      "latitude_radians": 0.3675978778784435,
+      "latitude_radians": 0.36759787787844345,
       "longitude_radians": 4.688897710627422,
       "relief_km": -0.86
     },
@@ -30,7 +30,7 @@
       "bearing_degrees_east_to_north": 0,
       "radius_fraction": 0.68,
       "rim_radius_radians": 0.0028885703742973262,
-      "latitude_radians": 0.36759732070420553,
+      "latitude_radians": 0.3675973207042055,
       "longitude_radians": 4.689950133175235,
       "relief_km": -0.82
     },
@@ -46,7 +46,7 @@
       "bearing_degrees_east_to_north": 0,
       "radius_fraction": 1,
       "rim_radius_radians": 0.0028885703742973262,
-      "latitude_radians": 0.36759645698850724,
+      "latitude_radians": 0.3675964569885072,
       "longitude_radians": 4.690940647969659,
       "relief_km": -0.0027315529779913944
     },
@@ -54,7 +54,7 @@
       "bearing_degrees_east_to_north": 0,
       "radius_fraction": 1.11,
       "rim_radius_radians": 0.0028885703742973262,
-      "latitude_radians": 0.3675960840936811,
+      "latitude_radians": 0.36759608409368105,
       "longitude_radians": 4.691281137261753,
       "relief_km": -0.0013657764889956972
     },
@@ -70,7 +70,7 @@
       "bearing_degrees_east_to_north": 0,
       "radius_fraction": 1.5,
       "rim_radius_radians": 0.0028885703742973262,
-      "latitude_radians": 0.36759444872458635,
+      "latitude_radians": 0.3675944487245863,
       "longitude_radians": 4.692488325671326,
       "relief_km": 0
     },
@@ -78,7 +78,7 @@
       "bearing_degrees_east_to_north": 45,
       "radius_fraction": 1,
       "rim_radius_radians": 0.002268830130917398,
-      "latitude_radians": 0.36920187219154843,
+      "latitude_radians": 0.3692018721915484,
       "longitude_radians": 4.689565508280684,
       "relief_km": 0.07767350314668214
     },
@@ -86,7 +86,7 @@
       "bearing_degrees_east_to_north": 90,
       "radius_fraction": 1,
       "rim_radius_radians": 0.0028326188366588475,
-      "latitude_radians": 0.37043068243993466,
+      "latitude_radians": 0.3704306824399346,
       "longitude_radians": 4.6878452877785195,
       "relief_km": 0.10764105460575402
     },
@@ -102,7 +102,7 @@
       "bearing_degrees_east_to_north": 180,
       "radius_fraction": 1,
       "rim_radius_radians": 0.002672065760010135,
-      "latitude_radians": 0.3675966888011458,
+      "latitude_radians": 0.36759668880114577,
       "longitude_radians": 4.684981931376515,
       "relief_km": -0.056722722643501214
     },
@@ -110,7 +110,7 @@
       "bearing_degrees_east_to_north": 225,
       "radius_fraction": 1,
       "rim_radius_radians": 0.0023686522682472254,
-      "latitude_radians": 0.36592263449692974,
+      "latitude_radians": 0.36592263449692963,
       "longitude_radians": 4.686051648753818,
       "relief_km": 0.05633231568569492
     },
@@ -118,7 +118,7 @@
       "bearing_degrees_east_to_north": 270,
       "radius_fraction": 1,
       "rim_radius_radians": 0.0029079536305091267,
-      "latitude_radians": 0.36469010997276663,
+      "latitude_radians": 0.3646901099727666,
       "longitude_radians": 4.6878452877785195,
       "relief_km": 0.1918132210157386
     },
@@ -126,7 +126,7 @@
       "bearing_degrees_east_to_north": 315,
       "radius_fraction": 1,
       "rim_radius_radians": 0.003228682288899669,
-      "latitude_radians": 0.3653140397100401,
+      "latitude_radians": 0.36531403971004006,
       "longitude_radians": 4.690289605816509,
       "relief_km": 0.004148974658642432
     }

@@ -31,7 +31,7 @@ namespace HeatonLife.Planet
                     int i = cell.Key;
                     double before = pop.Stock[i];
                     if (before <= 0) continue;
-                    double retained = drought ? Math.Exp(-(body.Producer ? .12 : .035) * cell.Value * strength)
+                    double retained = drought ? DetMath.Exp(-(body.Producer ? .12 : .035) * cell.Value * strength)
                         : 1 - (wave ? .55 : .4) * cell.Value;
                     if (communities != null && communities.TryGetValue(i, out var protectedIds))
                         ProtectResidents(pop, i, protectedIds, retained);
@@ -58,7 +58,7 @@ namespace HeatonLife.Planet
                     societies.CurrentLevel = Math.Max(societies.CurrentLevel, site.CurrentLevel);
                     continue;
                 }
-                double retained = drought ? Math.Exp(-.12 * weight * strength) : 1 - (wave ? .70 : .40) * weight;
+                double retained = drought ? DetMath.Exp(-.12 * weight * strength) : 1 - (wave ? .70 : .40) * weight;
                 site.HouseholdFood *= retained;
                 site.Nursery *= retained; site.ManagedHarvest *= retained; site.Reserve *= retained;
                 var pop = SettlementPopulation(site);

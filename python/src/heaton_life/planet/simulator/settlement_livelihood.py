@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from heaton_life.core import detmath
+
 from ..summation import ordered_sum
 from .habitat import MILLION, clamp
 
@@ -109,8 +111,8 @@ class SettlementLivelihood:
             self.intervals = self._capture(
                 web, world.impacts.transmission(start) * world.disasters.transmission(start)
             )
-        food_memory = math.exp(-elapsed / 5.0)
-        people_memory = math.exp(-elapsed / 50.0)
+        food_memory = detmath.exp(-elapsed / 5.0)
+        people_memory = detmath.exp(-elapsed / 50.0)
         for interval in self.intervals:
             target = interval.food_target
             difference = interval.opening_food - target

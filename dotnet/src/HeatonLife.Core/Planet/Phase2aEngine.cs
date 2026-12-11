@@ -111,7 +111,7 @@ namespace HeatonLife.Planet
             for (int j = 0; j < rng.Length; j++)
             {
                 rng[j] = new Pcg32((ulong)config.seed, (ulong)(31 + j));
-                waits[j] = -Math.Log(rng[j].Uniform());
+                waits[j] = -DetMath.Log(rng[j].Uniform());
             }
             AllocateWork();
             Current = display; CurrentFlux = view;
@@ -491,7 +491,7 @@ namespace HeatonLife.Planet
                 {
                     Ecology.Evaluate(anchor, time, last);
                     Fire(j);
-                    waits[j] = -Math.Log(rng[j].Uniform());
+                    waits[j] = -DetMath.Log(rng[j].Uniform());
                     Cull();
                     Ecology.Evaluate(anchor, time, last);
                     MarkFirst(last);
@@ -501,7 +501,7 @@ namespace HeatonLife.Planet
             ObserveFood(last);
             cachedEndpoint = Ecology.TimeInvariantForcing;
             AcceptedLimiter[pendingLimiter]++;
-            StepSizeBins[Math.Min(14, Math.Max(0, (int)Math.Ceiling(-Math.Log10(h))))]++;
+            StepSizeBins[Math.Min(14, Math.Max(0, (int)Math.Ceiling(-DetMath.Log10(h))))]++;
             Audit();
         }
 
@@ -695,7 +695,7 @@ namespace HeatonLife.Planet
             {
                 bool impact = rng[3].Uniform() * shockRate < laws.Lx;
                 int epicenter = (int)(rng[3].Uniform() * count);
-                double severity = rng[3].Uniform(), radius = Math.Acos(1 - 2 * laws.Ax);
+                double severity = rng[3].Uniform(), radius = DetMath.Acos(1 - 2 * laws.Ax);
                 Shocks++;
                 Record(impact ? "impact" : "volcanic", epicenter, amount: severity);
                 for (int i = 0; i < count; i++)

@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from heaton_life.core import detmath
+
 from ..demography import GROUPS
 from ..summation import ordered_sum
 
@@ -79,7 +81,7 @@ class PopulationCohort:
             keep = [i for i in settled if counts[i] > 0 and stock[i] > 0]
             retained = counts[keep]
             generation = 25 if self.intelligent else _GENERATION_YEARS[self.group]
-            memory = math.exp(-elapsed / (4 * generation))
+            memory = detmath.exp(-elapsed / (4 * generation))
             if memory == 0:
                 counts[:] = _rounded(capacity)
             else:

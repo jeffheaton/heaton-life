@@ -3,6 +3,8 @@
 import math
 from dataclasses import dataclass
 
+from heaton_life.core import detmath
+
 from .habitat import clamp
 
 
@@ -82,9 +84,9 @@ class ImpactRules:
             elapsed = year - patch.start
             quarter = patch.ceiling / 4
             if patch.stock < quarter:
-                transition = math.log(quarter / patch.stock) / rate
+                transition = detmath.log(quarter / patch.stock) / rate
                 if elapsed < transition:
-                    grown = patch.stock * math.exp(rate * elapsed)
+                    grown = patch.stock * detmath.exp(rate * elapsed)
                 else:
                     grown = quarter * (1 + rate * (elapsed - transition))
             else:
@@ -153,9 +155,9 @@ class ImpactRules:
         y = (2.0 * (region // self.sectors) + 1) / bands - 1
         other = (2.0 * (anchor // self.sectors) + 1) / bands - 1
         angle = 2 * math.pi * (region % self.sectors - anchor % self.sectors) / self.sectors
-        dot = y * other + math.sqrt((1 - y * y) * (1 - other * other)) * math.cos(angle)
+        dot = y * other + math.sqrt((1 - y * y) * (1 - other * other)) * detmath.cos(angle)
         # A localized physical shock, with a small distal heat/ejecta contribution.
-        return 0.015 + 0.985 * math.exp(-max(0, 1 - dot) / 0.009)
+        return 0.015 + 0.985 * detmath.exp(-max(0, 1 - dot) / 0.009)
 
     def census_populations(self, receipt, after):
         for body in self.impact_populations():
@@ -165,10 +167,18 @@ class ImpactRules:
 
     def _is_working_digital_link(self, site):
         port = site.industry
-        if port.packets_sent == 0 or port.packets_received == 0 or port.last_packet_peer <= site.region:
+        if (
+            port.packets_sent == 0
+            or port.packets_received == 0
+            or port.last_packet_peer <= site.region
+        ):
             return False
         peer = self.societies.site_in_region(site, port.last_packet_peer)
-        return peer is not None and peer.industry.packets_received > 0 and peer.industry.last_packet_peer == site.region
+        return (
+            peer is not None
+            and peer.industry.packets_received > 0
+            and peer.industry.last_packet_peer == site.region
+        )
 
     def first_working_digital_site(self):
         """One endpoint of an operating link, using the same reciprocal exchanges as the world census."""
@@ -220,7 +230,7 @@ class ImpactRules:
                     if local_shock[i] > 0.5:
                         interrupted.add(site)
                 else:
-                    loss = 1 - math.exp(-exposure * (0.68 if site.managed_crop else 0.34))
+                    loss = 1 - detmath.exp(-exposure * (0.68 if site.managed_crop else 0.34))
                     site.nursery *= 1 - loss
                     site.managed_harvest *= 1 - loss
                     need = pop.stock[i] * 0.08 * exposure
@@ -263,7 +273,7 @@ class ImpactRules:
                 stock = pop.stock[i]
                 if stock <= 0:
                     continue
-                refuge = 0.35 * (1 - math.exp(-self.depth_at(i) / 0.2)) if body.aquatic else 0
+                refuge = 0.35 * (1 - detmath.exp(-self.depth_at(i) / 0.2)) if body.aquatic else 0
                 # Only grazers already occupying a crevice receive the extra shelter.
                 protected_mass = (
                     min(stock, self.crevices[i].sheltered)
@@ -294,8 +304,8 @@ class ImpactRules:
                         else 1 - (body.animal.cold_tolerance if body.animal is not None else 0.4)
                     )
                     dose += 0.07 * cooling_kelvin / 15 * cold_exposure
-                    survival = math.exp(-dose)
-                    sheltered = math.exp(-0.65 * dose)
+                    survival = detmath.exp(-dose)
+                    sheltered = detmath.exp(-0.65 * dose)
                 pop.stock[i] = (stock - protected_mass) * survival + protected_mass * sheltered
                 if body.group == "Plants":
                     self._remember_plant_loss(
@@ -381,7 +391,7 @@ class ImpactRules:
                     continue
                 affected = True
                 retained = (
-                    math.exp(-(0.12 if body.producer else 0.035) * weight * strength)
+                    detmath.exp(-(0.12 if body.producer else 0.035) * weight * strength)
                     if drought
                     else 1 - (0.55 if wave else 0.4) * weight
                 )
@@ -392,7 +402,10 @@ class ImpactRules:
                     pop.stock[region] *= retained
                 if body.group == "Plants":
                     self._remember_plant_loss(
-                        region, before, pop.stock[region], when if clear_year is None else clear_year
+                        region,
+                        before,
+                        pop.stock[region],
+                        when if clear_year is None else clear_year,
                     )
                 pop.local_growth[region] = 0
                 if pop == self.grazers and self.crevices is not None:
@@ -410,7 +423,7 @@ class ImpactRules:
                 continue
             weight = footprint[site.region]
             keep = (
-                math.exp(-0.12 * weight * strength)
+                detmath.exp(-0.12 * weight * strength)
                 if drought
                 else 1 - (0.7 if wave else 0.4) * weight
             )

@@ -245,6 +245,21 @@ def turns() -> list[tuple[int, int, int, int]]:
     return [(c["k"], c["n"], int(c["expected"][0], 16), int(c["expected"][1], 16)) for c in cases]
 
 
+def detmath() -> list[tuple[str, int, int, int]]:
+    """Every vectors/detmath known answer that returns a value: (function, first argument's
+    bits, second argument's bits or 0, result bits with any NaN as CANONICAL_NAN)."""
+    out = []
+    for c in meta("detmath/known-answers")["cases"]:
+        if "error" in c:
+            continue
+        args = [int(a, 16) for a in c["args"]] + [0]
+        want = int(c["expected"], 16)
+        if (want >> 52) & 0x7FF == 0x7FF and want & ((1 << 52) - 1):
+            want = CANONICAL_NAN
+        out.append((c["function"], args[0], args[1], want))
+    return out
+
+
 def floatexp_ops() -> list[tuple[str, int, int, int, int, str, int, int, int]]:
     """Every floatexp operation vector, uniformly: (op, a mantissa bits, a exponent,
     b mantissa bits, b exponent, integer text, bits, expected mantissa bits, expected
@@ -623,6 +638,7 @@ SHARED_NAMES = [
     "zoom-plan",
     "color",
     "hashlife",
+    "detmath",
 ]
 
 
@@ -645,6 +661,7 @@ def build() -> dict[str, Any]:
         "ZOOM_PLANS": zoom_plans(),
         "COLOR": color(),
         "HASHLIFE": hashlife(),
+        "DETMATH": detmath(),
     }
 
 
@@ -787,6 +804,15 @@ def render_csharp(data: dict[str, Any]) -> str:
     w("        {")
     for k, n, re, im in data["TURNS"]:
         w(f"            ({_l(k)}, {_l(n)}, {_u(re)}, {_u(im)}),")
+    w("        };")
+    w("")
+
+    w(
+        "        internal static readonly (string Function, ulong A, ulong B, ulong Expected)[] DetMath ="
+    )
+    w("        {")
+    for function, a, b, want in data["DETMATH"]:
+        w(f"            ({_s(function)}, {_u(a)}, {_u(b)}, {_u(want)}),")
     w("        };")
     w("")
 

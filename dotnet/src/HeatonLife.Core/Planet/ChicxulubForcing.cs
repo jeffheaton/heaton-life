@@ -12,16 +12,16 @@ namespace HeatonLife.Planet
         public static double OpticalDepth(double yearsSinceImpact, double initialOpticalDepth)
         {
             if (yearsSinceImpact < 0 || yearsSinceImpact >= ClearingYears) return 0;
-            return initialOpticalDepth * Math.Exp(-yearsSinceImpact / 2.5) * (1 - yearsSinceImpact / ClearingYears);
+            return initialOpticalDepth * DetMath.Exp(-yearsSinceImpact / 2.5) * (1 - yearsSinceImpact / ClearingYears);
         }
 
         public static double Transmission(double yearsSinceImpact, double initialOpticalDepth) =>
-            Math.Exp(-OpticalDepth(yearsSinceImpact, initialOpticalDepth));
+            DetMath.Exp(-OpticalDepth(yearsSinceImpact, initialOpticalDepth));
 
         public static double ThermalResponse(double yearsSinceImpact)
         {
             if (yearsSinceImpact < 0 || yearsSinceImpact >= ClearingYears) return 0;
-            return (1 - Math.Exp(-yearsSinceImpact)) * Math.Exp(-yearsSinceImpact / 7)
+            return (1 - DetMath.Exp(-yearsSinceImpact)) * DetMath.Exp(-yearsSinceImpact / 7)
                 * (1 - yearsSinceImpact / ClearingYears);
         }
     }

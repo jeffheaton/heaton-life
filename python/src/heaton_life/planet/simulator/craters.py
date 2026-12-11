@@ -3,6 +3,8 @@
 import math
 from dataclasses import dataclass, field
 
+from heaton_life.core import detmath
+
 from ..random import Pcg32
 
 
@@ -64,28 +66,30 @@ class PlanetsImpactCrater:
         if self.kind == "volcanic_caldera":
             return self.radius_radians * (
                 1
-                + 0.18 * math.cos(2 * bearing + p0)
-                + 0.07 * math.sin(3 * bearing + p1)
-                + 0.03 * math.cos(5 * bearing + p2)
+                + 0.18 * detmath.cos(2 * bearing + p0)
+                + 0.07 * detmath.sin(3 * bearing + p1)
+                + 0.03 * detmath.cos(5 * bearing + p2)
             )
         return self.radius_radians * (
             1
-            + 0.10 * math.cos(2 * bearing + p0)
-            + 0.08 * math.sin(3 * bearing + p1)
-            + 0.045 * math.cos(5 * bearing + p2)
-            + 0.025 * math.sin(8 * bearing + p3)
+            + 0.10 * detmath.cos(2 * bearing + p0)
+            + 0.08 * detmath.sin(3 * bearing + p1)
+            + 0.045 * detmath.cos(5 * bearing + p2)
+            + 0.025 * detmath.sin(8 * bearing + p3)
         )
 
     def rim_relief_km(self, bearing: float) -> float:
         p0, p1, p2, p3 = self.phases
         if self.kind == "volcanic_caldera":
-            return 0.06 + 0.09 * math.cos(2 * bearing + p2) + 0.05 * math.sin(3 * bearing + p3)
+            return (
+                0.06 + 0.09 * detmath.cos(2 * bearing + p2) + 0.05 * detmath.sin(3 * bearing + p3)
+            )
         return (
             0.18
-            + 0.31 * math.cos(2 * bearing + p2)
-            + 0.18 * math.sin(3 * bearing + p3)
-            + 0.12 * math.cos(5 * bearing + p1)
-            + 0.06 * math.sin(9 * bearing + p0)
+            + 0.31 * detmath.cos(2 * bearing + p2)
+            + 0.18 * detmath.sin(3 * bearing + p3)
+            + 0.12 * detmath.cos(5 * bearing + p1)
+            + 0.06 * detmath.sin(9 * bearing + p0)
         )
 
     def relief_km_at_distance(self, distance_radians: float, bearing: float = 0.0) -> float:
@@ -99,21 +103,21 @@ class PlanetsImpactCrater:
     def relief_km_at(self, latitude_radians: float, longitude_radians: float) -> float:
         """Point relief at a grid latitude/longitude, with longitude wrapping at 2π."""
         delta_lon = longitude_radians - self.longitude_radians
-        cos_lat = math.cos(latitude_radians)
-        cos_center = math.cos(self.latitude_radians)
+        cos_lat = detmath.cos(latitude_radians)
+        cos_center = detmath.cos(self.latitude_radians)
         # Square by multiplying: ** goes through the platform's pow, which need not round
         # a square the way a product does.
-        half_lat = math.sin((latitude_radians - self.latitude_radians) / 2)
-        half_lon = math.sin(delta_lon / 2)
+        half_lat = detmath.sin((latitude_radians - self.latitude_radians) / 2)
+        half_lon = detmath.sin(delta_lon / 2)
         half_chord_sq = half_lat * half_lat + cos_center * cos_lat * (half_lon * half_lon)
-        arc = 2 * math.asin(math.sqrt(min(1.0, max(0.0, half_chord_sq))))
+        arc = 2 * detmath.asin(math.sqrt(min(1.0, max(0.0, half_chord_sq))))
         if arc >= self.outer_radius_radians:
             return 0.0
-        east = cos_lat * math.sin(delta_lon)
-        north = cos_center * math.sin(latitude_radians) - math.sin(
+        east = cos_lat * detmath.sin(delta_lon)
+        north = cos_center * detmath.sin(latitude_radians) - detmath.sin(
             self.latitude_radians
-        ) * cos_lat * math.cos(delta_lon)
-        return self.relief_km_at_distance(arc, math.atan2(north, east))
+        ) * cos_lat * detmath.cos(delta_lon)
+        return self.relief_km_at_distance(arc, detmath.atan2(north, east))
 
 
 class CraterTerrain:
@@ -121,7 +125,7 @@ class CraterTerrain:
         self.bands = config.bands
         self.sectors = config.sectors
         self.terrain_seed = config.terrain_seed
-        self.planet_radius_km = 6371 * config.mass_earth ** (1 / 3)
+        self.planet_radius_km = 6371 * detmath.pow(config.mass_earth, 1 / 3)
         self.craters: list[PlanetsImpactCrater] = []
         self.regional_means: dict[int, float] = {}
 
@@ -129,7 +133,7 @@ class CraterTerrain:
         row, col = divmod(region, self.sectors)
         return PlanetsImpactCrater(
             region,
-            math.asin((2 * row + 1) / self.bands - 1),
+            detmath.asin((2 * row + 1) / self.bands - 1),
             math.tau * (col + 0.5) / self.sectors,
             min(math.pi / 4, (18 if kind == "volcanic_caldera" else 90) / self.planet_radius_km),
             shape_key,
@@ -140,15 +144,15 @@ class CraterTerrain:
         # Each spoke ends at its own outer edge. Weight annular sectors by solid angle.
         rings, azimuths = 24, 96
         regions = self.bands * self.sectors
-        sin_lat = math.sin(crater.latitude_radians)
-        cos_lat = math.cos(crater.latitude_radians)
+        sin_lat = detmath.sin(crater.latitude_radians)
+        cos_lat = detmath.cos(crater.latitude_radians)
         spokes = []
         for i in range(azimuths):
             bearing = math.tau * (i + 0.5) / azimuths
             spokes.append(
                 (
-                    math.cos(bearing),
-                    math.sin(bearing),
+                    detmath.cos(bearing),
+                    detmath.sin(bearing),
                     crater.rim_radius_radians(bearing),
                     crater.rim_relief_km(bearing),
                 )
@@ -159,11 +163,11 @@ class CraterTerrain:
                 inner = radius * extent * ring / rings
                 outer = radius * extent * (ring + 1) / rings
                 arc = (inner + outer) / 2
-                weight = (math.cos(inner) - math.cos(outer)) * regions / (2 * azimuths)
+                weight = (detmath.cos(inner) - detmath.cos(outer)) * regions / (2 * azimuths)
                 contribution = weight * _profile(crater.kind, arc / radius, crest)
-                along, across = math.cos(arc), math.sin(arc)
+                along, across = detmath.cos(arc), detmath.sin(arc)
                 y = sin_lat * along + cos_lat * across * north
-                longitude = crater.longitude_radians + math.atan2(
+                longitude = crater.longitude_radians + detmath.atan2(
                     across * east, cos_lat * along - sin_lat * across * north
                 )
                 row = min(self.bands - 1, max(0, int((y + 1) * self.bands / 2)))

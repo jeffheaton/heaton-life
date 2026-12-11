@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import dataclasses
 import enum
+import math
 import struct
 import time
 from collections.abc import Callable, Sequence
@@ -232,6 +233,16 @@ def _turns() -> None:
     for k, n, re, im in data.TURNS:
         got = cis_turns(k, n)
         _expect((_bits(got[0]), _bits(got[1])), (re, im), f"cis_turns({k}, {n})")
+
+
+def _detmath() -> None:
+    from heaton_life.core import detmath
+
+    for function, a, b, want in data.DETMATH:
+        fn = getattr(detmath, function)
+        args = (_double(a), _double(b)) if function in ("pow", "atan2") else (_double(a),)
+        got = fn(*args)
+        _expect(CANONICAL_NAN if math.isnan(got) else _bits(got), want, f"{function}{args}")
 
 
 def _floatexp() -> None:
@@ -540,6 +551,7 @@ _CHECKS: list[tuple[str, Scope, Callable[[], None]]] = [
     ("zoom-plan", _S.MOVIES, _zoom_plan),
     ("color", _S.COLOR, _color),
     ("hashlife", _S.SIMULATIONS, _hashlife),
+    ("detmath", _S.SIMULATIONS, _detmath),
 ]
 
 NAMES: tuple[str, ...] = tuple(name for name, _, _ in _CHECKS)

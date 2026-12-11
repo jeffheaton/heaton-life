@@ -58,7 +58,7 @@ namespace HeatonLife.Planet
         internal string ClimateForcing(int tick, double change)
         {
             if (change > 0 && VolcanicWarmingK >= .5 * change) return "volcanic_pulse";
-            if (change < 0 && initialHeat * (Math.Exp(-(tick - 1) / coolingTime) - Math.Exp(-tick / coolingTime)) >= -.5 * change)
+            if (change < 0 && initialHeat * (DetMath.Exp(-(tick - 1) / coolingTime) - DetMath.Exp(-tick / coolingTime)) >= -.5 * change)
                 return "formation_cooling";
             return "";
         }
@@ -152,40 +152,40 @@ namespace HeatonLife.Planet
             if (!(massEarth > 0) || double.IsInfinity(massEarth)) throw new ArgumentOutOfRangeException(nameof(massEarth));
             var rng = new Pcg32(unchecked((ulong)seed), 83);
             // Each mark describes an uncertain physical property, in the same order on every world.
-            double volatileDelivery = Math.Exp(1.55 * (2 * rng.Uniform() - 1));
-            double gasDelivery = Math.Exp(2.40 * (2 * rng.Uniform() - 1));
-            double heatSupply = Math.Exp(1.30 * (2 * rng.Uniform() - 1));
+            double volatileDelivery = DetMath.Exp(1.55 * (2 * rng.Uniform() - 1));
+            double gasDelivery = DetMath.Exp(2.40 * (2 * rng.Uniform() - 1));
+            double heatSupply = DetMath.Exp(1.30 * (2 * rng.Uniform() - 1));
             cloudAlbedo = .18 + .36 * rng.Uniform();
             meltPoint = 245 + 20 * rng.Uniform(); // salinity sets the basal melting point
             double basinRelief = .8 + .4 * rng.Uniform();
 
             fluxAtFormation = FormationFlux(config);
-            stellarBrightening = .000095 * Math.Pow(config.stellar_mass_solar, 2);
+            stellarBrightening = .000095 * DetMath.Pow(config.stellar_mass_solar, 2);
             initialHeat = Math.Max(500, config.formation_heat_k);
-            coolingTime = 8 * Math.Pow(massEarth, .1);
-            double accretionTemperature = 278 * Math.Pow(fluxAtFormation, .25);
+            coolingTime = 8 * DetMath.Pow(massEarth, .1);
+            double accretionTemperature = 278 * DetMath.Pow(fluxAtFormation, .25);
             double iceRich = Clamp((185 - accretionTemperature) / 36);
             // A late accretion impact can strip exposed volatiles. Ejecting the same column
             // costs more energy on a massive body. Ice buried during accretion is sheltered.
-            double impactSpeed = -Math.Log(rng.Uniform());
-            double lostWater = .05 * impactSpeed * impactSpeed / Math.Pow(massEarth, .25);
+            double impactSpeed = -DetMath.Log(rng.Uniform());
+            double lostWater = .05 * impactSpeed * impactSpeed / DetMath.Pow(massEarth, .25);
             double deliveredWater = config.water_inventory * volatileDelivery;
             protectedWater = iceRich * deliveredWater;
             double exposedWater = deliveredWater - protectedWater;
             initialWater = deliveredWater - Math.Min(lostWater, exposedWater);
             SetCarbonInputs(config);
             // Small bodies retain less gas; high stellar irradiation hastens escape.
-            escapeFactor = fluxAtFormation / Math.Pow(massEarth, .72);
+            escapeFactor = fluxAtFormation / DetMath.Pow(massEarth, .72);
             // Internal outgassing follows bulk mass. Impact-delivered gas per unit area is weighted by surface gravity.
-            initialPressure = gasDelivery * (Math.Pow(massEarth, .95) * config.geological_activity
-                + Math.Pow(massEarth, .46) * .3);
-            atmosphereLifetime = 15000 * Math.Pow(massEarth, 1.4) / Math.Sqrt(fluxAtFormation);
+            initialPressure = gasDelivery * (DetMath.Pow(massEarth, .95) * config.geological_activity
+                + DetMath.Pow(massEarth, .46) * .3);
+            atmosphereLifetime = 15000 * DetMath.Pow(massEarth, 1.4) / Math.Sqrt(fluxAtFormation);
             // A steam- and gas-rich early atmosphere delays cooling. Thin or escaping envelopes lose it sooner.
             blanketLifetime = 310 * Math.Sqrt(initialPressure / (.2 + initialPressure));
             double retainedExposed = initialWater - protectedWater;
             blanketHeat = 170 * Math.Sqrt(retainedExposed / (.20 + retainedExposed)) * Math.Sqrt(initialPressure / (.12 + initialPressure));
-            geothermalLifetime = 4300 * Math.Pow(massEarth, .13);
-            rockHeat = .080 * config.geological_activity * heatSupply * Math.Pow(massEarth, .08); // W/m²
+            geothermalLifetime = 4300 * DetMath.Pow(massEarth, .13);
+            rockHeat = .080 * config.geological_activity * heatSupply * DetMath.Pow(massEarth, .08); // W/m²
             rockNutrients = config.geological_activity / (.18 + config.geological_activity);
             // Beyond the water frost line more of the accreted water can reside in a thick ice shell.
             iceThickness = Math.Min(140, 2.7 * initialWater * (1 + 50 * iceRich) * basinRelief); // km
@@ -241,11 +241,11 @@ namespace HeatonLife.Planet
         internal double SurfaceMineralShare(int ageMyr)
         {
             if (rockHeat <= 0) return 0;
-            double heat = rockHeat * Math.Exp(-ageMyr / geothermalLifetime);
+            double heat = rockHeat * DetMath.Exp(-ageMyr / geothermalLifetime);
             double circulation = Math.Sqrt(heat / (.045 + heat));
             int eruption = eruptionYears.BinarySearch(ageMyr);
             if (eruption < 0) eruption = ~eruption - 1;
-            double ventPulse = Math.Exp(-(ageMyr - eruptionYears[eruption]) / 23.0);
+            double ventPulse = DetMath.Exp(-(ageMyr - eruptionYears[eruption]) / 23.0);
             return .22 * Clamp(circulation * (.16 + 2.4 * ventPulse));
         }
 
@@ -284,8 +284,8 @@ namespace HeatonLife.Planet
 
         internal double PressureAt(double ageMyr)
         {
-            double earlyEscape = .13 * escapeFactor * (1 - Math.Exp(-ageMyr / 70.0));
-            return initialPressure * Math.Exp(-ageMyr / atmosphereLifetime - earlyEscape);
+            double earlyEscape = .13 * escapeFactor * (1 - DetMath.Exp(-ageMyr / 70.0));
+            return initialPressure * DetMath.Exp(-ageMyr / atmosphereLifetime - earlyEscape);
         }
 
         private void SampleCarbon(int ageMyr, bool advance, double pressure, bool erupting)
@@ -299,7 +299,7 @@ namespace HeatonLife.Planet
             if (legacyCarbon && volcanicSupply == 0) return;
 
             double supply = volcanicSupply;
-            if (legacyCarbon) supply *= Math.Exp(-ageMyr / geothermalLifetime);
+            if (legacyCarbon) supply *= DetMath.Exp(-ageMyr / geothermalLifetime);
             double deferred = EruptiveFraction * supply;
             storedVolcanicCarbon += deferred;
             if (erupting)
@@ -322,11 +322,11 @@ namespace HeatonLife.Planet
 
         private void SampleYear(int ageMyr, bool advanceCarbon, bool resample = false)
         {
-            double residual = initialHeat * Math.Exp(-ageMyr / coolingTime);
+            double residual = initialHeat * DetMath.Exp(-ageMyr / coolingTime);
             double flux = fluxAtFormation * (1 + stellarBrightening * ageMyr) * SunlightMultiplier;
-            double earlyEscape = .13 * escapeFactor * (1 - Math.Exp(-ageMyr / 70.0));
+            double earlyEscape = .13 * escapeFactor * (1 - DetMath.Exp(-ageMyr / 70.0));
             double pressure = PressureAt(ageMyr);
-            double heating = rockHeat * Math.Exp(-ageMyr / geothermalLifetime);
+            double heating = rockHeat * DetMath.Exp(-ageMyr / geothermalLifetime);
             double absorbed = flux * (1 - cloudAlbedo);
             // Above the outgoing-radiation limit a wet rocky surface stays in a steam greenhouse.
             double initialRadiation = fluxAtFormation * (1 - cloudAlbedo) * 340 * SunlightMultiplier;
@@ -336,21 +336,21 @@ namespace HeatonLife.Planet
             // The star bounds the escaping flux; sufficiently long exposure can exhaust the surface reservoir.
             double moistExposure = Exposure(initialRadiation, radiationRise, 230, 280, ageMyr);
             double steamExposure = Exposure(initialRadiation, radiationRise, 280, 310, ageMyr);
-            double water = Math.Max(0, (initialWater - protectedWater) * Math.Exp(-earlyEscape)
+            double water = Math.Max(0, (initialWater - protectedWater) * DetMath.Exp(-earlyEscape)
                 - escapeFactor * (moistExposure / 650 + steamExposure / 150));
             if (surveyWaterOffset != 0)
-                water = Math.Max(0, water + surveyWaterOffset * Math.Exp(-(ageMyr - CarbonStartTick) / atmosphereLifetime));
+                water = Math.Max(0, water + surveyWaterOffset * DetMath.Exp(-(ageMyr - CarbonStartTick) / atmosphereLifetime));
             if (waterAnchorTick >= 0)
             {
                 // Count escape under this star only since the intervention. Earlier light cannot
                 // evaporate newly delivered water or retroactively refill a dry basin.
                 int at = waterAnchorTick;
-                double startEscape = .13 * escapeFactor * (1 - Math.Exp(-at / 70.0));
+                double startEscape = .13 * escapeFactor * (1 - DetMath.Exp(-at / 70.0));
                 double lostMoist = moistExposure - Exposure(initialRadiation, radiationRise, 230, 280, at);
                 double lostSteam = steamExposure - Exposure(initialRadiation, radiationRise, 280, 310, at);
-                double surveyChange = surveyWaterOffset * (Math.Exp(-(ageMyr - CarbonStartTick) / atmosphereLifetime)
-                    - Math.Exp(-(at - CarbonStartTick) / atmosphereLifetime));
-                water = Math.Max(0, waterAtAnchor * Math.Exp(startEscape - earlyEscape)
+                double surveyChange = surveyWaterOffset * (DetMath.Exp(-(ageMyr - CarbonStartTick) / atmosphereLifetime)
+                    - DetMath.Exp(-(at - CarbonStartTick) / atmosphereLifetime));
+                water = Math.Max(0, waterAtAnchor * DetMath.Exp(startEscape - earlyEscape)
                     - escapeFactor * (lostMoist / 650 + lostSteam / 150) + surveyChange);
             }
             SurfaceWaterInventory = water;
@@ -359,10 +359,10 @@ namespace HeatonLife.Planet
             if (!resample) SampleCarbon(ageMyr, advanceCarbon, pressure, eruption > 0);
             if (eruption < 0) eruption = ~eruption - 1;
             // The hot formation atmosphere dissipates once. Eruptions change the gas ledger above.
-            double formationEnvelope = Math.Exp(-ageMyr / 23.0);
-            double temperature = 255 * Math.Pow(absorbed / .7, .25) + 50 * pressure / (.45 + pressure)
+            double formationEnvelope = DetMath.Exp(-ageMyr / 23.0);
+            double temperature = 255 * DetMath.Pow(absorbed / .7, .25) + 50 * pressure / (.45 + pressure)
                 + 130 * steam * Clamp(water / .12) * Clamp(pressure / .15)
-                + blanketHeat * Math.Exp(-ageMyr / blanketLifetime) * (.40 + 2.6 * formationEnvelope) + residual;
+                + blanketHeat * DetMath.Exp(-ageMyr / blanketLifetime) * (.40 + 2.6 * formationEnvelope) + residual;
             // Wet, exposed silicates remove atmospheric carbon. Frozen or dry ground
             // accepts less rain, allowing volcanic carbon to accumulate over successive intervals.
             double effectiveCarbon = atmosphericCarbonPpm;
@@ -370,7 +370,7 @@ namespace HeatonLife.Planet
             // Low surface pressure favors sublimation; sealed brines have their own overburden.
             double pressureAccess = Clamp((pressure - .006) / .04);
             // A thin atmosphere substantially lowers the boiling point of exposed liquid.
-            double boilingPoint = 1 / (1 / 373.15 - .0002045 * Math.Log(Math.Max(.006, pressure)));
+            double boilingPoint = 1 / (1 / 373.15 - .0002045 * DetMath.Log(Math.Max(.006, pressure)));
             SampleTemperature = temperature;
             SampleBoilingPoint = boilingPoint;
             // The basal gradient is heat flux times ice depth divided by bulk conductivity (2.5 W/m/K).
@@ -388,7 +388,7 @@ namespace HeatonLife.Planet
                 double t = temperature + temperatureOffset[i];
                 double temperate = Clamp((t - 271) / 13) * Clamp((360 - t) / 35) * Clamp((boilingPoint - t) / 5);
                 double surface = waterCover * pressureAccess * temperate;
-                if (legacyCarbon) weathering += surface * Math.Exp(Math.Max(-3, Math.Min(1.5, (t - 288) / 20)));
+                if (legacyCarbon) weathering += surface * DetMath.Exp(Math.Max(-3, Math.Min(1.5, (t - 288) / 20)));
                 else
                 {
                     double vapor = Clamp((t - boilingPoint + 5) / 5);
@@ -404,7 +404,7 @@ namespace HeatonLife.Planet
                 // The disturbance reaches successive belts over several climate intervals.
                 int localAge = Math.Max(0, ageMyr - i);
                 while (eruptionYears[eruption] > localAge) eruption--;
-                double ventPulse = Math.Exp(-(localAge - eruptionYears[eruption]) / 23.0);
+                double ventPulse = DetMath.Exp(-(localAge - eruptionYears[eruption]) / 23.0);
                 double chemicalFood = Clamp(circulation * (.16 + 2.4 * ventPulse));
                 double food = rockNutrients * (surface * (.22 + .78 * sunlight)
                             + buried * chemicalFood);
@@ -426,7 +426,7 @@ namespace HeatonLife.Planet
                 1 - (1 - openingLandFraction) * Math.Min(1, water / Math.Max(.0001, initialWater - protectedWater));
             if (legacyCarbon)
                 weatheringSink = CarbonCycle.ReferenceFlux * exposedLand * weathering / (Bands * CarbonCycle.ReferenceWeathering)
-                    * Math.Pow(effectiveCarbon / CarbonCycle.ReferencePpm, .35);
+                    * DetMath.Pow(effectiveCarbon / CarbonCycle.ReferencePpm, .35);
             else
             {
                 double ocean = 1 - exposedLand;

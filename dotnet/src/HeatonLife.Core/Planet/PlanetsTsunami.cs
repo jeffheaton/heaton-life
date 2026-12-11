@@ -109,7 +109,7 @@ namespace HeatonLife.Planet
             var exposed = new Dictionary<int, double>(footprint.Count);
             var sampled = new SortedSet<int>();
             int bands = RegionCount / Sectors;
-            double radius = 6371 * Math.Pow(planetMassEarth, 1.0 / 3);
+            double radius = 6371 * DetMath.Pow(planetMassEarth, 1.0 / 3);
             double cellArea = 4 * Math.PI * radius * radius / RegionCount;
             foreach (var entry in footprint)
             {
@@ -126,7 +126,7 @@ namespace HeatonLife.Planet
                     if (j < 2) eastWest++;
                     else northSouth++;
                 }
-                double northSouthKm = radius * (Math.Asin(2.0 * (row + 1) / bands - 1) - Math.Asin(2.0 * row / bands - 1));
+                double northSouthKm = radius * (DetMath.Asin(2.0 * (row + 1) / bands - 1) - DetMath.Asin(2.0 * row / bands - 1));
                 double eastWestKm = cellArea / northSouthKm;
                 double relief = 2 * Math.Max(0, elevation[region] - waterline);
                 // Approximate the unresolved coastal plain with linear slopes on its sea-facing edges.

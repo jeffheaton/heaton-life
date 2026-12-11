@@ -67,7 +67,7 @@ namespace HeatonLife.Planet
             long elapsed = through - settlementFoodYear;
             if (elapsed <= 0 || societies == null || societies.Settlements.Count == 0) return false;
             settlementFood ??= OpenSettlementFood();
-            double foodMemory = Math.Exp(-elapsed / 5.0), peopleMemory = Math.Exp(-elapsed / 50.0);
+            double foodMemory = DetMath.Exp(-elapsed / 5.0), peopleMemory = DetMath.Exp(-elapsed / 50.0);
             foreach (var interval in settlementFood)
             {
                 var site = interval.Site;

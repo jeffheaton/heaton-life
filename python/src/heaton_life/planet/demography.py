@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from functools import lru_cache
-from math import exp, floor, log
+from math import floor
 from typing import TYPE_CHECKING
+
+from heaton_life.core.detmath import exp, log
 
 from .foraging import ForagingPractice
 from .physics import Environment, PlanetConfig, neighbors
@@ -35,13 +37,32 @@ ANIMAL_SCALE = dict(zip(GROUPS[6:], (1e15, 1e12, 1e11, 1e10, 1e11, 1e10), strict
 _GENERATION = dict(zip(GROUPS[6:], (1, 4, 3, 9, 4, 12), strict=True))
 
 
-SURVEY_CAPABILITIES = ("toolmaking", "cooperative_work", "managed_food", "urban_trade", "public_works",
-                       "experimental_science", "powered_industry", "precision_electronics", "networked_computing", "planetary_management")
+SURVEY_CAPABILITIES = (
+    "toolmaking",
+    "cooperative_work",
+    "managed_food",
+    "urban_trade",
+    "public_works",
+    "experimental_science",
+    "powered_industry",
+    "precision_electronics",
+    "networked_computing",
+    "planetary_management",
+)
+
+
+def _square(x: float) -> float:
+    """x * x: one rounding, the same on every platform (x ** 2 goes through libm pow)."""
+    return x * x
 
 
 def valid_survey_capabilities(values: object) -> bool:
-    return (isinstance(values, list) and bool(values) and all(x in SURVEY_CAPABILITIES for x in values)
-            and len(set(values)) == len(values))
+    return (
+        isinstance(values, list)
+        and bool(values)
+        and all(x in SURVEY_CAPABILITIES for x in values)
+        and len(set(values)) == len(values)
+    )
 
 
 @dataclass
@@ -88,8 +109,10 @@ class Civilization:
     @property
     def surveyed_technology_level(self) -> int:
         capabilities = self.surveyed_capabilities or []
-        return next((i for i, evidence in enumerate(SURVEY_CAPABILITIES) if evidence not in capabilities),
-                    len(SURVEY_CAPABILITIES))
+        return next(
+            (i for i, evidence in enumerate(SURVEY_CAPABILITIES) if evidence not in capabilities),
+            len(SURVEY_CAPABILITIES),
+        )
 
 
 @lru_cache(maxsize=32)
@@ -124,13 +147,16 @@ def habitats(cfg: PlanetConfig, env: Environment) -> dict[str, list[float]]:
 def capacity_weights(lin: Lineage, env: Environment, habitat: list[float]) -> list[float]:
     """Unit carrying capacity integrates biomass density over equal-area regions."""
     return [
-        b * h * max(0.0, 1 - ((t - lin.optimum_k) / 40) ** 2)
+        b * h * max(0.0, 1 - _square((t - lin.optimum_k) / 40))
         for b, h, t in zip(lin.biomass, habitat, env.temperature_k, strict=True)
     ]
 
 
 def initialize_population(
-    lin: Lineage, env: Environment, habitat: list[float], individuals: float | None,
+    lin: Lineage,
+    env: Environment,
+    habitat: list[float],
+    individuals: float | None,
     regional_individuals: list[float] | None = None,
 ) -> None:
     s = lin.species
@@ -176,8 +202,11 @@ def advance_population(
     generation = 25 if s.intelligent_year >= 0 else _GENERATION[s.group]
     scale = s.capacity_scale / n
     weights = capacity_weights(lin, env, habitat)
-    capacity = ([w * scale for w in weights] if s.regional_capacity_scale is None else
-                [w * (value / n) for w, value in zip(weights, s.regional_capacity_scale, strict=True)])
+    capacity = (
+        [w * scale for w in weights]
+        if s.regional_capacity_scale is None
+        else [w * (value / n) for w, value in zip(weights, s.regional_capacity_scale, strict=True)]
+    )
     # Preserve the limiting input at occupied source cells before simultaneous movement.
     occupied = [i for i, p in enumerate(population) if p > 0]
     source_habitat = any(habitat[i] > 0 for i in occupied)

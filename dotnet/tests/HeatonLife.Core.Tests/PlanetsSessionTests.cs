@@ -204,9 +204,11 @@ namespace HeatonLife.Tests
         }
 
         [Theory]
+        [InlineData("planets-coastal/28", PlanetsSession.Model)]
+        [InlineData("planets-coastal/28-original-weathering", PlanetsSession.OriginalModel)]
         [InlineData("planets-coastal/27", PlanetsSession.Model)]
         [InlineData("planets-coastal/27-original-weathering", PlanetsSession.OriginalModel)]
-        public void Version27RecipeUpgradesOnceWhilePreservingWeathering(string old, string model)
+        public void OlderRecipesUpgradeOnceWhilePreservingWeathering(string old, string model)
         {
             var current = PlanetsSession.Create("solar-earth", 20005, model);
             current.AdvanceTo(1_000_000);

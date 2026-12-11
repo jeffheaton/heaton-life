@@ -73,6 +73,7 @@ last tier that passed.
 | `zoom-plan` | both | every frame zoom of every `zoom/plans` plan | Movies |
 | `color` | both | the `rainbow` LUT; `render/apply-half-rainbow` (round-to-nearest color indices; its one tie, 127.5, rounds to 128 either way); `phase-apply-halfway` (the phase lookup's half-even rounding) and `phase-apply-row-seam` (its antialias and dither), with each vector's own inputs and options; the depth phase on the first 256 values of `render/phase-flow` | Color |
 | `hashlife` | both | `hashlife/evolve-gosper-gun` from its input to generation 1024, then 2²⁰⁰: each checkpoint's population, bounding box, and the digest of its canonical Macrocell text — the 64-bit and big-integer arithmetic of generations, coordinates, and populations past 2⁶⁴. Answers: the vector's state file and SHA-256. | Simulations |
+| `detmath` | both | every `vectors/detmath` known answer that returns a value (515 of them): exp, expm1, log, log2, log10, pow, sin, cos, atan2, asin, acos and tanh, a NaN result read as any NaN. [detmath.md](detmath.md) uses only `+ − × ÷ √` and exact operations, so a failure means the runtime breaks the platform contract in a way `fp-contract` missed, or that its build of the port differs. Planets' histories rest on these bits. | Simulations |
 
 The render checks' vectors were chosen by fault injection: each has escaping pixels with
 varied counts, and each fails when the arithmetic it names is broken (a collapsed

@@ -67,8 +67,8 @@ namespace HeatonLife.Planet
             if (year > EndYear)
             {
                 long recovered = year - EndYear;
-                stress *= Math.Pow(LeafRetention, recovered);
-                drawdown *= Math.Pow(BasinRetention, recovered);
+                stress *= DetMath.Pow(LeafRetention, recovered);
+                drawdown *= DetMath.Pow(BasinRetention, recovered);
             }
             return new PlanetsDroughtResponse(stress < .0001 ? 0 : stress, drawdown < .00001 ? 0 : drawdown);
         }

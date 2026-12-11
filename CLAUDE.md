@@ -36,6 +36,14 @@ This repo's identity is that Python and .NET produce **the same output** for the
   fractional zooms (Windows UCRT vs macOS libm vs numpy's vendored routines —
   measured 2026-08-21 as flipped escape counts in a bit-exact vector), so the
   historical `10^(log10(4/width) − zoom)` expression is forbidden.
+- **Planets' transcendentals flow through `spec/detmath.md`**
+  (`heaton_life.core.detmath` / C# `DetMath`), never `math.*`, NumPy ufuncs, a float `**`
+  or `Math.Exp/Log/Pow/Sin/...`. CPython and .NET both call the OS libm, and Apple libm,
+  glibc and UCRT differ in the last bit on ~0.1% of inputs; Planets amplified that into
+  431.6M / 447.7M / 522.9M intelligent residents for one seed on macOS / Linux / Windows
+  (measured 2026-12-11, fixed in model `planets-coastal/29`). Guard tests in both suites
+  scan the Planets sources; squares are `x * x`, and only `sqrt` (exactly rounded) may come
+  from the platform.
 - NumPy (2.0.2 and later; the package's floor, see spec/self-check.md `numpy-fma`) contracts complex multiplies into FMAs: real = `fma(a,c,−bd)`, imag = `fma(a,d,bc)`. The C# side mirrors this exactly via `FractalEngine.ComplexMul`/`Fma` (software fma — netstandard2.1 has no intrinsic) at the sites where NumPy runs its multiply ufunc, and **only** there. Real-array NumPy ufunc chains never contract across calls, so expression-shape porting elsewhere is safe without fma.
 - `np.round` and the colormap/interp rounding are **half-even** (banker's); C# `Math.Round` default matches.
 - Operation order is spec'd where it matters (e.g. the Gray-Scott Laplacian `((N+S)+W)+E − 4C`); port expression shapes literally.

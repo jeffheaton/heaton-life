@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from bisect import bisect_right
 
+from heaton_life.core import detmath
+
 from .. import carbon
 from ..physics import MAX_AGE, PlanetConfig
 from ..random import Pcg32
@@ -35,7 +37,13 @@ def formation_flux(config: PlanetConfig) -> float:
     flux = config.stellar_luminosity_solar / (config.orbit_au * config.orbit_au)
     if config.opening is None:
         return flux
-    return flux / (1 + .000095 * config.stellar_mass_solar * config.stellar_mass_solar * (config.opening.age_years // MILLION))
+    return flux / (
+        1
+        + 0.000095
+        * config.stellar_mass_solar
+        * config.stellar_mass_solar
+        * (config.opening.age_years // MILLION)
+    )
 
 
 class PlanetsHabitat:
@@ -43,9 +51,9 @@ class PlanetsHabitat:
         self.legacy_carbon = legacy_carbon
         mass = config.mass_earth
         rng = Pcg32(seed, 83)
-        water_delivery = math.exp(1.55 * (2 * rng.uniform() - 1))
-        gas_delivery = math.exp(2.4 * (2 * rng.uniform() - 1))
-        heat_supply = math.exp(1.3 * (2 * rng.uniform() - 1))
+        water_delivery = detmath.exp(1.55 * (2 * rng.uniform() - 1))
+        gas_delivery = detmath.exp(2.4 * (2 * rng.uniform() - 1))
+        heat_supply = detmath.exp(1.3 * (2 * rng.uniform() - 1))
         self.cloud_albedo = 0.18 + 0.36 * rng.uniform()
         self.melt_point = 245 + 20 * rng.uniform()
         relief = 0.8 + 0.4 * rng.uniform()
@@ -58,12 +66,12 @@ class PlanetsHabitat:
         self.opening_carbon_ppm = carbon.REFERENCE_PPM
         self.survey_water_offset = self.survey_temperature_offset = 0.0
         self.measured_terrain_temperature = None
-        self.brightening = 0.000095 * math.pow(config.stellar_mass_solar, 2)
+        self.brightening = 0.000095 * detmath.pow(config.stellar_mass_solar, 2)
         self.initial_heat = max(500.0, config.formation_heat_k)
-        self.cooling_time = 8 * math.pow(mass, 0.1)
-        ice_rich = clamp((185 - 278 * math.pow(self.flux, 0.25)) / 36)
-        impact_speed = -math.log(rng.uniform())
-        lost_water = 0.05 * impact_speed * impact_speed / math.pow(mass, 0.25)
+        self.cooling_time = 8 * detmath.pow(mass, 0.1)
+        ice_rich = clamp((185 - 278 * detmath.pow(self.flux, 0.25)) / 36)
+        impact_speed = -detmath.log(rng.uniform())
+        lost_water = 0.05 * impact_speed * impact_speed / detmath.pow(mass, 0.25)
         delivered = config.water_inventory * water_delivery
         self.protected_water = ice_rich * delivered
         self.initial_water = delivered - min(lost_water, delivered - self.protected_water)
@@ -75,11 +83,11 @@ class PlanetsHabitat:
         self.opening_land_fraction = int((terrain.elevation >= waterline).sum()) / len(
             terrain.elevation
         )
-        self.escape_factor = self.flux / math.pow(mass, 0.72)
+        self.escape_factor = self.flux / detmath.pow(mass, 0.72)
         self.initial_pressure = gas_delivery * (
-            math.pow(mass, 0.95) * config.geological_activity + math.pow(mass, 0.46) * 0.3
+            detmath.pow(mass, 0.95) * config.geological_activity + detmath.pow(mass, 0.46) * 0.3
         )
-        self.atmosphere_lifetime = 15000 * math.pow(mass, 1.4) / math.sqrt(self.flux)
+        self.atmosphere_lifetime = 15000 * detmath.pow(mass, 1.4) / math.sqrt(self.flux)
         self.blanket_lifetime = 310 * math.sqrt(
             self.initial_pressure / (0.2 + self.initial_pressure)
         )
@@ -88,8 +96,8 @@ class PlanetsHabitat:
             * math.sqrt(exposed / (0.20 + exposed))
             * math.sqrt(self.initial_pressure / (0.12 + self.initial_pressure))
         )
-        self.geothermal_lifetime = 4300 * math.pow(mass, 0.13)
-        self.rock_heat = 0.08 * config.geological_activity * heat_supply * math.pow(mass, 0.08)
+        self.geothermal_lifetime = 4300 * detmath.pow(mass, 0.13)
+        self.rock_heat = 0.08 * config.geological_activity * heat_supply * detmath.pow(mass, 0.08)
         self.rock_nutrients = config.geological_activity / (0.18 + config.geological_activity)
         self.ice_thickness = min(140, 2.7 * self.initial_water * (1 + 50 * ice_rich) * relief)
         self.eruptions = [0]
@@ -165,20 +173,22 @@ class PlanetsHabitat:
                 for t, b in zip(observed, band_at, strict=True)
             ]
         level = PlanetsTerrain(config).waterline(config.water_inventory)
-        self.opening_land_fraction = ordered_sum(height >= level for height in measured.elevation_km) / n
+        self.opening_land_fraction = (
+            ordered_sum(height >= level for height in measured.elevation_km) / n
+        )
         self._sample(tick, False)
 
     def surface_mineral_share(self, age_myr: int) -> float:
         if self.rock_heat <= 0:
             return 0.0
-        heat = self.rock_heat * math.exp(-age_myr / self.geothermal_lifetime)
+        heat = self.rock_heat * detmath.exp(-age_myr / self.geothermal_lifetime)
         eruption = self.eruptions[bisect_right(self.eruptions, age_myr) - 1]
-        pulse = math.exp(-(age_myr - eruption) / 23.0)
+        pulse = detmath.exp(-(age_myr - eruption) / 23.0)
         return 0.22 * clamp(math.sqrt(heat / (0.045 + heat)) * (0.16 + 2.4 * pulse))
 
     def pressure_at(self, age_myr: float) -> float:
-        escape = 0.13 * self.escape_factor * (1 - math.exp(-age_myr / 70.0))
-        return self.initial_pressure * math.exp(-age_myr / self.atmosphere_lifetime - escape)
+        escape = 0.13 * self.escape_factor * (1 - detmath.exp(-age_myr / 70.0))
+        return self.initial_pressure * detmath.exp(-age_myr / self.atmosphere_lifetime - escape)
 
     def update(self, age_myr: int) -> None:
         if not 0 <= age_myr <= MAX_AGE // MILLION:
@@ -216,7 +226,7 @@ class PlanetsHabitat:
         if self.legacy_carbon:
             if source <= 0:
                 return
-            source *= math.exp(-age / self.geothermal_lifetime)
+            source *= detmath.exp(-age / self.geothermal_lifetime)
         deferred = ERUPTIVE_SHARE * source
         self.stored_volcanic_gas += deferred
         if eruption:
@@ -231,8 +241,8 @@ class PlanetsHabitat:
         self.atmospheric_carbon_ppm = max(carbon.MIN_PPM, min(ceiling, retained))
         if self.volcanic_release_ppm > 0:
             baseline = max(carbon.MIN_PPM, min(ceiling, background / denominator))
-            self.volcanic_warming_k = (
-                carbon.warming(self.atmospheric_carbon_ppm) - carbon.warming(baseline)
+            self.volcanic_warming_k = carbon.warming(self.atmospheric_carbon_ppm) - carbon.warming(
+                baseline
             )
 
     def adjust_surface(self, sunlight: float, water: float) -> None:
@@ -244,11 +254,11 @@ class PlanetsHabitat:
         self._sample(self.sampled_tick, False, resample=True)
 
     def _sample(self, age: int, advance_carbon: bool, *, resample: bool = False) -> None:
-        residual = self.initial_heat * math.exp(-age / self.cooling_time)
+        residual = self.initial_heat * detmath.exp(-age / self.cooling_time)
         flux = self.flux * (1 + self.brightening * age) * self.sunlight_multiplier
-        escape = 0.13 * self.escape_factor * (1 - math.exp(-age / 70.0))
+        escape = 0.13 * self.escape_factor * (1 - detmath.exp(-age / 70.0))
         pressure = self.pressure_at(age)
-        heating = self.rock_heat * math.exp(-age / self.geothermal_lifetime)
+        heating = self.rock_heat * detmath.exp(-age / self.geothermal_lifetime)
         absorbed = flux * (1 - self.cloud_albedo)
         initial_radiation = self.flux * self.sunlight_multiplier * (1 - self.cloud_albedo) * 340
         rise = initial_radiation * self.brightening
@@ -257,22 +267,27 @@ class PlanetsHabitat:
         steam_exposure = _exposure(initial_radiation, rise, 280, 310, age)
         water = max(
             0.0,
-            (self.initial_water - self.protected_water) * math.exp(-escape)
+            (self.initial_water - self.protected_water) * detmath.exp(-escape)
             - self.escape_factor * (moist_exposure / 650 + steam_exposure / 150),
         )
         if self.survey_water_offset:
-            water = max(0.0, water + self.survey_water_offset * math.exp(-(age - self.carbon_start_tick) / self.atmosphere_lifetime))
+            water = max(
+                0.0,
+                water
+                + self.survey_water_offset
+                * detmath.exp(-(age - self.carbon_start_tick) / self.atmosphere_lifetime),
+            )
         if self.managed_water_anchor is not None:
             anchor = self.managed_water_tick
-            base_escape = 0.13 * self.escape_factor * (1 - math.exp(-anchor / 70.0))
+            base_escape = 0.13 * self.escape_factor * (1 - detmath.exp(-anchor / 70.0))
             lost_moist = moist_exposure - _exposure(initial_radiation, rise, 230, 280, anchor)
             lost_steam = steam_exposure - _exposure(initial_radiation, rise, 280, 310, anchor)
-            water = self.managed_water_anchor * math.exp(-(escape - base_escape))
+            water = self.managed_water_anchor * detmath.exp(-(escape - base_escape))
             water -= self.escape_factor * (lost_moist / 650 + lost_steam / 150)
             if self.survey_water_offset:
                 water += self.survey_water_offset * (
-                    math.exp(-(age - self.carbon_start_tick) / self.atmosphere_lifetime)
-                    - math.exp(-(anchor - self.carbon_start_tick) / self.atmosphere_lifetime)
+                    detmath.exp(-(age - self.carbon_start_tick) / self.atmosphere_lifetime)
+                    - detmath.exp(-(anchor - self.carbon_start_tick) / self.atmosphere_lifetime)
                 )
             water = max(0.0, water)
         self.surface_water_inventory = water
@@ -281,20 +296,24 @@ class PlanetsHabitat:
         if not resample:
             self.volcanic_release_ppm = self.volcanic_warming_k = 0.0
             if advance_carbon:
-                self._advance_carbon(age, pressure, eruption > 0 and self.eruptions[eruption] == age)
+                self._advance_carbon(
+                    age, pressure, eruption > 0 and self.eruptions[eruption] == age
+                )
             else:
                 self.stored_volcanic_gas = 0.0
         temperature = (
-            255 * math.pow(absorbed / 0.7, 0.25)
+            255 * detmath.pow(absorbed / 0.7, 0.25)
             + 50 * pressure / (0.45 + pressure)
             + 130 * steam * clamp(water / 0.12) * clamp(pressure / 0.15)
-            + self.blanket_heat * math.exp(-age / self.blanket_lifetime) * (0.40 + 2.6 * math.exp(-age / 23.0))
+            + self.blanket_heat
+            * detmath.exp(-age / self.blanket_lifetime)
+            * (0.40 + 2.6 * detmath.exp(-age / 23.0))
             + residual
         )
         ppm = self.atmospheric_carbon_ppm
         temperature += carbon.warming(ppm) + self.survey_temperature_offset
         pressure_access = clamp((pressure - 0.006) / 0.04)
-        boiling = 1 / (1 / 373.15 - 0.0002045 * math.log(max(0.006, pressure)))
+        boiling = 1 / (1 / 373.15 - 0.0002045 * detmath.log(max(0.006, pressure)))
         self.sample_temperature = temperature
         self.sample_boiling_point = boiling
         ice = (
@@ -312,7 +331,7 @@ class PlanetsHabitat:
             temperate = clamp((t - 271) / 13) * clamp((360 - t) / 35) * clamp((boiling - t) / 5)
             surface = cover * pressure_access * temperate
             if self.legacy_carbon:
-                weathering += surface * math.exp(max(-3, min(1.5, (t - 288) / 20)))
+                weathering += surface * detmath.exp(max(-3, min(1.5, (t - 288) / 20)))
             else:
                 vapor = clamp((t - boiling + 5) / 5)
                 runoff = pressure_access * carbon.liquid_runoff(t, vapor)
@@ -325,7 +344,7 @@ class PlanetsHabitat:
             local_age = max(0, age - i)
             while self.eruptions[eruption] > local_age:
                 eruption -= 1
-            vent_pulse = math.exp(-(local_age - self.eruptions[eruption]) / 23.0)
+            vent_pulse = detmath.exp(-(local_age - self.eruptions[eruption]) / 23.0)
             chemical = clamp(circulation * (0.16 + 2.4 * vent_pulse))
             food = self.rock_nutrients * (surface * (0.22 + 0.78 * sunlight) + buried * chemical)
             if food < 0.0001:
@@ -351,7 +370,7 @@ class PlanetsHabitat:
                 * dry_land
                 * weathering
                 / (BANDS * carbon.REFERENCE_WEATHERING)
-                * math.pow(ppm / carbon.REFERENCE_PPM, 0.35)
+                * detmath.pow(ppm / carbon.REFERENCE_PPM, 0.35)
             )
         else:
             ocean = 1 - dry_land

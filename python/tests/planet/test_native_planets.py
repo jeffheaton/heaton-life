@@ -211,7 +211,7 @@ def test_planets_terrain_replays_through_a_working_digital_network():
     assert len(snapshot.settlements) == 387
     plants = next(group for group in snapshot.groups if group.group == "Plants")
     assert plants.living_species == 1
-    assert plants.biomass == pytest.approx(0.00010700867153274157, rel=1e-11, abs=1e-16)
+    assert plants.biomass == pytest.approx(0.00010701902833185612, rel=1e-11, abs=1e-16)
 
 
 def test_original_replay_and_python_names_reopen_as_planets():
@@ -225,7 +225,10 @@ def test_original_replay_and_python_names_reopen_as_planets():
     saved = io.BytesIO()
     world.save(saved)
     recipe = json.loads(saved.getvalue())
-    assert (recipe["format"], recipe["model"]) == ("heaton-planets-replay/1", PlanetsSession.ORIGINAL_MODEL)
+    assert (recipe["format"], recipe["model"]) == (
+        "heaton-planets-replay/1",
+        PlanetsSession.ORIGINAL_MODEL,
+    )
     recipe["format"] = "heaton-formation-replay/1"
     with pytest.raises(ValueError, match="format or model"):
         PlanetsSession.load(io.BytesIO(json.dumps(recipe).encode()))
@@ -269,11 +272,13 @@ def test_bulk_observations_match_regional_inspection():
 @pytest.mark.parametrize(
     "old,current",
     [
+        ("planets-coastal/28", PlanetsSession.MODEL),
+        ("planets-coastal/28-original-weathering", PlanetsSession.ORIGINAL_MODEL),
         ("planets-coastal/27", PlanetsSession.MODEL),
         ("planets-coastal/27-original-weathering", PlanetsSession.ORIGINAL_MODEL),
     ],
 )
-def test_version_27_recipe_upgrades_once_while_preserving_weathering(old, current):
+def test_older_recipes_upgrade_once_while_preserving_weathering(old, current):
     session = PlanetsSession.create("solar-earth", 20005, model=current)
     session.advance_to(1_000_000)
     saved = io.BytesIO()

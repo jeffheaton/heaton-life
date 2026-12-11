@@ -92,7 +92,7 @@ namespace HeatonLife.Planet
         internal static long WaterlessExtinction(SpeciesRecord species)
         {
             double population = PlanetMath.Sum(species.population!);
-            return population < .5 ? 1 : (long)Math.Floor(Generation(species) * Math.Log(2 * population)) + 1;
+            return population < .5 ? 1 : (long)Math.Floor(Generation(species) * DetMath.Log(2 * population)) + 1;
         }
 
         internal static void Advance(PlanetConfig cfg, Biosphere bio, Lineage lin, Environment env, double[] habitat,
@@ -134,7 +134,7 @@ namespace HeatonLife.Planet
                 }
                 room[i] = capacity[i] > 0 ? (capacity[i] - population[i]) / capacity[i] : -1;
             }
-            double moveFraction = .2 * (1 - Math.Exp(-(double)years / (8 * generation)));
+            double moveFraction = .2 * (1 - DetMath.Exp(-(double)years / (8 * generation)));
             var arrivals = new double[n];
             var adjacent = Adjacency(cfg);
             for (int i = 0; i < n; i++)
@@ -157,7 +157,7 @@ namespace HeatonLife.Planet
                 arrivals[i] -= moved;
                 s.migrants += moved;
             }
-            double survival = Math.Exp(-(double)years / generation), relaxation = Math.Exp(-(double)years / (4 * generation));
+            double survival = DetMath.Exp(-(double)years / generation), relaxation = DetMath.Exp(-(double)years / (4 * generation));
             for (int i = 0; i < n; i++)
             {
                 double start = population[i] + arrivals[i], k = capacity[i];

@@ -49,9 +49,9 @@ namespace HeatonLife.Planet
             double y = (2.0 * (region / Sectors) + 1) / bands - 1;
             double other = (2.0 * (anchor / Sectors) + 1) / bands - 1;
             double angle = 2 * Math.PI * (region % Sectors - anchor % Sectors) / Sectors;
-            double dot = y * other + Math.Sqrt((1 - y * y) * (1 - other * other)) * Math.Cos(angle);
+            double dot = y * other + Math.Sqrt((1 - y * y) * (1 - other * other)) * DetMath.Cos(angle);
             // A localized physical shock, with a small distal heat/ejecta contribution.
-            return .015 + .985 * Math.Exp(-Math.Max(0, 1 - dot) / .009);
+            return .015 + .985 * DetMath.Exp(-Math.Max(0, 1 - dot) / .009);
         }
 
         private bool IsWorkingDigitalLink(PlanetsSettlement site)
@@ -114,7 +114,7 @@ namespace HeatonLife.Planet
                     }
                     else
                     {
-                        double loss = 1 - Math.Exp(-exposure * (site.ManagedCrop ? .68 : .34));
+                        double loss = 1 - DetMath.Exp(-exposure * (site.ManagedCrop ? .68 : .34));
                         site.Nursery *= 1 - loss;
                         site.ManagedHarvest *= 1 - loss;
                         double need = pop.Stock[i] * .08 * exposure;
@@ -156,7 +156,7 @@ namespace HeatonLife.Planet
                 {
                     double stock = pop.Stock[i];
                     if (stock <= 0) continue;
-                    double refuge = body.Aquatic ? .35 * (1 - Math.Exp(-DepthAt(i) / .20)) : 0;
+                    double refuge = body.Aquatic ? .35 * (1 - DetMath.Exp(-DepthAt(i) / .20)) : 0;
                     // Only grazers already occupying a crevice receive the extra shelter.
                     double protectedMass = pop == Grazers && crevices != null ? Math.Min(stock, crevices[i].Sheltered) : 0;
                     double survival, sheltered;
@@ -177,8 +177,8 @@ namespace HeatonLife.Planet
                         // tolerance of the body plan matters during each cold year.
                         double coldExposure = body.Aquatic ? .12 : 1 - (body.Animal?.ColdTolerance ?? .4);
                         dose += .07 * coolingKelvin / 15 * coldExposure;
-                        survival = Math.Exp(-dose);
-                        sheltered = Math.Exp(-.65 * dose);
+                        survival = DetMath.Exp(-dose);
+                        sheltered = DetMath.Exp(-.65 * dose);
                     }
                     pop.Stock[i] = (stock - protectedMass) * survival + protectedMass * sheltered;
                     if (pop == Shore?.Plants.Population) RecordPlantLoss(i, stock, pop.Stock[i], when, clearYear);

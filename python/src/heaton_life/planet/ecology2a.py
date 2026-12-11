@@ -10,6 +10,8 @@ from typing import overload
 import numpy as np
 from numpy.typing import NDArray
 
+from heaton_life.core import detmath
+
 from . import carbon
 from .physics import Environment, PlanetConfig, RegionalOpening, forcing, neighbors
 from .random import Pcg32
@@ -172,20 +174,20 @@ def opening(cohort: str, seed: int) -> PlanetConfig:
 
 def _faces(cfg: PlanetConfig) -> tuple[IndexArray, IndexArray, FloatArray]:
     rows, cols = cfg.bands, cfg.sectors
-    lat = [math.asin(-1 + (2 * r + 1) / rows) for r in range(rows)]
-    bounds = [math.asin(-1 + 2 * r / rows) for r in range(rows + 1)]
+    lat = [detmath.asin(-1 + (2 * r + 1) / rows) for r in range(rows)]
+    bounds = [detmath.asin(-1 + 2 * r / rows) for r in range(rows + 1)]
     dl, area = 2 * math.pi / cols, 4 * math.pi / (rows * cols)
     edges = []
     for i in range(rows * cols):
         r, c = divmod(i, cols)
         east = (bounds[r + 1] - bounds[r]) / (
-            area * 2 * math.asin(math.cos(lat[r]) * math.sin(dl / 2))
+            area * 2 * detmath.asin(detmath.cos(lat[r]) * detmath.sin(dl / 2))
         )
         for cc in ((c - 1) % cols, (c + 1) % cols):
             edges.append((i, r * cols + cc, east))
         for rr in (r - 1, r + 1):
             if 0 <= rr < rows:
-                length = math.cos(bounds[max(rr, r)]) * dl
+                length = detmath.cos(bounds[max(rr, r)]) * dl
                 edges.append((i, rr * cols + c, length / (area * abs(lat[r] - lat[rr]))))
     return (
         np.array([e[0] for e in edges]),
@@ -204,6 +206,11 @@ def _sat(x: FloatArray) -> FloatArray: ...
 
 def _sat(x: float | FloatArray) -> float | FloatArray:
     return x / (1 + x)
+
+
+def _pow_each(base: FloatArray, exponent: FloatArray) -> FloatArray:
+    """base ** exponent element by element through spec/detmath.md, never NumPy's libm pow."""
+    return np.array([detmath.pow(float(b), float(e)) for b, e in zip(base, exponent, strict=True)])
 
 
 @dataclass
@@ -293,13 +300,13 @@ def fluxes(
         )
         delta = np.maximum(temp - theta, 0) / (1 + ins) + np.maximum(theta - temp, 0) * (1 + ins)
         H[i] = (
-            (1 - (1 - qwet) ** (1 + (t.support == 3) * land))
+            (1 - _pow_each(1 - qwet, 1 + (t.support == 3) * land))
             * (1 - np.abs(h - land))
             * np.maximum(0, 1 - delta / 0.3)
         )
         if t.cell == 3 and t.young == 0:
             H[i] *= np.where(land, nursery, 1)
-        Q[i] = G * B[i] * H[i] * throughput * (1 + chi * z * ox) ** gamma
+        Q[i] = G * B[i] * H[i] * throughput * detmath.pow(1 + chi * z * ox, gamma)
         upkeep[i] = (
             M
             * B[i]
@@ -313,9 +320,11 @@ def fluxes(
             )
         )
         if t.energy < 2 and not t.host:
-            request[i] = Q[i] * _sat(D / K) * (1 + (t.energy == 1 and t.support == 1)) ** gamma
+            request[i] = (
+                Q[i] * _sat(D / K) * detmath.pow(1 + (t.energy == 1 and t.support == 1), gamma)
+            )
         elif t.energy == 3:
-            gross[i] = Q[i] * _sat(Y / K) * (1 + (t.support == 2)) ** gamma
+            gross[i] = Q[i] * _sat(Y / K) * detmath.pow(1 + (t.support == 2), gamma)
     for e in (0, 1):
         mask = [i for i, t in enumerate(keys) if t.energy == e and not t.host]
         if mask:
@@ -331,7 +340,7 @@ def fluxes(
         for j, p in enumerate(keys):
             handling = grip / (grip + p.size / 4 + p.organization)
             if size_limited_predation and t.cell < 3 and p.size > t.size:
-                handling /= 2 ** (p.size - t.size)
+                handling /= detmath.pow(2.0, p.size - t.size)
             edible[j] *= handling
             if p.energy < 2 and p.cell < 3:
                 host_mass = ordered_sum(

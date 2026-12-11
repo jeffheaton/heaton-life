@@ -25,10 +25,10 @@ namespace HeatonLife.Planet
                 opacity += ChicxulubForcing.OpticalDepth(years, 6);
                 thermalResponse += ChicxulubForcing.ThermalResponse(years);
             }
-            transmission = Math.Exp(-opacity);
+            transmission = DetMath.Exp(-opacity);
             // Overlapping plumes can prolong exposure. A finite surface heat reservoir
             // bounds the cooling even when the player makes repeated impacts.
-            cooling = 25 * (1 - Math.Exp(-1.25 * thermalResponse));
+            cooling = 25 * (1 - DetMath.Exp(-1.25 * thermalResponse));
         }
 
         private static double[] StandingFood(Biosphere state)
@@ -109,7 +109,7 @@ namespace HeatonLife.Planet
                     double hazard = .52 * hunger + .18 * cold * (1 - .7 * refuge);
                     beforeMass += mass;
                     beforeCount += species?.population?[i] ?? 0;
-                    RemoveLivingStock(state, lineage, i, Math.Exp(-hazard * (end - start)));
+                    RemoveLivingStock(state, lineage, i, DetMath.Exp(-hazard * (end - start)));
                     afterMass += lineage.biomass[i];
                     afterCount += species?.population?[i] ?? 0;
                 }
@@ -136,9 +136,9 @@ namespace HeatonLife.Planet
             {
                 double sin = (2.0 * (i / config.sectors) + 1) / config.bands - 1;
                 double longitude = (2 * Math.PI / config.sectors) * (i % config.sectors - cell % config.sectors);
-                double dot = centerSin * sin + centerCos * Math.Sqrt(1 - sin * sin) * Math.Cos(longitude);
-                double radians = Math.Acos(Math.Max(-1, Math.Min(1, dot)));
-                double shock = .97 * Math.Exp(-.5 * radians * radians / (.13 * .13));
+                double dot = centerSin * sin + centerCos * Math.Sqrt(1 - sin * sin) * DetMath.Cos(longitude);
+                double radians = DetMath.Acos(Math.Max(-1, Math.Min(1, dot)));
+                double shock = .97 * DetMath.Exp(-.5 * radians * radians / (.13 * .13));
                 double retained = 1 - shock * (1 - .45 * WaterRefuge(env, i));
                 foreach (var lineage in bio.lineages)
                 {

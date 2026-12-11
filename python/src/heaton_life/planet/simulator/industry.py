@@ -6,6 +6,8 @@ import math
 from collections.abc import Sequence
 from contextlib import contextmanager
 
+from heaton_life.core import detmath
+
 from .adjustments import InterventionUnavailable
 from .crafts import (
     ElectricalPart,
@@ -326,8 +328,8 @@ class PlanetsIndustry:
             int((year - shop.last_work_year) / 1000000) if shop.last_work_year is not None else 1
         )
         shop.last_work_year = year
-        shop.hearth_capacity *= math.pow(0.96, elapsed)
-        shop.seasoned_fuel *= math.pow(0.9, elapsed)
+        shop.hearth_capacity *= detmath.pow(0.96, elapsed)
+        shop.seasoned_fuel *= detmath.pow(0.9, elapsed)
         if exposed_dry_ground and elapsed == 1:
             shop.seasoned_fuel += 0.65 * shop.green_fuel
         shop.green_fuel = 0

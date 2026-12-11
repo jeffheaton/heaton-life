@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from functools import lru_cache
 
+from heaton_life.core import detmath
+
 CONTINENTAL_PROFILE = "continental-v1"
 RIFT_PROFILE = "rift-seaway-v1"
 DRIFT_PROFILE = "plate-drift-v2"
@@ -56,7 +58,7 @@ def continental_relief(classic: list[float], bands: int, sectors: int, seed: int
         ring = math.sqrt(1 - y * y)
         for col in range(sectors):
             lon = 2 * math.pi * (col + 0.5) / sectors
-            x, z = ring * math.cos(lon), ring * math.sin(lon)
+            x, z = ring * detmath.cos(lon), ring * detmath.sin(lon)
             # Sample a rotated sphere in 3D, including across longitude zero and the poles.
             rx = (2 * x + 2 * y - z) / 3
             ry = (-2 * x + y - 2 * z) / 3
@@ -85,6 +87,6 @@ def continental_relief(classic: list[float], bands: int, sectors: int, seed: int
         variance += (height - mean) * (height - mean)
     width = math.sqrt(variance / len(heights))
     return [
-        _mix(base, 3.95 * math.tanh((h - mean) / width * 1.8 / 3.95), strength)
+        _mix(base, 3.95 * detmath.tanh((h - mean) / width * 1.8 / 3.95), strength)
         for base, h in zip(classic, heights)
     ]

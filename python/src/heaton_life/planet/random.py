@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+from heaton_life.core import detmath
+
 
 class Pcg32:
     mask = (1 << 64) - 1
@@ -26,4 +28,4 @@ class Pcg32:
         return (self.next_word() + 0.5) / 4294967296.0
 
     def wait(self, mean_years: int) -> int:
-        return max(1, math.ceil(-math.log(self.uniform()) * mean_years))
+        return max(1, math.ceil(-detmath.log(self.uniform()) * mean_years))

@@ -65,7 +65,7 @@ namespace HeatonLife.Planet
                 if (age >= ChicxulubForcing.ClearingYears) break;
                 opticalDepth += ChicxulubForcing.OpticalDepth(age, History[i].InitialOpticalDepth);
             }
-            return Math.Exp(-opticalDepth);
+            return DetMath.Exp(-opticalDepth);
         }
 
         internal double Cooling(double year)
@@ -77,7 +77,7 @@ namespace HeatonLife.Planet
                 if (age >= ChicxulubForcing.ClearingYears) break;
                 response += History[i].InitialOpticalDepth / 6 * ChicxulubForcing.ThermalResponse(age);
             }
-            return 25 * (1 - Math.Exp(-1.25 * response));
+            return 25 * (1 - DetMath.Exp(-1.25 * response));
         }
     }
 
@@ -161,21 +161,21 @@ namespace HeatonLife.Planet
         {
             // Primary microbial biomass also has a named partition. Update the two
             // accounts together so the following growth update cannot restore losses.
-            double wet = Math.Exp(-exposure * (blast ? .6 : .16));
+            double wet = DetMath.Exp(-exposure * (blast ? .6 : .16));
             if (microbes != null)
             {
                 double named = microbes.Bacteria.Stock + microbes.Archaea.Stock;
                 microbes.Bacteria.Stock *= wet;
-                microbes.Archaea.Stock *= Math.Exp(-exposure * (blast ? .4 : .035));
-                microbes.Protists.Stock *= Math.Exp(-exposure * (blast ? .7 : .22));
-                microbes.Fungi.Stock *= Math.Exp(-exposure * (blast ? .6 : .07));
+                microbes.Archaea.Stock *= DetMath.Exp(-exposure * (blast ? .4 : .035));
+                microbes.Protists.Stock *= DetMath.Exp(-exposure * (blast ? .7 : .22));
+                microbes.Fungi.Stock *= DetMath.Exp(-exposure * (blast ? .6 : .07));
                 microbes.Bacteria.Check(year); microbes.Archaea.Check(year);
                 microbes.Protists.Check(year); microbes.Fungi.Check(year);
                 microbe = named > 0 ? microbes.Bacteria.Stock + microbes.Archaea.Stock : microbe * wet;
             }
             else microbe *= wet;
             compartment *= wet;
-            double tissue = Math.Exp(-exposure * (blast ? .65 : .23));
+            double tissue = DetMath.Exp(-exposure * (blast ? .65 : .23));
             feeders *= tissue; supports *= tissue;
         }
 

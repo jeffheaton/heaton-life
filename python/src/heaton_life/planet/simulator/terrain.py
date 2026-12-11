@@ -4,6 +4,8 @@ import math
 
 import numpy as np
 
+from heaton_life.core import detmath
+
 from ..physics import PlanetConfig, _geometry, _surface_film_km
 from ..terrain import _noise
 
@@ -53,9 +55,9 @@ class PlanetsTerrain:
             0.0,
             _noise(
                 self.seed ^ 4493,
-                3.2 * ring * math.cos(lon),
+                3.2 * ring * detmath.cos(lon),
                 3.2 * y,
-                3.2 * ring * math.sin(lon),
+                3.2 * ring * detmath.sin(lon),
             )
             - 0.30,
         )

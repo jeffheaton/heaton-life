@@ -15,7 +15,7 @@ namespace HeatonLife.Planet
         {
             if (!ppm.HasValue) return 0;
             Validate(ppm.Value);
-            return 4 * Math.Log(ppm.Value / ReferencePpm) / Math.Log(2);
+            return 4 * DetMath.Log(ppm.Value / ReferencePpm) / DetMath.Log(2);
         }
 
         internal static void Validate(double ppm)
@@ -33,7 +33,7 @@ namespace HeatonLife.Planet
             Math.Min(1, Math.Max(0, (kelvin - 273.15) / 15)) * (1 - vaporFraction);
 
         internal static double RockReaction(double kelvin, double runoff) =>
-            runoff * Math.Exp(Math.Max(-3, Math.Min(1.5, (kelvin - 288) / 20)));
+            runoff * DetMath.Exp(Math.Max(-3, Math.Min(1.5, (kelvin - 288) / 20)));
 
         internal static double WetRockSink(double ppm, double landArea, double evaporatingOcean,
             double landReaction, double seaReaction, double waterKm)
@@ -43,7 +43,7 @@ namespace HeatonLife.Planet
             double rain = landArea > 0 ? Math.Min(1, .5 * evaporatingOcean / landArea) : 0;
             double reaction = (rain * landReaction + .06 * seaReaction) * Math.Min(1, waterKm / .1);
             const double referenceReaction = .27; // measured temperate reference grid at 280 ppm
-            return ReferenceFlux * Math.Pow(ppm / ReferencePpm, .35) * reaction / referenceReaction;
+            return ReferenceFlux * DetMath.Pow(ppm / ReferencePpm, .35) * reaction / referenceReaction;
         }
 
         internal static double Weathering(PlanetConfig config, Environment env, double ppm, bool calibrated = false)
@@ -81,10 +81,10 @@ namespace HeatonLife.Planet
                 if (liquidFraction <= 0) continue;
                 // Once rock is warm, wet land availability limits the removal rate.
                 double thermal = Math.Max(-3, Math.Min(0, (env.temperature_k[i] - 288) / 20));
-                activeRock += liquidFraction * Math.Exp(thermal);
+                activeRock += liquidFraction * DetMath.Exp(thermal);
             }
             double weatherable = activeRock / env.temperature_k.Length * rainSupply / ReferenceWeathering;
-            return ReferenceFlux * Math.Pow(ppm / ReferencePpm, .35) * weatherable;
+            return ReferenceFlux * DetMath.Pow(ppm / ReferencePpm, .35) * weatherable;
         }
 
         /// <summary>Integrate carbon over a fixed local climate and return the new concentration in modeled ppm.</summary>

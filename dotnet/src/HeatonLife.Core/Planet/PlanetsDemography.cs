@@ -132,7 +132,7 @@ namespace HeatonLife.Planet
                     species.Intelligent |= toolUsers.Contains(species.Id);
                     var residents = species.Residents;
                     int generation = species.Intelligent ? 25 : GenerationYears(species.Group);
-                    double memory = generation == 0 ? 0 : Math.Exp(-elapsed / (4.0 * generation));
+                    double memory = generation == 0 ? 0 : DetMath.Exp(-elapsed / (4.0 * generation));
                     long total = 0;
                     double totalStock = 0;
                     for (int i = 0; i < RegionCount; i++)

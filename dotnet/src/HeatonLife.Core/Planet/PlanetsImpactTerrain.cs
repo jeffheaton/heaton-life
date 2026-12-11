@@ -25,7 +25,7 @@ namespace HeatonLife.Planet
         {
             Kind = kind;
             Region = region;
-            LatitudeRadians = Math.Asin((2.0 * (region / sectors) + 1) / bands - 1);
+            LatitudeRadians = DetMath.Asin((2.0 * (region / sectors) + 1) / bands - 1);
             LongitudeRadians = 2 * Math.PI * (region % sectors + .5) / sectors;
             RadiusRadians = radius;
             ShapeKey = shapeKey;
@@ -42,15 +42,15 @@ namespace HeatonLife.Planet
         {
             // The Python reference's expression shapes, operation for operation.
             double deltaLon = longitudeRadians - LongitudeRadians;
-            double cosLat = Math.Cos(latitudeRadians), cosCenter = Math.Cos(LatitudeRadians);
-            double halfLat = Math.Sin((latitudeRadians - LatitudeRadians) / 2);
-            double halfLon = Math.Sin(deltaLon / 2);
+            double cosLat = DetMath.Cos(latitudeRadians), cosCenter = DetMath.Cos(LatitudeRadians);
+            double halfLat = DetMath.Sin((latitudeRadians - LatitudeRadians) / 2);
+            double halfLon = DetMath.Sin(deltaLon / 2);
             double halfChordSquared = halfLat * halfLat + cosCenter * cosLat * (halfLon * halfLon);
-            double distance = 2 * Math.Asin(Math.Sqrt(Math.Min(1.0, Math.Max(0.0, halfChordSquared))));
+            double distance = 2 * DetMath.Asin(Math.Sqrt(Math.Min(1.0, Math.Max(0.0, halfChordSquared))));
             if (distance >= OuterRadiusRadians) return 0;
-            double east = cosLat * Math.Sin(deltaLon);
-            double north = cosCenter * Math.Sin(latitudeRadians) - Math.Sin(LatitudeRadians) * cosLat * Math.Cos(deltaLon);
-            return ReliefKmAtDistance(distance, Math.Atan2(north, east));
+            double east = cosLat * DetMath.Sin(deltaLon);
+            double north = cosCenter * DetMath.Sin(latitudeRadians) - DetMath.Sin(LatitudeRadians) * cosLat * DetMath.Cos(deltaLon);
+            return ReliefKmAtDistance(distance, DetMath.Atan2(north, east));
         }
 
         /// <summary>Angular distance to the local crest at a bearing measured east toward north.</summary>
@@ -58,16 +58,16 @@ namespace HeatonLife.Planet
         {
             double a = bearingRadians;
             if (Kind == PlanetsCraterKind.VolcanicCaldera)
-                return RadiusRadians * (1 + .18 * Math.Cos(2 * a + p0) + .07 * Math.Sin(3 * a + p1) + .03 * Math.Cos(5 * a + p2));
-            return RadiusRadians * (1 + .10 * Math.Cos(2 * a + p0) + .08 * Math.Sin(3 * a + p1)
-                + .045 * Math.Cos(5 * a + p2) + .025 * Math.Sin(8 * a + p3));
+                return RadiusRadians * (1 + .18 * DetMath.Cos(2 * a + p0) + .07 * DetMath.Sin(3 * a + p1) + .03 * DetMath.Cos(5 * a + p2));
+            return RadiusRadians * (1 + .10 * DetMath.Cos(2 * a + p0) + .08 * DetMath.Sin(3 * a + p1)
+                + .045 * DetMath.Cos(5 * a + p2) + .025 * DetMath.Sin(8 * a + p3));
         }
 
         // Slumped sectors can lie below the old ground; the local waterline determines flooding.
         private double CrestHeightKm(double a) => Kind == PlanetsCraterKind.VolcanicCaldera
-            ? .06 + .09 * Math.Cos(2 * a + p2) + .05 * Math.Sin(3 * a + p3)
-            : .18 + .31 * Math.Cos(2 * a + p2) + .18 * Math.Sin(3 * a + p3)
-            + .12 * Math.Cos(5 * a + p1) + .06 * Math.Sin(9 * a + p0);
+            ? .06 + .09 * DetMath.Cos(2 * a + p2) + .05 * DetMath.Sin(3 * a + p3)
+            : .18 + .31 * DetMath.Cos(2 * a + p2) + .18 * DetMath.Sin(3 * a + p3)
+            + .12 * DetMath.Cos(5 * a + p1) + .06 * DetMath.Sin(9 * a + p0);
 
         /// <summary>Relief along the transect due east of the strike.</summary>
         public double ReliefKmAtDistance(double distanceRadians) => ReliefKmAtDistance(distanceRadians, 0);
@@ -103,13 +103,13 @@ namespace HeatonLife.Planet
         internal void AccumulateCellMeans(Dictionary<int, double> means, int bands, int sectors)
         {
             const int rings = 24, directions = 96;
-            double sinLat = Math.Sin(LatitudeRadians), cosLat = Math.Cos(LatitudeRadians);
+            double sinLat = DetMath.Sin(LatitudeRadians), cosLat = DetMath.Cos(LatitudeRadians);
             var shape = new (double Radius, double Crest, double North, double East)[directions];
             for (int spoke = 0; spoke < directions; spoke++)
             {
                 // The Python reference's expression shapes, operation for operation.
                 double a = 2 * Math.PI * (spoke + .5) / directions;
-                shape[spoke] = (RimRadiusAtBearing(a), CrestHeightKm(a), Math.Sin(a), Math.Cos(a));
+                shape[spoke] = (RimRadiusAtBearing(a), CrestHeightKm(a), DetMath.Sin(a), DetMath.Cos(a));
             }
             for (int ring = 0; ring < rings; ring++)
             {
@@ -117,11 +117,11 @@ namespace HeatonLife.Planet
                 {
                     double edge = spoke.Radius * OuterRadiusFactor;
                     double inner = edge * ring / rings, outer = edge * (ring + 1) / rings;
-                    double angle = (inner + outer) / 2, cosAngle = Math.Cos(angle), sinAngle = Math.Sin(angle);
-                    double share = (Math.Cos(inner) - Math.Cos(outer)) * (bands * sectors) / (2 * directions);
+                    double angle = (inner + outer) / 2, cosAngle = DetMath.Cos(angle), sinAngle = DetMath.Sin(angle);
+                    double share = (DetMath.Cos(inner) - DetMath.Cos(outer)) * (bands * sectors) / (2 * directions);
                     double contribution = share * RadialReliefKm(angle / spoke.Radius, spoke.Crest);
                     double y = sinLat * cosAngle + cosLat * sinAngle * spoke.North;
-                    double lon = LongitudeRadians + Math.Atan2(sinAngle * spoke.East, cosLat * cosAngle - sinLat * sinAngle * spoke.North);
+                    double lon = LongitudeRadians + DetMath.Atan2(sinAngle * spoke.East, cosLat * cosAngle - sinLat * sinAngle * spoke.North);
                     // Python's floor modulo: the remainder takes the divisor's sign.
                     lon = FloorMod(lon, 2 * Math.PI);
                     int row = Math.Min(bands - 1, Math.Max(0, (int)((y + 1) * bands / 2)));
@@ -159,7 +159,7 @@ namespace HeatonLife.Planet
         internal void ExcavateCrater(int region, double inventory, PlanetsCraterKind kind)
         {
             double nominalRadiusKm = kind == PlanetsCraterKind.VolcanicCaldera ? 18 : 90;
-            double radius = Math.Min(Math.PI / 4, nominalRadiusKm / (6371 * Math.Pow(planetMassEarth, 1.0 / 3)));
+            double radius = Math.Min(Math.PI / 4, nominalRadiusKm / (6371 * DetMath.Pow(planetMassEarth, 1.0 / 3)));
             ulong key = ((ulong)(uint)impactTerrainSeed << 32) | (uint)region;
             var crater = new PlanetsImpactCrater(region, RegionCount / Sectors, Sectors, radius, key, kind);
             if (earthworks != null) RestoreNaturalHeights();

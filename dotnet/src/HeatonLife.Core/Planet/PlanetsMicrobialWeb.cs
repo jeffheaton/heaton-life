@@ -50,7 +50,7 @@ namespace HeatonLife.Planet
             decomposerWait = Draw();
         }
 
-        private double Draw() => -Math.Log(random.Uniform());
+        private double Draw() => -DetMath.Log(random.Uniform());
 
         internal void Start(long year, double surfaceShare)
         {

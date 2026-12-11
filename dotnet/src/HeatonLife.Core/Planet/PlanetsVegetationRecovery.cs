@@ -71,8 +71,8 @@ namespace HeatonLife.Planet
             double grown;
             if (stock < quarter)
             {
-                double reachQuarter = Math.Log(quarter / stock) / cell.Rate;
-                grown = years < reachQuarter ? stock * Math.Exp(cell.Rate * years) :
+                double reachQuarter = DetMath.Log(quarter / stock) / cell.Rate;
+                grown = years < reachQuarter ? stock * DetMath.Exp(cell.Rate * years) :
                     quarter * (1 + cell.Rate * (years - reachQuarter));
             }
             else grown = stock + quarter * cell.Rate * years;

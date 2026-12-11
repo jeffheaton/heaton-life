@@ -14,6 +14,8 @@ from typing import Any
 
 import numpy as np
 
+from heaton_life.core import detmath
+
 from . import carbon
 from . import ecology2a as eco
 from .physics import PlanetConfig, moon_events, neighbors, validate
@@ -138,7 +140,7 @@ class Phase2aReference:
         self.steps = self.rejected = 0
         self.ceiling = self.nominal = 0.5 if half_resolution else 1.0
         self.rng = [Pcg32(config.seed, seq) for seq in range(31, 35)]
-        self.residual = np.array([-math.log(r.uniform()) for r in self.rng])
+        self.residual = np.array([-detmath.log(r.uniform()) for r in self.rng])
         self.exposures = np.zeros(4)
         self.first_myr = [-1.0] * 5
         self.events: list[tuple[float, str, int, int, int, float]] = []
@@ -268,9 +270,7 @@ class Phase2aReference:
                 )
         return float(earliest), target
 
-    def _side_changed(
-        self, a: eco.Stocks, b: eco.Stocks, r: eco.Rates, z: eco.Rates
-    ) -> bool:
+    def _side_changed(self, a: eco.Stocks, b: eco.Stocks, r: eco.Rates, z: eco.Rates) -> bool:
         def switched(x: Any, y: Any, t: float) -> bool:
             return bool(np.any((x >= t) != (y >= t)))
 
@@ -552,18 +552,18 @@ class Phase2aReference:
         self._record("impact" if impact else "volcanic", epicenter, amount=severity)
 
         def latitude(grid_row: int) -> float:
-            return math.asin(-1 + (2 * grid_row + 1) / cfg.bands)
+            return detmath.asin(-1 + (2 * grid_row + 1) / cfg.bands)
 
         row, col = divmod(epicenter, cfg.sectors)
         lat = latitude(row)
         for i in range(len(s.nutrient)):
             rr, cc = divmod(i, cfg.sectors)
             p = latitude(rr)
-            cos = math.sin(p) * math.sin(lat) + math.cos(p) * math.cos(lat) * math.cos(
-                (cc - col) * 2 * math.pi / cfg.sectors
-            )
-            distance = 0 if i == epicenter else math.acos(max(-1, min(1, cos)))
-            damage = severity * max(0.0, 1 - distance / math.acos(1 - 2 * 0.015))
+            cos = detmath.sin(p) * detmath.sin(lat) + detmath.cos(p) * detmath.cos(
+                lat
+            ) * detmath.cos((cc - col) * 2 * math.pi / cfg.sectors)
+            distance = 0 if i == epicenter else detmath.acos(max(-1, min(1, cos)))
+            damage = severity * max(0.0, 1 - distance / detmath.acos(1 - 2 * 0.015))
             if damage == 0:
                 continue
             for t, b in sorted(s.biomass.items()):
@@ -689,14 +689,16 @@ class Phase2aReference:
             ):
                 r = self._rates(self.anchor, self.time)
                 self._fire(channel, r)
-                self.residual[channel] = -math.log(self.rng[channel].uniform())
+                self.residual[channel] = -detmath.log(self.rng[channel].uniform())
                 self._cull()
                 r = self._rates(self.anchor, self.time)
                 self._first(r)
         if tuple(sorted(self.anchor.biomass)) != r.traits:
             r = self._rates(self.anchor, self.time)
         self._food(r)
-        mass = self.anchor.nutrient + self.anchor.debris + ordered_sum(self.anchor.biomass.values(), 0)
+        mass = (
+            self.anchor.nutrient + self.anchor.debris + ordered_sum(self.anchor.biomass.values(), 0)
+        )
         if not np.all(np.isfinite(mass)) or abs(float(np.mean(mass)) - eco.K) > 1e-9 * eco.K:
             raise ArithmeticError("Reference material budget failed")
 

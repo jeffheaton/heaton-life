@@ -3,7 +3,7 @@
   "seed": 58105,
   "opening_year": 3900000000,
   "abs_tol": 1e-08,
-  "reference_model": "planets-coastal/28",
+  "reference_model": "planets-coastal/29",
   "reference_unity_core_sha256": "10351b117947132ffd756bf4e4f85c7d487acb6f0e809082161ec4acaadd9d02",
   "samples": [
     {

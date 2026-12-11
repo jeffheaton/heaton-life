@@ -6,7 +6,9 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import TypedDict, cast
+from typing import TypedDict
+
+from heaton_life.core import detmath
 
 from .summation import ordered_sum
 from .terrain import CONTINENTAL_PROFILE, DRIFT_PROFILES, RIFT_PROFILE, continental_relief
@@ -173,9 +175,11 @@ def _bounded(name: str, value: object, low: float, high: float, integer: bool = 
 
 def _outer_radius(config: PlanetConfig) -> float:
     hill_km = (
-        config.orbit_au * AU_KM * (GM_EARTH / (3 * GM_SUN * config.stellar_mass_solar)) ** (1 / 3)
+        config.orbit_au
+        * AU_KM
+        * detmath.pow(GM_EARTH / (3 * GM_SUN * config.stellar_mass_solar), 1 / 3)
     )
-    return cast(float, 0.49 * hill_km / EARTH_RADIUS_KM)
+    return 0.49 * hill_km / EARTH_RADIUS_KM
 
 
 def validate(config: PlanetConfig) -> None:
@@ -220,11 +224,16 @@ def validate(config: PlanetConfig) -> None:
                         or not valid_survey_capabilities(t.society_capabilities)
                     )
                     or t.regional_individuals is not None
-                    and (not isinstance(t.regional_individuals, list)
-                         or len(t.regional_individuals) != config.bands * config.sectors
-                         or any(type(x) not in (int, float) or not math.isfinite(x) or x < 0 for x in t.regional_individuals)
-                         or type(t.individuals) not in (int, float)
-                         or abs(ordered_sum(t.regional_individuals) - t.individuals) > .001)
+                    and (
+                        not isinstance(t.regional_individuals, list)
+                        or len(t.regional_individuals) != config.bands * config.sectors
+                        or any(
+                            type(x) not in (int, float) or not math.isfinite(x) or x < 0
+                            for x in t.regional_individuals
+                        )
+                        or type(t.individuals) not in (int, float)
+                        or abs(ordered_sum(t.regional_individuals) - t.individuals) > 0.001
+                    )
                     or t.habit not in ("any", "land", "shore", "marine")
                     or type(t.weight) not in (int, float)
                     or not math.isfinite(t.weight)
@@ -256,7 +265,9 @@ def validate(config: PlanetConfig) -> None:
                         or len(set(names)) != len(names)
                         or not isinstance(members, list)
                         or len(members) != config.bands * config.sectors
-                        or any(type(tag) is not int or not 0 <= tag <= len(names) for tag in members)
+                        or any(
+                            type(tag) is not int or not 0 <= tag <= len(names) for tag in members
+                        )
                     ):
                         raise ValueError("invalid regional civilization affiliations")
                 if t.regional_society_populations is not None:
@@ -340,7 +351,7 @@ def _loss(config: PlanetConfig, moon: MoonConfig) -> tuple[int, str, str] | None
     boundary = INNER_RADIUS if speed < 0 else _outer_radius(config)
     # Compare the required travel with the available time before dividing.
     # Tiny nonzero speeds may put the physical crossing outside float/integer range.
-    travel = moon.orbit_radii * ((boundary / moon.orbit_radii) ** 6.5 - 1) / 6.5
+    travel = moon.orbit_radii * (detmath.pow(boundary / moon.orbit_radii, 6.5) - 1) / 6.5
     if abs(travel) > abs(speed) * ((MAX_AGE - moon.arrival_year) / 1e6):
         return None
     lifetime_years = max(1, math.ceil(travel / speed * 1e6))
@@ -361,7 +372,7 @@ def moon_events(config: PlanetConfig) -> list[tuple[int, str, str]]:
 
 
 def _period_days(distance_km: float, gm: float) -> float:
-    return 2 * math.pi * math.sqrt(distance_km**3 / gm) / 86400
+    return 2 * math.pi * math.sqrt(detmath.pow(distance_km, 3) / gm) / 86400
 
 
 def _satellites(config: PlanetConfig, age: int, planet_period: float) -> list[MoonState]:
@@ -374,10 +385,10 @@ def _satellites(config: PlanetConfig, age: int, planet_period: float) -> list[Mo
             continue
         elapsed_myr = (age - moon.arrival_year) / 1e6
         ratio = 1 + 6.5 * moon.drift_radii_per_myr * elapsed_myr / moon.orbit_radii
-        radius = moon.orbit_radii * ratio ** (1 / 6.5)
+        radius = moon.orbit_radii * detmath.pow(ratio, 1 / 6.5)
         sidereal = _period_days(radius * EARTH_RADIUS_KM, GM_EARTH + moon.mass_lunar * GM_MOON)
         synodic = 1 / (1 / sidereal - 1 / planet_period)
-        tide = moon.mass_lunar * (REFERENCE_MOON_RADIUS / radius) ** 3
+        tide = moon.mass_lunar * detmath.pow(REFERENCE_MOON_RADIUS / radius, 3)
         bodies.append(MoonState(moon.moon_id, radius, sidereal, synodic, synodic / 2, tide))
     return bodies
 
@@ -392,25 +403,24 @@ def _geometry(
 ) -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ...]]:
     # Start with the classic long-wavelength surface at each region center.
     if surveyed is not None:
-        mean_p2 = -0.5 / bands**2
+        mean_p2 = -0.5 / (bands * bands)
+        rows = [(2 * row + 1) / bands - 1 for row in range(bands)]
         surveyed_weights = tuple(
-            1 - 0.42 * ((3 * ((2 * row + 1) / bands - 1) ** 2 - 1) / 2 - mean_p2)
-            for row in range(bands)
-            for _ in range(sectors)
+            1 - 0.42 * ((3 * y * y - 1) / 2 - mean_p2) for y in rows for _ in range(sectors)
         )
         return surveyed, surveyed_weights, tuple(sorted(surveyed))
     phase = 2 * math.pi * ((seed * 2654435761 % 2**32) / 2**32)
     heights, weights = [], []
-    mean_p2 = -0.5 / bands**2
+    mean_p2 = -0.5 / (bands * bands)
     for row in range(bands):
         y = (2 * row + 1) / bands - 1  # sin(latitude)
         ring = math.sqrt(1 - y * y)
         for col in range(sectors):
             lon = 2 * math.pi * (col + 0.5) / sectors
             z = (
-                1.6 * ring * math.cos(lon + phase)
-                + 0.9 * ring * ring * math.sin(2 * lon - phase)
-                + 1.1 * y * ring * math.cos(lon - 2 * phase)
+                1.6 * ring * detmath.cos(lon + phase)
+                + 0.9 * ring * ring * detmath.sin(2 * lon - phase)
+                + 1.1 * y * ring * detmath.cos(lon - 2 * phase)
                 + 0.8 * (3 * y * y - 1)
             )
             heights.append(z)
@@ -459,7 +469,10 @@ def _sample_orbit(config: PlanetConfig, age_years: int) -> tuple[float, list[Moo
     )
     moons = _satellites(config, age_years, planet_period)
     solar_tide = (
-        GM_SUN / GM_MOON * config.stellar_mass_solar * (384_400 / (config.orbit_au * AU_KM)) ** 3
+        GM_SUN
+        / GM_MOON
+        * config.stellar_mass_solar
+        * detmath.pow(384_400 / (config.orbit_au * AU_KM), 3)
     )
     tide = solar_tide + ordered_sum(m.tide_lunar for m in moons)
     return planet_period, moons, tide
@@ -500,15 +513,15 @@ def forcing(
     if len(cover) != len(heights) or any(not 0 <= c <= 1 for c in cover):
         raise ValueError("cover requires one fraction in [0, 1] per region")
     planet_period, moons, tide = _sample_orbit(config, absolute_age_years)
-    stellar = config.stellar_luminosity_solar / config.orbit_au**2
+    stellar = config.stellar_luminosity_solar / (config.orbit_au * config.orbit_au)
     light = [stellar * w for w in weights]
     absorbed = [(1361 / 4) * q * (0.70 + 0.09 * c) for q, c in zip(light, cover)]
     mean_q = ordered_sum(absorbed) / len(absorbed)
-    formation_heat = config.formation_heat_k * math.exp(-absolute_age_years / 8e6)
+    formation_heat = config.formation_heat_k * detmath.exp(-absolute_age_years / 8e6)
     temperature, wet, mixing, ice, vapor = [], [], [], [], []
     for h, d, q in zip(heights, depths, absorbed):
         t = (
-            ((0.55 * q + 0.45 * mean_q) / SIGMA) ** 0.25
+            detmath.pow((0.55 * q + 0.45 * mean_q) / SIGMA, 0.25)
             + (config.opening.greenhouse_k if config.opening else 33)
             + co2_warming_k
             + formation_heat

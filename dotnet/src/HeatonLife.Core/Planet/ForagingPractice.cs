@@ -75,7 +75,7 @@ namespace HeatonLife.Planet
         {
             var population = lin.species!.population!;
             var before = (double[])skill.Clone();
-            double forgetting = Math.Exp(-years / 6000.0);
+            double forgetting = DetMath.Exp(-years / 6000.0);
             bool exchange = variant != "no_exchange" && variant != "two_uses_no_exchange";
             for (int cell = 0; cell < before.Length; cell++)
             {
@@ -103,7 +103,7 @@ namespace HeatonLife.Planet
                 if (rate <= 0) continue;
                 double demand = CityNutrition.Demand(lin, cell);
                 double contact = people / (people + 100) * (demand > 0 ? Math.Min(1, supply / demand) : 1);
-                skill[cell] = 1 - (1 - before[cell]) * Math.Exp(-years * contact * rate);
+                skill[cell] = 1 - (1 - before[cell]) * DetMath.Exp(-years * contact * rate);
                 if (recordPractice && learned_year[cell] < 0 && skill[cell] >= .5)
                 {
                     learned_year[cell] = endYear;
