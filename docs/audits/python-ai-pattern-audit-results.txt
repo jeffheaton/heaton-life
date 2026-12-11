@@ -1,0 +1,36 @@
+hot lifelike: {'generation_after_edit': 0, 'init_after_step': 'array', 'reset_errors': ["params with init='array' cannot be reconstructed; pass the array to LifeLike(init=...)"]}
+hot elementary: {'generation_after_edit': 0, 'init_after_step': 'array', 'reset_errors': ["params with init='array' need the tape: Elementary(init=...)"]}
+hot cyclic: {'generation_after_edit': 0, 'init_after_step': 'array', 'reset_errors': ["params with init='array' need the array: Cyclic(init=...)"]}
+hot wireworld: {'generation_after_edit': 0, 'init_after_step': 'array', 'reset_errors': ["params with init='array' need the array: Wireworld(init=...)"]}
+hot mergelife: {'generation_after_edit': 0, 'init_after_step': 'array', 'reset_errors': ["params with init='array' need the array: MergeLife(init=...)"]}
+hot grayscott: {'generation_after_edit': 0, 'init_after_step': 'array', 'reset_errors': ["params with init='array' need the array: GrayScott(init=...)"]}
+hot lenia-classic: {'generation_after_edit': 0, 'init_after_step': 'array', 'reset_errors': ["params with init='array' need the array: ClassicLenia(init=...)"]}
+hot lenia-asymptotic: {'generation_after_edit': 0, 'init_after_step': 'array', 'reset_errors': ["params with init='array' need the array: AsymptoticLenia(init=...)"]}
+hot lenia-flow: {'generation_after_edit': 0, 'init_after_step': 'array', 'reset_errors': ["params with init='array' need the array: FlowLenia(init=...)"]}
+hot boids: {'generation_after_edit': 0, 'init_after_step': 'array', 'reset_errors': ["params with init='array' need the array: Boids(init=...)"]}
+pending_without_acks: 6
+invalid_boundary_equals_dead: True
+cyclic_missing_target_count: None
+cyclic_zero_states: [0]
+newton_zero_iterations: [-1]
+radius_one_render_finite: True
+NaN_center_counts: [-1]
+fps_zero_error: ZeroDivisionError
+inverted_speed_limits_actual: [1.6666666666666667, 1.6666666666666663]
+3d_heading_degrees: {'canvas': 0.0, 'correct': 90.0}
+frame_changes_autozoom_trajectory: True
+batched_autozoom_differs: True
+fractal_reset_restores_initial_params: False
+standard_soup_preset_mu: 0.8
+JPEG_accepted_by_PNG_decoder: (2, 2, 3)
+16bit_PNG_accepted_and_truncated: [[[18, 86, 154]]]
+evolver_budget_3: {'seed': 0, 'evals': 4}
+objective_midpoint_weight10: -10.0
+clock_period_vs_perimeter: (40, 44)
+flow_frame_max: 2.1716744763076017
+snapshot_error: FileNotFoundError
+lazy_render_escapes_error_signal: {'exception': 'ValueError', 'errors': []}
+escape_radius_one_smooth: [-inf]
+negative_step: {'generation': -1, 'state_unchanged': True}
+cached_orbit_is_mutable: (123+0j)
+paint_failure_error_signals: []
