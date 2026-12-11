@@ -11,6 +11,7 @@ from .physics import MoonConfig, PlanetConfig, RegionalOpening, SpeciesTemplate
 from .simulator import (
     PlanetsBiosphereSample,
     PlanetsCivilization,
+    PlanetsCivilizationResidents,
     PlanetsCivilWaterTransfer,
     PlanetsClimateEvent,
     PlanetsClimateSample,
@@ -73,6 +74,7 @@ __all__ = [
     "PlanetsBiosphereSample",
     "PlanetsCivilWaterTransfer",
     "PlanetsCivilization",
+    "PlanetsCivilizationResidents",
     "PlanetsClimateEvent",
     "PlanetsClimateSample",
     "PlanetsConflictEvent",

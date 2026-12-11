@@ -79,6 +79,7 @@ namespace HeatonLife.Tests
                 var humans = config.opening!.species!.Single(s => s.name == "Humans");
                 int region = 5665;
                 var counts = humans.regional_individuals!;
+                humans.regional_society_populations = humans.regional_society_populations!.Where(p => p.region != region).ToArray();
                 var residents = sample.GetProperty("residents").GetInt64();
                 humans.individuals += residents - counts[region];
                 counts[region] = residents;
@@ -104,6 +105,7 @@ namespace HeatonLife.Tests
             var config = starter.Config;
             var humans = config.opening!.species!.Single(s => s.name == "Humans");
             var counts = humans.regional_individuals!;
+            humans.regional_society_populations = humans.regional_society_populations!.Where(p => p.region != region).ToArray();
             humans.individuals += 1 - counts[region];
             counts[region] = 1;
             var session = PlanetsSession.Create(config, starter.Seed);

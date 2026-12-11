@@ -6,7 +6,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import cast
+from typing import TypedDict, cast
 
 from .terrain import CONTINENTAL_PROFILE, DRIFT_PROFILES, RIFT_PROFILE, continental_relief
 
@@ -31,6 +31,14 @@ class MoonConfig:
     drift_radii_per_myr: float = 0.0
 
 
+class SurveyedCivicPopulation(TypedDict):
+    """Residents outside their settlement's governing civilization."""
+
+    region: int
+    society: int
+    individuals: int
+
+
 @dataclass
 class SpeciesTemplate:
     """Starting observations for one modeled species in a regional opening."""
@@ -48,6 +56,41 @@ class SpeciesTemplate:
     opening_distribution: str | None = None
     society_names: list[str] | None = None
     regional_societies: list[int] | None = None
+    regional_society_populations: list[SurveyedCivicPopulation] | None = None
+
+
+def _validate_civic_counts(t: SpeciesTemplate) -> None:
+    if (
+        not isinstance(t.regional_society_populations, list)
+        or t.regional_individuals is None
+        or t.regional_societies is None
+        or t.society_names is None
+    ):
+        raise ValueError("surveyed civic counts need regional populations and affiliations")
+    used: set[tuple[int, int]] = set()
+    remaining: dict[int, int] = {}
+    for row in t.regional_society_populations:
+        if not isinstance(row, dict) or set(row) != {"region", "society", "individuals"}:
+            raise ValueError("invalid regional civic count")
+        i, tag, count = row["region"], row["society"], row["individuals"]
+        if (
+            any(type(v) is not int for v in (i, tag, count))
+            or not 0 <= i < len(t.regional_societies)
+            or not 1 <= tag <= len(t.society_names)
+            or t.regional_societies[i] in (0, tag)
+            or count <= 0
+            or (i, tag) in used
+        ):
+            raise ValueError("invalid regional civic count")
+        surveyed = t.regional_individuals[i]
+        if (
+            surveyed != int(surveyed)
+            or surveyed >= 2**63
+            or count >= remaining.get(i, int(surveyed))
+        ):
+            raise ValueError("invalid regional civic population total")
+        used.add((i, tag))
+        remaining[i] = remaining.get(i, int(surveyed)) - count
 
 
 @dataclass
@@ -215,6 +258,8 @@ def validate(config: PlanetConfig) -> None:
                         or any(type(tag) is not int or not 0 <= tag <= len(names) for tag in members)
                     ):
                         raise ValueError("invalid regional civilization affiliations")
+                if t.regional_society_populations is not None:
+                    _validate_civic_counts(t)
             if len({(t.group, t.name) for t in opening.species}) != len(opening.species):
                 raise ValueError("each opening species requires a distinct name within its group")
         for name in (

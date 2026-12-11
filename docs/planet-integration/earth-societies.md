@@ -1,20 +1,30 @@
 # Modern Earth settlement affiliations
 
-The six labels are starting groups for the simulator. They use geographic statistical areas as a reproducible way to initialize the 2026 scenario. Membership belongs to each settlement. All residents in this survey still belong to the existing Humans species.
+Modern Earth starts with six civilizations and one intelligent species, Humans. A settlement has one governing civilization. Its residents can belong to several civilizations, particularly where one simulation region contains a border or counts people from nearby islands or coasts.
 
-| Affiliation | UN M49 regions combined | Inhabited cells | 2026 opening residents |
-|---|---|---:|---:|
-| Americas | Americas (019) | 642 | 1,081,413,314 |
-| Europe | Europe (150) | 391 | 789,784,120 |
-| Africa | Africa (002) | 475 | 1,443,343,237 |
-| West & Central Asia | Western Asia (145) and Central Asia (143) | 132 | 382,807,476 |
-| South Asia | Southern Asia (034) | 115 | 2,096,605,828 |
-| East Asia & Pacific | Eastern Asia (030), South-eastern Asia (035), and Oceania (009) | 412 | 2,506,724,421 |
-| **Total** | | **2,167** | **8,300,678,396** |
+| Civilization | UN M49 regions combined | Settlements governed | Regions with affiliated residents | Affiliated residents in 2026 |
+|---|---|---:|---:|---:|
+| Americas | Americas (019) | 642 | 643 | 1,081,413,441 |
+| Europe | Europe (150) | 391 | 421 | 789,761,448 |
+| Africa | Africa (002) | 477 | 483 | 1,444,132,879 |
+| West & Central Asia | Western Asia (145) and Central Asia (143) | 130 | 174 | 384,704,623 |
+| South Asia | Southern Asia (034) | 115 | 139 | 2,095,293,964 |
+| East Asia & Pacific | Eastern Asia (030), South-eastern Asia (035), and Oceania (009) | 412 | 441 | 2,505,372,041 |
+| **World** | | **2,167** | **2,167 distinct regions** | **8,300,678,396** |
 
-The original Modern Earth survey placed people using the European Commission's GHS-POP 2020 grid and set the overall population to the starter's 2026 headcount. This assignment retains the same cell populations and centers. The builder intersects population raster pixels with land mapped at 1:10 million, assigning the person-weighted plurality in each inhabited cell after coastal redistribution. One simulation cell can straddle two geographic regions. Such a cell has one affiliation for its whole settlement. The table therefore counts people in the resulting game settlements.
+The census uses the European Commission’s GHS-POP 2020 population grid, scaled to the starter’s 2026 headcount. The source associates each populated pixel with its geographic group using Natural Earth map units and the UN M49 classification. Territories with their own ISO code use that code, including Greenland. Other map units use Natural Earth’s UN region and subregion. Where the two source coastlines differ, the nearest mapped shoreline vertex supplies the group for that pixel. This affects 74,618,154 of 7,840,952,947 source residents (0.95%).
 
-Natural Earth map units identify territories such as Greenland separately. Each unit with a recognized ISO code uses the UN geographic group. A map unit without a matching code uses Natural Earth's own UN region and subregion attributes. Resident pixels outside all mapped polygons are assigned to the closest mapped shoreline vertex in spherical distance: 74,618,154 out of 7,840,952,947 source residents (0.95%). To reproduce the starter's sub-grid island and coastal treatment, population in a simulation ocean cell moves to the nearest represented land cell within 350 km; more distant ocean cells are excluded. The builder picks the most populous affiliation only after these contributions are added. In the event of an exact tie the first affiliation in the table wins. Uninhabited cells have no affiliation.
+The builder keeps two counts for each affiliation. The first covers only source pixels physically within the region. The second adds residents from nearby simulation-ocean regions to the nearest represented land region if its center falls within 350 km, following the original starter census. More distant simulation-ocean regions contribute no counts. Each inhabited settlement retains its existing total. The affiliation with the most local survey evidence among groups with at least one resident governs the settlement. When the region has no such local evidence, its largest contributing affiliation governs. A tie goes to the first affiliation in the table.
+
+The builder distributes the existing integer headcount in proportion to the pooled counts. It first takes each group’s whole-number share, then assigns the remaining people in order of largest fractional remainder. Ties follow the same table order. This preserves all 8,192 regional totals, including 6,025 uninhabited regions. Of the 2,167 inhabited regions, 130 contain residents of two civilizations and two contain residents of three.
+
+| Region | Governing civilization | Residents by affiliation |
+|---:|---|---|
+| 6011 · Atlantic coast near Laayoune | Africa | 424,317 Africa and 440,220 Europe |
+| 5516 · Nubian Desert | Africa | 242,906 Africa and 5,450,301 West & Central Asia |
+| 6793 · Eastern Balkans and Turkish Thrace | Europe | 2,626,145 Europe and 11,193,102 West & Central Asia |
+
+The shared starter catalog stores each governing tag in `regional_societies`. The optional `regional_society_populations` list contains 134 records for the other affiliations. Each record stores a zero-based `region`, a one-based `society` tag, and a positive integer `individuals` headcount. Records are ordered by region then tag. Subtracting their headcounts from `regional_individuals[region]` yields the governing civilization’s population there. For a region without any records, its governing civilization accounts for the entire headcount.
 
 ## Rebuilding
 

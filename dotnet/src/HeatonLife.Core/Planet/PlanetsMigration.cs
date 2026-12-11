@@ -192,6 +192,7 @@ namespace HeatonLife.Planet
             var species = slot.Species.Find(s => s.Id == from.SpeciesId)!;
             var census = species.Residents!;
             long targetBefore = census[target];
+            from.MoveCivicResidents(to, residents, targetBefore, count);
             double share = (double)count / residents;
             double sourceFood = from.HouseholdFood, targetFood = to.HouseholdFood;
             double siteMass = from.Stock * share, carried = siteMass * sourceFood;

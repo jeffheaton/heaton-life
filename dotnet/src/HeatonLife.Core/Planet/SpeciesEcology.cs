@@ -4,6 +4,14 @@ using System.Linq;
 
 namespace HeatonLife.Planet
 {
+    /// <summary>Measured residents in a region who belong to a civilization other than its governing society.</summary>
+    public sealed class SurveyedCivicPopulation
+    {
+        public int region, society;
+        public long individuals;
+        internal SurveyedCivicPopulation Copy() => (SurveyedCivicPopulation)MemberwiseClone();
+    }
+
     /// <summary>A representative species in a regional opening. The stock selects an existing material reservoir.</summary>
     public sealed class SpeciesTemplate
     {
@@ -15,6 +23,7 @@ namespace HeatonLife.Planet
         public string[]? society_capabilities;
         public string[]? society_names;
         public int[]? regional_societies;
+        public SurveyedCivicPopulation[]? regional_society_populations;
         public double[]? regional_individuals;
         public string? opening_distribution;
         internal SpeciesTemplate Copy()
@@ -23,6 +32,7 @@ namespace HeatonLife.Planet
             copy.society_capabilities = (string[]?)society_capabilities?.Clone();
             copy.society_names = (string[]?)society_names?.Clone();
             copy.regional_societies = (int[]?)regional_societies?.Clone();
+            copy.regional_society_populations = regional_society_populations?.Select(p => p.Copy()).ToArray();
             copy.regional_individuals = (double[]?)regional_individuals?.Clone();
             return copy;
         }
@@ -32,6 +42,10 @@ namespace HeatonLife.Planet
             (society_capabilities == null || b.society_capabilities == null ? society_capabilities == b.society_capabilities : society_capabilities.SequenceEqual(b.society_capabilities)) &&
             (society_names == null || b.society_names == null ? society_names == b.society_names : society_names.SequenceEqual(b.society_names)) &&
             (regional_societies == null || b.regional_societies == null ? regional_societies == b.regional_societies : regional_societies.SequenceEqual(b.regional_societies)) &&
+            (regional_society_populations == null || b.regional_society_populations == null
+                ? regional_society_populations == b.regional_society_populations
+                : regional_society_populations.Select(p => (p.region, p.society, p.individuals)).SequenceEqual(
+                    b.regional_society_populations.Select(p => (p.region, p.society, p.individuals)))) &&
             (regional_individuals == null || b.regional_individuals == null ? regional_individuals == b.regional_individuals : regional_individuals.SequenceEqual(b.regional_individuals));
     }
 

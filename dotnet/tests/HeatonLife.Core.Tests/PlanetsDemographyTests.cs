@@ -68,6 +68,7 @@ namespace HeatonLife.Tests
             humans.society = null;
             humans.society_names = null;
             humans.regional_societies = null;
+            humans.regional_society_populations = null;
             humans.society_capabilities = null;
             var session = PlanetsSession.Create(config, starter.Seed);
             Assert.Equal(1, session.Snapshot().IntelligentPopulation);

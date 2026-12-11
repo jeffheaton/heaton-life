@@ -51,12 +51,12 @@
     {
       "region": 5516,
       "opening_population": 5693207,
-      "closing_population": 4381502,
-      "departed": 34187,
+      "closing_population": 5073417,
+      "departed": 0,
       "arrived": 0,
-      "food_deaths": 661351,
-      "water_deaths": 631390,
-      "background_net": 15223,
+      "food_deaths": 89580,
+      "water_deaths": 528820,
+      "background_net": -1390,
       "observations": [
         {
           "year": 0,
@@ -68,79 +68,30 @@
         },
         {
           "year": 2,
-          "inhabitants": 5086969
+          "inhabitants": 5196013
         },
         {
           "year": 3,
-          "inhabitants": 5065984
+          "inhabitants": 5202182
         },
         {
           "year": 4,
-          "inhabitants": 5069136
+          "inhabitants": 5204580
         },
         {
           "year": 9,
-          "inhabitants": 4933075
+          "inhabitants": 5137086
         },
         {
           "year": 10,
-          "inhabitants": 4876544
+          "inhabitants": 5122529
         },
         {
           "year": 40,
-          "inhabitants": 4381502
+          "inhabitants": 5073417
         }
       ],
-      "receipts": [
-        {
-          "year": 2,
-          "first_need_year": 1,
-          "from_region": 5516,
-          "to_region": 5388,
-          "from_civilization_id": 5,
-          "to_civilization_id": 3,
-          "species_id": 3000021,
-          "individuals": 30678,
-          "food_short": false,
-          "water_short": true,
-          "source_before": 5196013,
-          "source_after": 5165335,
-          "target_before": 381895,
-          "target_after": 412573,
-          "source_food": 0.6517080608346718,
-          "source_water": 0.36942408308568053,
-          "target_food_before": 0.7202411150623922,
-          "target_food_after": 0.7177530334961977,
-          "target_water": 0.43489164211352266,
-          "host_capacity_before": 30678,
-          "biomass_moved": 9.307765077527181e-09,
-          "food_carried": 6.065945529379918e-09
-        },
-        {
-          "year": 3,
-          "first_need_year": 1,
-          "from_region": 5516,
-          "to_region": 5644,
-          "from_civilization_id": 5,
-          "to_civilization_id": 3,
-          "species_id": 3000021,
-          "individuals": 3509,
-          "food_short": false,
-          "water_short": true,
-          "source_before": 5093697,
-          "source_after": 5090188,
-          "target_before": 39518,
-          "target_after": 43027,
-          "source_food": 0.6080247824556507,
-          "source_water": 0.39046722705891534,
-          "target_food_before": 0.7079942086298747,
-          "target_food_after": 0.7042724922769741,
-          "target_water": 0.589208031250579,
-          "host_capacity_before": 3633,
-          "biomass_moved": 1.063231224539222e-09,
-          "food_carried": 6.464709340005156e-10
-        }
-      ]
+      "receipts": []
     }
   ]
 }

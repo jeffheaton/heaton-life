@@ -79,6 +79,7 @@ def test_old_world_keeps_its_saved_opening_membership():
     human = next(t for t in record["config"]["opening"]["species"] if t["name"] == "Humans")
     human.pop("society_names")
     human.pop("regional_societies")
+    human.pop("regional_society_populations")
     human["society"] = "Human civilization"
     record["model"] = "planets-coastal/4"
     legacy = PlanetsSession.load(io.BytesIO(json.dumps(record).encode()))
@@ -158,3 +159,75 @@ def test_unassigned_settlement_on_mapped_survey_uses_normal_founding():
     (site,) = mapped.inspect_region(first).settlements
     assert site.civilization_name == f"Mammals · region {first}"
     assert all(c.name != humans.society for c in mapped.snapshot().civilizations)
+
+
+def test_civic_headcounts_and_local_governors_match_the_shared_modern_census():
+    vector = Path(__file__).resolve().parents[3] / "vectors/planets/civilization-relief/params.json"
+    expected = json.loads(vector.read_text())["mixed_census"]
+    session = PlanetsSession.create("earth-modern", 58104)
+    world = session.snapshot()
+    totals = Counter()
+    mixed = 0
+    for site in world.settlements:
+        assert sum(row.inhabitants for row in site.civic_population) == site.inhabitants
+        assert all(row.inhabitants > 0 for row in site.civic_population)
+        ids = [row.civilization_id for row in site.civic_population]
+        assert ids == sorted(set(ids))
+        mixed += len(ids) > 1
+        for row in site.civic_population:
+            totals[row.civilization_name] += row.inhabitants
+    assert mixed == expected["mixed_regions"]
+    assert totals == expected["world"]
+    assert sum(totals.values()) == world.intelligent_population == 8_300_678_396
+    for region in expected["regions"]:
+        (site,) = session.inspect_region(region["region"]).settlements
+        assert site.civilization_name == region["governing"]
+        assert {row.civilization_name: row.inhabitants for row in site.civic_population} == region[
+            "residents"
+        ]
+
+
+def test_a_pre_split_survey_replays_its_recorded_affiliations():
+    session = PlanetsSession.create("earth-modern", 58104)
+    stream = io.BytesIO()
+    session.save(stream)
+    recipe = json.loads(stream.getvalue())
+    human = next(t for t in recipe["config"]["opening"]["species"] if t["name"] == "Humans")
+    human.pop("regional_society_populations")
+    for region, tag in ((6011, 2), (5516, 4), (6793, 4)):
+        human["regional_societies"][region] = tag
+    loaded = PlanetsSession.load(io.BytesIO(json.dumps(recipe).encode()))
+    for region, expected in (
+        (6011, "Europe"),
+        (5516, "West & Central Asia"),
+        (6793, "West & Central Asia"),
+    ):
+        (site,) = loaded.inspect_region(region).settlements
+        (row,) = site.civic_population
+        assert site.civilization_name == row.civilization_name == expected
+        assert row.inhabitants == site.inhabitants
+    assert loaded.restart_from_formation().snapshot() == loaded.snapshot()
+
+
+@pytest.mark.parametrize(
+    "error", ["duplicate", "governor", "empty", "fractional", "whole_region", "unknown_tag"]
+)
+def test_survey_rejects_invalid_civic_headcounts(error):
+    config = PlanetsSession.create("earth-modern", 58104).initial_conditions
+    human = next(t for t in config.opening.species if t.name == "Humans")
+    entries = human.regional_society_populations
+    row = entries[0]
+    if error == "duplicate":
+        entries.append(dict(row))
+    elif error == "governor":
+        row["society"] = human.regional_societies[row["region"]]
+    elif error == "empty":
+        row["individuals"] = 0
+    elif error == "fractional":
+        row["individuals"] = 0.5
+    elif error == "whole_region":
+        row["individuals"] = human.regional_individuals[row["region"]]
+    else:
+        row["society"] = len(human.society_names) + 1
+    with pytest.raises(ValueError, match="civic"):
+        PlanetsSession.create(config, 58104)

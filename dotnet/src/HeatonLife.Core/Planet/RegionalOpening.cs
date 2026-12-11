@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace HeatonLife.Planet
@@ -67,6 +68,7 @@ namespace HeatonLife.Planet
                         t.society_names.Any(string.IsNullOrWhiteSpace) || t.society_names.Distinct().Count() != t.society_names.Length ||
                         t.regional_societies!.Length != cells || t.regional_societies.Any(id => id < 0 || id > t.society_names.Length)))
                         throw new ArgumentException("Invalid surveyed settlement affiliations.");
+                    ValidateCivicCounts(t, cells);
                     if (t.regional_individuals != null)
                     {
                         Check(t.regional_individuals, 0, double.MaxValue, nameof(t.regional_individuals));
@@ -84,6 +86,33 @@ namespace HeatonLife.Planet
             if (buried_works != null) Check(buried_works, 0, double.MaxValue, nameof(buried_works));
             if (standing_ruins != null) Check(standing_ruins, 0, double.MaxValue, nameof(standing_ruins));
             if (settlement_density != null) Check(settlement_density, 0, 1, nameof(settlement_density));
+        }
+
+        private static void ValidateCivicCounts(SpeciesTemplate species, int cells)
+        {
+            var records = species.regional_society_populations;
+            if (records == null) return;
+            var populations = species.regional_individuals;
+            var governors = species.regional_societies;
+            if (populations == null || populations.Length != cells || governors == null || species.society_names == null)
+                throw new ArgumentException("Surveyed civic counts need regional population and affiliation.");
+            if (records.Any(record => record == null)) throw new ArgumentException("Missing surveyed civic count.");
+            foreach (var region in records.GroupBy(record => record.region))
+            {
+                int i = region.Key;
+                if (i < 0 || i >= cells || governors[i] == 0 || !(populations[i] >= 1 && populations[i] < (double)long.MaxValue) ||
+                    populations[i] != Math.Floor(populations[i]))
+                    throw new ArgumentException("Invalid region for surveyed civic counts.");
+                long remaining = (long)populations[i];
+                var seen = new HashSet<int> { governors[i] };
+                foreach (var record in region)
+                {
+                    if (record.society < 1 || record.society > species.society_names.Length || !seen.Add(record.society) ||
+                        record.individuals <= 0 || record.individuals >= remaining)
+                        throw new ArgumentException("Invalid surveyed civic count.");
+                    remaining -= record.individuals;
+                }
+            }
         }
 
         internal void Populate(Biosphere bio)

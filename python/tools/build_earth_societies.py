@@ -139,7 +139,7 @@ def population_votes(population, geometry, bands, sectors):
 
 
 def relocate_coastal_population(votes, elevation, bands, sectors):
-    """Use the original starter's nearest dry cell / 350-km offshore cutoff before voting."""
+    """Pool each affiliation’s source counts at the nearest dry cell within 350 km."""
     dry = np.flatnonzero(np.asarray(elevation) > 0)
     wet = np.flatnonzero((np.asarray(elevation) <= 0) & (votes.sum(axis=1) > 0))
     row, col = np.divmod(np.arange(votes.shape[0]), sectors)
@@ -155,6 +155,30 @@ def relocate_coastal_population(votes, elevation, bands, sectors):
     return result
 
 
+def settlement_populations(local_votes, pooled_votes, residents):
+    """Apportion the existing integer population and identify each settlement's local affiliation."""
+    governing = np.zeros(len(residents), dtype=np.uint8)
+    counts = np.zeros_like(pooled_votes, dtype=np.int64)
+    for cell in np.flatnonzero(residents > 0):
+        weights = pooled_votes[cell]
+        if not weights.any():
+            raise ValueError(
+                f"Populated opening region {cell} has no geographic population evidence"
+            )
+        quota = weights / weights.sum() * residents[cell]
+        people = np.floor(quota).astype(np.int64)
+        remaining = int(residents[cell] - people.sum())
+        # Largest remainder preserves each region's exact headcount. Ties use affiliation order.
+        order = np.argsort(-(quota - people), kind="stable")
+        people[order[:remaining]] += 1
+        counts[cell] = people
+
+        # An offshore population can outnumber the host without changing who governs it.
+        local = np.where(people > 0, local_votes[cell], 0)
+        governing[cell] = np.argmax(local if local.any() else weights) + 1
+    return governing, counts
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, required=True)
@@ -168,29 +192,37 @@ def main():
     config = world["conditions"]
     opening = config["opening"]
     human = next(s for s in opening["species"] if s["name"] == "Humans")
-    votes = population_votes(
+    local_votes = population_votes(
         args.population,
         boundaries(args.map_units, un_groups(args.m49)),
         config["bands"],
         config["sectors"],
     )
-    votes = relocate_coastal_population(
-        votes, opening["elevation_km"], config["bands"], config["sectors"]
+    pooled_votes = relocate_coastal_population(
+        local_votes, opening["elevation_km"], config["bands"], config["sectors"]
     )
     residents = np.asarray(human["regional_individuals"], dtype=np.int64)
-    if np.any((residents > 0) & (votes.sum(axis=1) == 0)):
-        raise ValueError("A populated opening settlement has no geographic population evidence")
-    assigned = np.where(residents > 0, np.argmax(votes, axis=1) + 1, 0)
+    governing, counts = settlement_populations(local_votes, pooled_votes, residents)
     human.pop("society", None)
     human["society_names"] = NAMES
-    human["regional_societies"] = assigned.tolist()
+    human["regional_societies"] = governing.tolist()
+    # A settlement's governing affiliation receives the remainder of its existing total.
+    # Store only other affiliations with actual residents to keep the catalog compact.
+    human["regional_society_populations"] = [
+        {"region": int(cell), "society": int(group + 1), "individuals": int(counts[cell, group])}
+        for cell, group in zip(*np.nonzero(counts))
+        if governing[cell] != group + 1
+    ]
     world["lesson"] = (
         "Six human civilizations grow crops, trade between cities and connect computers "
         "across continents. Turn to the night side to see their settlements."
     )
     for group, name in enumerate(NAMES, 1):
-        select = assigned == group
-        print(f"{name}: {select.sum():,} settlements, {residents[select].sum():,} residents.")
+        print(
+            f"{name}: {np.count_nonzero(governing == group):,} governed settlements, "
+            f"{np.count_nonzero(counts[:, group - 1]):,} regions with residents, "
+            f"{counts[:, group - 1].sum():,} residents."
+        )
     entries = [
         json.dumps(k, ensure_ascii=False)
         + ":"

@@ -34,6 +34,8 @@ namespace HeatonLife.Planet
     {
         public int CivilizationId { get; }
         public string CivilizationName { get; }
+        /// <summary>Residents by civic affiliation. Their sum is the site's entire population.</summary>
+        public IReadOnlyList<PlanetsCivilizationResidents> CivicPopulation { get; }
         public int Region { get; }
         public int SpeciesId { get; }
         public string Group { get; }
@@ -60,6 +62,7 @@ namespace HeatonLife.Planet
                 (site.Region, site.SpeciesId, site.Group, site.CurrentLevel, site.PeakLevel, residents);
             CivilizationId = site.CivilizationId;
             CivilizationName = site.CivilizationName;
+            CivicPopulation = site.CivicPopulationAt(residents);
             PowerConsumed = site.Industry.PowerConsumed;
             StandingWorks = site.Industry.PublicWorks;
             CanTeachToolmaking = site.CanTeachTools; CanTeachFarming = site.CanTeachCrops;

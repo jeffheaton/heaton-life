@@ -27,7 +27,12 @@ from .session import (
     PlanetsSettlementSnapshot,
     PlanetsSnapshot,
 )
-from .societies import PlanetsCivilization, PlanetsDroughtSurvival, PlanetsFoodRelief
+from .societies import (
+    PlanetsCivilization,
+    PlanetsCivilizationResidents,
+    PlanetsDroughtSurvival,
+    PlanetsFoodRelief,
+)
 from .solar_storm import PlanetsSolarStorm, PlanetsStormSettlement
 from .territory import PlanetsTerritory
 from .tsunami import PlanetsTsunami
@@ -40,6 +45,7 @@ __all__ = [
     "PlanetsBiosphereSample",
     "PlanetsCivilWaterTransfer",
     "PlanetsCivilization",
+    "PlanetsCivilizationResidents",
     "PlanetsClimateEvent",
     "PlanetsClimateSample",
     "PlanetsConflictEvent",

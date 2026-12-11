@@ -185,6 +185,16 @@ def _open_food_web(world, opening, source):
             culture.report(
                 web.year, site, site.local_level, "Settlement recorded at the opening survey."
             )
+    # Record governing settlements first so their durable founding IDs stay stable.
+    for template, species_id, _, _, slot in rows:
+        mixed = {}
+        for row in template.regional_society_populations or ():
+            mixed.setdefault(row["region"], []).append(row)
+        for region, entries in sorted(mixed.items()):
+            site = culture.at(slot * web.region_count + region)
+            if site is None or site.species_id != species_id:
+                raise ValueError("surveyed civic counts need a living settlement")
+            culture.open_civic_population(site, template, entries)
     for site in culture.settlements:
         for n in web.neighbors[site.region]:
             if n > site.region and (peer := culture.site_in_region(site, n)) is not None:

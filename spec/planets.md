@@ -142,6 +142,8 @@ For animals outside an established settlement, after the ecological update let `
 
 World totals sum the same integer residents shown in individual regions. A settlement's inhabitants are the residents of its species in that region. The town and the world never both contribute the same residents to a total. Census updates consume no random draws and apply no additional ecological or industrial costs. [Generated Earth census and impact case](../vectors/planets/population-census/params.json)
 
+A surveyed settlement has one governing civilization and may count residents of several civilizations. Regional civic counts add up to the settlement headcount. World civilization totals sum residents by affiliation, while equipment, production, and relief responsibilities belong to the governing settlement. When the headcount changes, apportion the changed total in proportion to the existing counts using largest remainders, with ties broken by civilization ID. People who migrate carry their affiliation to their destination. A survey without affiliation counts starts with all residents belonging to the local government. [Modern Earth settlement affiliations](../docs/planet-integration/earth-societies.md)
+
 ### Food and residents between ecology updates
 
 Each inhabited settlement keeps a household food reserve, expressed as a fraction of a full pantry. Starting fill is the settlement's subsistence reserve divided by its supporting stock, capped at one (zero if stock is absent). Industrial inventories represent supplies available for buying, selling, and production. A food gift replenishes household reserves. The world, region, and settlement views all use the same residents.

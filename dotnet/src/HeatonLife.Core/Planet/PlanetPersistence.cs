@@ -129,6 +129,15 @@ namespace HeatonLife.Planet
             return fields.Type;
         }
 
+        private static PlanetJsonType<SurveyedCivicPopulation> BuildCivicCount()
+        {
+            var fields = new PlanetJsonRecord<SurveyedCivicPopulation>();
+            fields.Field("region", Int, x => x.region, (x, v) => x.region = v);
+            fields.Field("society", Int, x => x.society, (x, v) => x.society = v);
+            fields.Field("individuals", Long, x => x.individuals, (x, v) => x.individuals = v);
+            return fields.Type;
+        }
+
         private static PlanetJsonType<SpeciesTemplate> BuildSpeciesTemplate()
         {
             var fields = new PlanetJsonRecord<SpeciesTemplate>();
@@ -140,6 +149,7 @@ namespace HeatonLife.Planet
             fields.Field("individuals", MaybeReal, x => x.individuals, (x, v) => x.individuals = v, requiredField: false, omitNull: true);
             fields.Field("intelligent", Bool, x => x.intelligent, (x, v) => x.intelligent = v, requiredField: false);
             fields.Field("society_names", OptionalReference(Strings), x => x.society_names, (x, v) => x.society_names = v, requiredField: false, omitNull: true);
+            fields.Field("regional_society_populations", OptionalReference(ArrayOf(BuildCivicCount())), x => x.regional_society_populations, (x, v) => x.regional_society_populations = v, requiredField: false, omitNull: true);
             fields.Field("regional_societies", OptionalReference(Ints), x => x.regional_societies, (x, v) => x.regional_societies = v, requiredField: false, omitNull: true);
             fields.Field("society_capabilities", OptionalReference(Strings), x => x.society_capabilities, (x, v) => x.society_capabilities = v, requiredField: false, omitNull: true);
             fields.Field("regional_individuals", MaybeReals, x => x.regional_individuals, (x, v) => x.regional_individuals = v, requiredField: false, omitNull: true);

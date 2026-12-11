@@ -45,6 +45,31 @@ class PlanetsCivilization:
 
 
 @dataclass(frozen=True, slots=True)
+class PlanetsCivilizationResidents:
+    """Local residents of one civilization, independent of the settlement's governor."""
+
+    civilization_id: int
+    civilization_name: str
+    inhabitants: int
+
+    def with_count(self, count: int):
+        return PlanetsCivilizationResidents(self.civilization_id, self.civilization_name, count)
+
+
+def _apportion_civic(census, total):
+    """Use exact largest remainders; census order (civilization ID) breaks ties."""
+    surveyed = sum(row.inhabitants for row in census)
+    if total == surveyed:
+        return census
+    quotients = [divmod(row.inhabitants * total, surveyed) for row in census]
+    counts = [whole for whole, _ in quotients]
+    order = sorted(range(len(census)), key=lambda i: -quotients[i][1])
+    for i in order[: total - sum(counts)]:
+        counts[i] += 1
+    return tuple(row.with_count(count) for row, count in zip(census, counts, strict=True) if count)
+
+
+@dataclass(frozen=True, slots=True)
 class PlanetsFoodRelief:
     """A shipment between neighboring households, measured in stored food."""
 
@@ -124,6 +149,7 @@ class PlanetsSettlement:
         self.species_id = species_id
         self.group = group
         self.civilization = civilization
+        self._civic_census = ()
 
     @property
     def civilization_id(self) -> int:
@@ -132,6 +158,48 @@ class PlanetsSettlement:
     @property
     def civilization_name(self) -> str:
         return self.civilization.name
+
+    def civic_population_at(self, inhabitants: int) -> tuple[PlanetsCivilizationResidents, ...]:
+        if not inhabitants:
+            return ()
+        if not self._civic_census:
+            return (
+                PlanetsCivilizationResidents(
+                    self.civilization_id, self.civilization_name, inhabitants
+                ),
+            )
+        return _apportion_civic(self._civic_census, inhabitants)
+
+    def set_civic_census(self, rows):
+        rows = tuple(
+            sorted((r for r in rows if r.inhabitants > 0), key=lambda r: r.civilization_id)
+        )
+        self._civic_census = (
+            () if len(rows) == 1 and rows[0].civilization_id == self.civilization_id else rows
+        )
+
+    def move_civic_residents(self, destination, source_before, destination_before, moving):
+        if (
+            not self._civic_census
+            and not destination._civic_census
+            and self.civilization_id == destination.civilization_id
+        ):
+            return
+        source = self.civic_population_at(source_before)
+        migrants = _apportion_civic(source, moving)
+        departed = {r.civilization_id: r.inhabitants for r in migrants}
+        self.set_civic_census(
+            r.with_count(r.inhabitants - departed.get(r.civilization_id, 0)) for r in source
+        )
+        arrivals = {
+            r.civilization_id: r for r in destination.civic_population_at(destination_before)
+        }
+        for row in migrants:
+            prior = arrivals.get(row.civilization_id)
+            arrivals[row.civilization_id] = row.with_count(
+                row.inhabitants + (prior.inhabitants if prior else 0)
+            )
+        destination.set_civic_census(arrivals.values())
 
     @property
     def household_food(self) -> float:
@@ -240,26 +308,45 @@ class PlanetsSocieties:
                     civilization = peer.civilization
                     break
         if civilization is None:
-            identity = len(self._civilizations) + 1
-            name = survey_name
-            if name is None:
-                name = f"{group} · region {region}"
-                if any(c.name == name for c in self._civilizations):
-                    name += f" (#{identity})"
-            civilization = PlanetsCivilization(
-                identity,
-                name,
-                species_id,
-                region,
-                self._web.year if self._web is not None else 0,
-            )
-            self._civilizations.append(civilization)
-            if survey_name:
-                self._survey_societies[survey_name] = civilization
+            civilization = self._record_civilization(species_id, group, region, survey_name)
         site = PlanetsSettlement(key, region, species_id, group, civilization)
         self.sites.append(site)
         self.index[key] = len(self.sites)
         return site
+
+    def _record_civilization(self, species_id, group, region, survey_name):
+        identity = len(self._civilizations) + 1
+        name = survey_name
+        if name is None:
+            name = f"{group} · region {region}"
+            if any(c.name == name for c in self._civilizations):
+                name += f" (#{identity})"
+        civilization = PlanetsCivilization(
+            identity,
+            name,
+            species_id,
+            region,
+            self._web.year if self._web is not None else 0,
+        )
+        self._civilizations.append(civilization)
+        if survey_name:
+            self._survey_societies[survey_name] = civilization
+        return civilization
+
+    def open_civic_population(self, site, template, others):
+        members = []
+        governing = int(template.regional_individuals[site.region])
+        for entry in sorted(others, key=lambda e: e["society"]):
+            name = template.society_names[entry["society"] - 1]
+            member = self._survey_societies.get(name)
+            if member is None:
+                member = self._record_civilization(site.species_id, site.group, site.region, name)
+            members.append(PlanetsCivilizationResidents(member.id, name, entry["individuals"]))
+            governing -= entry["individuals"]
+        members.append(
+            PlanetsCivilizationResidents(site.civilization_id, site.civilization_name, governing)
+        )
+        site.set_civic_census(members)
 
     @property
     def food_relief(self) -> tuple[PlanetsFoodRelief, ...]:

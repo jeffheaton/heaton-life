@@ -183,6 +183,7 @@ def relocate_households(culture, year, affected, freshwater):
             continue
         host, count, available, residents = best
         before_food = host.household_food
+        source.move_civic_residents(host, people, residents, count)
         biomass, pantry = web.demography.move_settled_residents(web, source, host, count)
         budgets[host] -= count
         culture.record_migration(

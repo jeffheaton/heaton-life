@@ -120,6 +120,7 @@ namespace HeatonLife.Tests
             var config = starter.Config;
             var people = config.opening!.species!.Single(s => s.name == "Humans");
             people.society_names = new[] { "Coastal farms" };
+            people.regional_society_populations = null;
             people.regional_societies = people.regional_societies!.Select(i => i == 0 ? 0 : 1).ToArray();
             var world = PlanetsSession.Create(config, starter.Seed);
             var web = world.World.FoodWeb!;

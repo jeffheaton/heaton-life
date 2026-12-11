@@ -42,7 +42,7 @@ from .impact import PlanetsImpactReport, census
 from .migration import short_of_drinking_water, short_of_food
 from .population import PlanetsPopulationSnapshot
 from .power_outages import PlanetsRecoveryLink
-from .societies import PlanetsCivilization
+from .societies import PlanetsCivilization, PlanetsCivilizationResidents
 from .survey import open_survey
 
 if TYPE_CHECKING:
@@ -78,6 +78,7 @@ class PlanetsSettlementSnapshot:
     can_teach_farming: bool = False
     civilization_id: int = 0
     civilization_name: str = ""
+    civic_population: tuple[PlanetsCivilizationResidents, ...] = ()
 
     @property
     def food_short(self) -> bool:
@@ -162,7 +163,7 @@ def _settlements(
             site.group,
             site.current_level,
             site.peak_level,
-            web.demography.inhabitants(web, site),
+            (residents := web.demography.inhabitants(web, site)),
             site.industry.power_consumed,
             site.industry.public_works,
             site.household_food,
@@ -172,6 +173,7 @@ def _settlements(
             _knows(site, "farming"),
             site.civilization_id,
             site.civilization_name,
+            site.civic_population_at(residents),
         )
         for site in web.societies.settlements
         if region is None or site.region == region

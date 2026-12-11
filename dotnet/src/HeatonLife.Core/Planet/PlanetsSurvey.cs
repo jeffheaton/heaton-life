@@ -197,6 +197,18 @@ namespace HeatonLife.Planet
                 }
             }
             var culture = societies!;
+            // The governing settlements receive their long-standing IDs first.
+            foreach (var row in rows)
+            {
+                if (row.template.regional_society_populations == null) continue;
+                foreach (var region in row.template.regional_society_populations.GroupBy(p => p.region).OrderBy(g => g.Key))
+                {
+                    var site = culture.At(row.slot * RegionCount + region.Key);
+                    if (site == null || site.SpeciesId != row.id)
+                        throw new ArgumentException("Surveyed civic counts need a living settlement.");
+                    culture.OpenCivicPopulation(site, year, row.template, region);
+                }
+            }
             foreach (var site in culture.Settlements)
                 foreach (int n in neighbors[site.Region])
                     if (n > site.Region && culture.SiteInRegion(site, n) is PlanetsSettlement peer)

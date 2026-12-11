@@ -19,7 +19,7 @@
     {
       "id": 3,
       "name": "Africa",
-      "settlements": 475
+      "settlements": 477
     },
     {
       "id": 4,
@@ -29,7 +29,7 @@
     {
       "id": 5,
       "name": "West & Central Asia",
-      "settlements": 132
+      "settlements": 130
     },
     {
       "id": 6,
@@ -284,5 +284,42 @@
       "to_civilization_id": 2,
       "food": 2.1470644705132092e-10
     }
-  ]
+  ],
+  "mixed_census": {
+    "world": {
+      "Africa": 1444132879,
+      "Americas": 1081413441,
+      "East Asia & Pacific": 2505372041,
+      "Europe": 789761448,
+      "South Asia": 2095293964,
+      "West & Central Asia": 384704623
+    },
+    "mixed_regions": 132,
+    "regions": [
+      {
+        "region": 6011,
+        "governing": "Africa",
+        "residents": {
+          "Africa": 424317,
+          "Europe": 440220
+        }
+      },
+      {
+        "region": 5516,
+        "governing": "Africa",
+        "residents": {
+          "Africa": 242906,
+          "West & Central Asia": 5450301
+        }
+      },
+      {
+        "region": 6793,
+        "governing": "Europe",
+        "residents": {
+          "West & Central Asia": 11193102,
+          "Europe": 2626145
+        }
+      }
+    ]
+  }
 }

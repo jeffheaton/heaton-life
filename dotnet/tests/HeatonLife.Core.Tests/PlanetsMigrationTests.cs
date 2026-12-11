@@ -115,6 +115,12 @@ namespace HeatonLife.Tests
             Assert.False(Check(35));
             long fromBefore = web.RegionInhabitants(source), toBefore = web.RegionInhabitants(host);
             long globeBefore = session.Snapshot().IntelligentPopulation;
+            long[] CivicTotals() => new[] { source, host }.SelectMany(s => s.CivicPopulationAt(web.RegionInhabitants(s)))
+                .GroupBy(r => r.CivilizationId).OrderBy(g => g.Key).Select(g => g.Sum(r => r.Inhabitants)).ToArray();
+            long SourceCitizensAtHost() => host.CivicPopulationAt(web.RegionInhabitants(host))
+                .Where(r => r.CivilizationId == source.CivilizationId).Sum(r => r.Inhabitants);
+            var civicBefore = CivicTotals();
+            long immigrantsBefore = SourceCitizensAtHost();
             double ration = CombinedFood(), stock = source.Stock + host.Stock;
             double teachers = source.TrainedHelpers + host.TrainedHelpers, learners = source.Apprentices + host.Apprentices;
             Assert.True(Check(36));
@@ -127,6 +133,8 @@ namespace HeatonLife.Tests
             Assert.Equal(fromBefore - m.Individuals, web.RegionInhabitants(source));
             Assert.Equal(toBefore + m.Individuals, web.RegionInhabitants(host));
             Assert.Equal(globeBefore, session.Snapshot().IntelligentPopulation);
+            Assert.Equal(civicBefore, CivicTotals());
+            Assert.True(SourceCitizensAtHost() > immigrantsBefore);
             Assert.Equal(ration, CombinedFood(), 15);
             Assert.Equal(stock, source.Stock + host.Stock, 15);
             Assert.Equal(teachers, source.TrainedHelpers + host.TrainedHelpers, 14);

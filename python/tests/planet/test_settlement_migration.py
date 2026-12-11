@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from heaton_life.planet import PlanetsSession
+from heaton_life.planet import PlanetsCivilizationResidents, PlanetsSession
 from heaton_life.planet.simulator.migration import relocate_households
 from heaton_life.planet.simulator.population import PlanetsDemography
 from heaton_life.planet.simulator.societies import PlanetsSocieties
@@ -133,6 +133,32 @@ def test_competing_sources_share_free_places_and_foreign_hosts_are_allowed_when_
     assert (second.from_region, second.to_region, second.individuals) == (1, 3, 50)
     assert second.from_civilization_id != second.to_civilization_id
     assert sum(web.demography.inhabitants(web, s) for s in c.sites) == 2300
+
+
+def test_moving_households_keep_membership_without_changing_the_host_government():
+    web, culture, _, _ = community([(0, 1)], [1000, 100], [1000, 1000], foreign=[1])
+    source, host = culture.sites
+    source.set_civic_census(
+        [
+            PlanetsCivilizationResidents(source.civilization_id, source.civilization_name, 625),
+            PlanetsCivilizationResidents(host.civilization_id, host.civilization_name, 375),
+        ]
+    )
+    water = [0.20, 0.80].__getitem__
+    assert not relocate_households(culture, 1, None, water)
+    assert relocate_households(culture, 2, None, water)
+    (move,) = culture.migrations
+    assert move.individuals == 50
+
+    def counts(site):
+        residents = web.demography.inhabitants(web, site)
+        return {
+            row.civilization_name: row.inhabitants for row in site.civic_population_at(residents)
+        }
+
+    assert counts(source) == {"Valley": 594, "Basin": 356}
+    assert counts(host) == {"Valley": 31, "Basin": 119}
+    assert host.civilization_name == "Basin"
 
 
 @pytest.mark.parametrize(

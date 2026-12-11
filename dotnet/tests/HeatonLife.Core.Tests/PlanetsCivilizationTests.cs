@@ -53,6 +53,7 @@ namespace HeatonLife.Tests
             var human = config.opening!.species!.Single(s => s.name == "Humans");
             human.society_names = null;
             human.regional_societies = null;
+            human.regional_society_populations = null;
             human.society = "Human civilization";
             var world = PlanetsSession.Create(config, opening.Seed);
             using var stream = new MemoryStream();
@@ -121,7 +122,91 @@ namespace HeatonLife.Tests
                 Assert.Equal(societies.FoodRelief.ToArray(), other.World.FoodWeb!.Societies!.FoodRelief.ToArray());
                 Assert.Equal(world.Snapshot().Settlements.Select(s => (s.Region, s.CivilizationId, s.FoodInventory, s.Inhabitants)),
                     other.Snapshot().Settlements.Select(s => (s.Region, s.CivilizationId, s.FoodInventory, s.Inhabitants)));
+                Assert.Equal(world.Snapshot().Settlements.SelectMany(s => s.CivicPopulation.Select(r => (s.Region, r.CivilizationId, r.Inhabitants))),
+                    other.Snapshot().Settlements.SelectMany(s => s.CivicPopulation.Select(r => (s.Region, r.CivilizationId, r.Inhabitants))));
             }
+        }
+
+        [Fact]
+        public void ModernCoastalSurveyPreservesResidentsAndTheirCivicAffiliations()
+        {
+            using var vector = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestPaths.VectorRoot(), "planets", "civilization-relief", "params.json")));
+            var census = vector.RootElement.GetProperty("mixed_census");
+            var session = PlanetStarters.Open("earth-modern");
+            var snapshot = session.Snapshot();
+            Assert.Equal(census.GetProperty("mixed_regions").GetInt32(), snapshot.Settlements.Count(s => s.CivicPopulation.Count > 1));
+            Assert.All(snapshot.Settlements, s => Assert.Equal(s.Inhabitants, s.CivicPopulation.Sum(r => r.Inhabitants)));
+            var all = snapshot.Settlements.SelectMany(s => s.CivicPopulation).GroupBy(r => r.CivilizationName)
+                .ToDictionary(group => group.Key, group => group.Sum(r => r.Inhabitants));
+            CheckCounts(census.GetProperty("world"), all);
+            Assert.Equal(snapshot.IntelligentPopulation, all.Values.Sum());
+            foreach (var expected in census.GetProperty("regions").EnumerateArray())
+            {
+                int region = expected.GetProperty("region").GetInt32();
+                var site = Assert.Single(session.InspectRegion(region).Settlements);
+                Assert.Equal(expected.GetProperty("governing").GetString(), site.CivilizationName);
+                CheckCounts(expected.GetProperty("residents"), site.CivicPopulation.ToDictionary(r => r.CivilizationName, r => r.Inhabitants));
+            }
+
+            static void CheckCounts(JsonElement expected, Dictionary<string, long> actual)
+            {
+                Assert.Equal(expected.EnumerateObject().Count(), actual.Count);
+                foreach (var group in expected.EnumerateObject()) Assert.Equal(group.Value.GetInt64(), actual[group.Name]);
+            }
+        }
+
+        [Fact]
+        public void CivicSharesFollowMigrantsAndRoundByStableCivilizationId()
+        {
+            var societies = new PlanetsSocieties(3, new int[][] { new[] { 1 }, new[] { 0, 2 }, new[] { 1 } });
+            var source = societies.Add(0, 0, 15, "Mammals", 0, surveyName: "North");
+            var host = societies.Add(1, 1, 15, "Mammals", 0, surveyName: "South");
+            var third = societies.Add(2, 2, 15, "Mammals", 0, surveyName: "East");
+            source.SetCivicCensus(new[] {
+                new PlanetsCivilizationResidents(third.CivilizationId, third.CivilizationName, 4),
+                new PlanetsCivilizationResidents(source.CivilizationId, source.CivilizationName, 4) });
+            Assert.Equal(3, source.CivicPopulationAt(5)[0].Inhabitants);
+            Assert.Empty(source.CivicPopulationAt(0));
+            source.MoveCivicResidents(host, 8, 3, 3);
+            Assert.Equal(new[] { ("North", 2L), ("East", 3L) }, Groups(source, 5));
+            Assert.Equal(new[] { ("North", 2L), ("South", 3L), ("East", 1L) }, Groups(host, 6));
+            Assert.Equal("South", host.CivilizationName);
+            static (string, long)[] Groups(PlanetsSettlement site, long people) =>
+                site.CivicPopulationAt(people).Select(r => (r.CivilizationName, r.Inhabitants)).ToArray();
+        }
+
+        [Theory]
+        [InlineData(6011, 3, 1)] // Governing population is already the remainder.
+        [InlineData(6011, 2, 864537)] // No one left in the governing group.
+        [InlineData(6011, 2, -1)]
+        [InlineData(6011, 7, 1)]
+        [InlineData(-1, 2, 1)]
+        public void InvalidSurveyedCountsCannotLoseOrDuplicateResidents(int region, int society, long individuals)
+        {
+            var config = PlanetStarters.All.Single(s => s.Id == "earth-modern").Config;
+            var humans = config.opening!.species!.Single(s => s.name == "Humans");
+            humans.regional_society_populations = new[] { new SurveyedCivicPopulation {
+                region = region, society = society, individuals = individuals } };
+            Assert.Throws<ArgumentException>(() => Physics.Validate(config));
+        }
+
+        [Fact]
+        public void SixCivilizationSaveWithOnlyOneSurveyedAffiliationKeepsItsRecordedGovernorAndResidents()
+        {
+            var starter = PlanetStarters.All.Single(s => s.Id == "earth-modern");
+            var config = starter.Config;
+            var species = config.opening!.species!.Single(s => s.name == "Humans");
+            species.regional_society_populations = null;
+            species.regional_societies![6011] = Array.IndexOf(species.society_names!, "Europe") + 1;
+            var world = PlanetsSession.Create(config, starter.Seed);
+            using var saved = new MemoryStream();
+            world.Save(saved);
+            saved.Position = 0;
+            var site = Assert.Single(PlanetsSession.Load(saved).InspectRegion(6011).Settlements);
+            var residents = Assert.Single(site.CivicPopulation);
+            Assert.Equal("Europe", site.CivilizationName);
+            Assert.Equal(site.CivilizationId, residents.CivilizationId);
+            Assert.Equal(864_537L, residents.Inhabitants);
         }
 
         [Fact]
