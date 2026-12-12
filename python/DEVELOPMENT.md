@@ -75,7 +75,7 @@ below).
 ruff check src tests tools
 ruff format --check src tests tools
 mypy
-QT_QPA_PLATFORM=offscreen pytest -q
+QT_QPA_PLATFORM=offscreen pytest -q -n auto --dist worksteal
 ```
 
 - **ruff**: line length 100, configured in `pyproject.toml`. `ruff format --check` is
@@ -84,7 +84,12 @@ QT_QPA_PLATFORM=offscreen pytest -q
   reformatting the tree in an unrelated commit.
 - **mypy** runs in strict mode over `heaton_life` (`gmpy2` has no stubs and is
   ignored for missing imports).
-- **pytest** takes a few seconds. `pytest -m "not slow"` skips the long evolver
+- **pytest** runs one process per core (`-n auto`, from pytest-xdist in the `dev`
+  extra). The Planets replays dominate it: about 12 minutes in one process on an
+  M5 Max, 5 minutes on four, and branch coverage triples the Planets share.
+  `--dist worksteal` matters, because the longest replays run alone on one
+  process, and xdist's default `load` scheduler leaves the other cores idle
+  around them. `pytest -m "not slow"` skips the long evolver
   runs and the deep-zoom oracle (`tests/test_deep_oracle.py`, the only tests that
   check T1 against direct arbitrary-precision iteration), so run the full suite
   before touching the fractal code. Coverage: `pytest --cov=heaton_life --cov-report=term`.
@@ -350,14 +355,12 @@ memory (MB)** raised there.
 
 ## Versioning
 
-The version lives in six places that move together, three of them here: `version` in
-`pyproject.toml`, `__version__` in `src/heaton_life/__init__.py`, and the `VERSION`
-baseline in `src/heaton_life/version.py`; and three in the .NET library: `<Version>` in
-`../dotnet/src/HeatonLife.Core/HeatonLife.Core.csproj`, the `Version` constant in its
-`Version.cs` baseline, and the `heaton-life-dotnet-<version>.zip` link in
-`../dotnet/README.md`. `tests/test_release_version.py` fails unless all six agree, and
-the Build Library workflow also refuses a `pyproject.toml` that disagrees with
-`__version__`.
+Keep `version` in `pyproject.toml`, `__version__` in `src/heaton_life/__init__.py`,
+and the `VERSION` baseline in `src/heaton_life/version.py` in sync with the .NET
+project version and `Version.cs` baseline. `tests/test_release_version.py` checks
+these five versions and checks the .NET README download against the latest dated
+release in `../CHANGELOG.md`. Update that link and changelog together for release.
+The Build Library workflow also checks `pyproject.toml` against `__version__`.
 
 `src/heaton_life/version.py` is the build stamp that ships inside the wheel
 (`VERSION`, `BUILD_DATE`, `BUILD`). The tracked file is a baseline with `BUILD = 0`,

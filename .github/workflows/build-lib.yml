@@ -22,7 +22,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The suite runs under branch coverage, which triples the Planets replays;
+    # see "Run tests" below and test-lib.yml.
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: python
@@ -41,9 +43,10 @@ jobs:
       - name: Qt system libraries (the playground tests run offscreen)
         run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0
 
-      # The package and its test extras (dev: pytest, pytest-cov, ruff, mypy and
-      # the high-precision oracles; playground: PyQt6; video: imageio-ffmpeg,
-      # whose tests would otherwise skip), then the build's own tools.
+      # The package and its test extras (dev: pytest, pytest-cov, pytest-xdist,
+      # ruff, mypy and the high-precision oracles; playground: PyQt6; video:
+      # imageio-ffmpeg, whose tests would otherwise skip), then the build's own
+      # tools.
       - name: Install the package and the build and analysis tools
         run: |
           python -m pip install -e ".[dev,playground,video]"
@@ -82,9 +85,8 @@ jobs:
           path: python/*-report.txt
           if-no-files-found: ignore
 
-      # pyproject.toml is the version's source of truth, and __version__ must
-      # agree; tests/test_release_version.py, run below, holds all six places
-      # to it.
+      # Playtest sources can be ahead of the public ZIP. A release must
+      # also match the download tested against the dated changelog below.
       - name: Read the version
         run: |
           VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
@@ -93,12 +95,18 @@ jobs:
             echo "::error::pyproject.toml says $VERSION but heaton_life.__version__ is $INIT_VERSION."
             exit 1
           fi
+          if ! grep -Fq "(https://data.heatonresearch.com/library/heaton-life-dotnet-${VERSION}.zip)" ../dotnet/README.md; then
+            echo "::error::The .NET download must match version $VERSION before a release build."
+            exit 1
+          fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Building heaton-life $VERSION"
 
+      # One process per core, as in test-lib.yml, which says why: serially, the
+      # Planets replays under branch coverage took more than an hour.
       - name: Run tests
         run: |
-          python -m pytest tests -p no:cacheprovider \
+          python -m pytest tests -p no:cacheprovider -n auto --dist worksteal \
             --junitxml=unit_test_results.xml \
             --cov=heaton_life --cov-branch \
             --cov-report=xml:coverage.xml --cov-report=html --cov-report=term

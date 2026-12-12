@@ -10,6 +10,22 @@ namespace HeatonLife.Tests
     public class PlanetsPlayerAdjustmentTests
     {
         [Fact]
+        public void CustomStarLightMatchesEveryRegionExactly()
+        {
+            using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestPaths.VectorRoot(), "planets", "surface-light", "params.json")));
+            var data = file.RootElement;
+            int seed = data.GetProperty("seed").GetInt32();
+            var config = new PlanetConfig(seed: seed, stellarMassSolar: data.GetProperty("stellar_mass_solar").GetDouble());
+            var session = PlanetsSession.Create(config, seed);
+            session.AdvanceTo(data.GetProperty("year").GetInt64());
+            Assert.Equal(data.GetProperty("clear_light").EnumerateArray().Select(x => x.GetDouble()), session.ObserveSurface().light);
+            session.AdjustSunlight(data.GetProperty("adjust_percent").GetInt32());
+            session.TriggerDisaster("explosive_eruption", data.GetProperty("eruption_region").GetInt32());
+            session.TriggerAsteroidImpact(data.GetProperty("impact_region").GetInt32());
+            Assert.Equal(data.GetProperty("obscured_light").EnumerateArray().Select(x => x.GetDouble()), session.ObserveSurface().light);
+        }
+
+        [Fact]
         public void ClimateAndGiftsMatchSharedReferenceAcrossReplayAndExpiry()
         {
             using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestPaths.VectorRoot(), "planets", "player-adjustments", "params.json")));

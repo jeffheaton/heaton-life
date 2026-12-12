@@ -38,7 +38,7 @@ from .exchanges import (
     _knows,
     validate_exchange,
 )
-from .habitat import clamp, formation_flux
+from .habitat import clamp
 from .impact import PlanetsImpactReport, census
 from .migration import short_of_drinking_water, short_of_food
 from .population import PlanetsPopulationSnapshot
@@ -602,16 +602,15 @@ class PlanetsSession:
         web, config = self._web, self._config
         habitat, impacts = self.world.habitat, self.world.impacts
         period, moons, tide = _sample_orbit(config, self.age_years)
-        flux = formation_flux(config) * (
-            1
-            + 0.000095
-            * (config.stellar_mass_solar * config.stellar_mass_solar)
-            * habitat.sampled_tick
-        )
-        flux *= self.world.sunlight_multiplier
         disasters = self.world.disasters
         cooling = impacts.cooling(self.age_years) + disasters.cooling(self.age_years)
-        transmission = impacts.transmission(self.age_years) * disasters.transmission(self.age_years)
+        flux = habitat.flux * (1 + web.brightening * habitat.sampled_tick)
+        transmission = (
+            flux
+            * self.world.sunlight_multiplier
+            * impacts.transmission(self.age_years)
+            * disasters.transmission(self.age_years)
+        )
         temperatures = [
             habitat.sample_temperature
             + habitat.temperature_offsets[band]
@@ -634,7 +633,7 @@ class PlanetsSession:
                 + water_delta.get(i, 0.0)
                 for i, b in enumerate(web.region_band)
             ],
-            light=(web.light * (flux * transmission)).tolist(),
+            light=(web.light * transmission).tolist(),
             mixing=[1 + (d / (0.02 + d)) * tide / (1 + tide) for d in depths],
             elevation_km=web.elevation.tolist(),
             water_depth_km=depths,

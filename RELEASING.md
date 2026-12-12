@@ -76,11 +76,13 @@ do it for you.
    - the `heaton-life-dotnet-<version>.zip` link under "Install" in
      `dotnet/README.md`, its text and its URL
 
-   `python/tests/test_release_version.py` fails while they disagree, and
-   Build Library (.NET), which runs no Python, refuses the last three before
-   it builds anything. Add the release's entry to `CHANGELOG.md`, which the
-   NuGet release notes link to. `python/README.md` and `dotnet/README.md` are
-   frozen into each package as its registry page, so finish README edits first.
+   During playtesting keep the ZIP link on the last published release.
+   Update it with the dated entry in `CHANGELOG.md` when preparing the release.
+   `python/tests/test_release_version.py` checks the five source versions together
+   and the download against that entry. Both release workflows require the
+   ZIP link to match the package version before building. `python/README.md`
+   and `dotnet/README.md` are frozen into each package as its registry page,
+   so finish README edits first.
 2. Commit and push to `main`, and let **Test Library** and
    **Test Library (.NET)** go green.
 3. Run **Build Library** and **Build Library (.NET)** from the Actions tab

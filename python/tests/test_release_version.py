@@ -1,5 +1,4 @@
-"""The version moves in six places at once (CLAUDE.md, "CI / releases"); a release that
-bumps five ships a wrong stamp or link for the life of an immutable package."""
+"""Check synchronized source versions and the download for the latest dated release."""
 
 import re
 import tomllib
@@ -30,12 +29,16 @@ def test_every_version_place_agrees() -> None:
             r'public const string Version = "([^"]+)";', "dotnet/src/HeatonLife.Core/Version.cs"
         ),
     }
-    # The README's zip link: its text and its URL both name the version.
-    links = re.findall(
-        r"heaton-life-dotnet-([0-9][^/`)\s]*)\.zip",
-        (REPO / "dotnet/README.md").read_text(encoding="utf-8"),
-    )
-    assert len(links) == 2, links
-    places["dotnet/README.md zip link"] = links[0]
-    places["dotnet/README.md zip URL"] = links[1]
     assert len(set(places.values())) == 1, places
+
+
+def test_readme_links_the_latest_release() -> None:
+    # During playtesting the source can be ahead of the published DLL. The .NET
+    # release workflow requires the link to catch up before packing the README.
+    changelog = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+    release = re.search(r"^## (\d+\.\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)", changelog, re.MULTILINE)
+    assert release, "Missing dated release in CHANGELOG.md"
+    filename = f"heaton-life-dotnet-{release[1]}.zip"
+    readme = (REPO / "dotnet/README.md").read_text(encoding="utf-8")
+    assert f"[`{filename}`](https://data.heatonresearch.com/library/{filename})" in readme
+    assert readme.count("heaton-life-dotnet-") == 2

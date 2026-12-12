@@ -288,7 +288,8 @@ def pow(x: float, y: float) -> float:
     """x**y for floats. Shortcuts: y == 0 or x == 1 give 1.0, y == 1 gives x, y == 2 gives
     x*x, y == 0.5 gives sqrt(x). A negative x needs an integer y; 0 to a negative power,
     and a negative x to a fractional one, raise ValueError, as math.pow does. Otherwise
-    e**(y * ln x) from a double-double logarithm."""
+    e**(y * ln x) from a double-double logarithm. Finite inputs that overflow raise
+    OverflowError."""
     if y == 0.0 or x == 1.0:
         return 1.0
     if math.isnan(x) or math.isnan(y):
@@ -296,7 +297,10 @@ def pow(x: float, y: float) -> float:
     if y == 1.0:
         return x
     if y == 2.0:
-        return x * x
+        square = x * x
+        if square == _INF and math.isfinite(x):
+            raise OverflowError(_RANGE)
+        return square
     if y == _INF or y == -_INF:
         ax = -x if x < 0.0 else x
         if ax == 1.0:
@@ -317,6 +321,14 @@ def pow(x: float, y: float) -> float:
         return -result if negative else result
     if y == 0.5:
         return math.sqrt(x)
+    # Even the closest neighbor of 1 has |log(x)| >= 2**-53. Decide the range
+    # before a huge exponent can overflow Dekker's splitter in _two_prod.
+    if abs(y) >= 2.0**63:
+        if x == 1.0:
+            return 1.0
+        if (x < 1.0) == (y > 0.0):
+            return 0.0
+        raise OverflowError(_RANGE)
     lh, ll = _log_dd(x)
     th, tl = _two_prod(y, lh)
     tl = tl + y * ll
@@ -327,6 +339,8 @@ def pow(x: float, y: float) -> float:
     if hi < EXP_MIN:
         return -0.0 if negative else 0.0
     result = _exp_dd(hi, lo)
+    if result == _INF:  # hi == EXP_MAX and lo carried the result over the limit.
+        raise OverflowError(_RANGE)
     return -result if negative else result
 
 

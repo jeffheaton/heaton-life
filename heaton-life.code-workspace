@@ -66,7 +66,7 @@
 			{
 				"label": "python: pytest",
 				"type": "shell",
-				"command": "${workspaceFolder}/python/.venv/bin/pytest -q",
+				"command": "${workspaceFolder}/python/.venv/bin/pytest -q -n auto --dist worksteal",
 				"options": { "cwd": "${workspaceFolder}/python" },
 				"group": { "kind": "test", "isDefault": true },
 				"problemMatcher": []

@@ -61,7 +61,7 @@ namespace HeatonLife.Tests
                 }
                 count++;
             }
-            Assert.Equal(528, count);
+            Assert.Equal(540, count);
         }
 
         [Fact]

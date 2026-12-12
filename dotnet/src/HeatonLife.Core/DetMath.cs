@@ -110,6 +110,7 @@ namespace HeatonLife
         private static readonly double TwoM64 = Bits(0x3BF0000000000000UL);  // 2^-64
         private static readonly double Two1023 = Bits(0x7FE0000000000000UL);  // 2^1023
         private const double Two53 = 9007199254740992.0;
+        private const double Two63 = 9223372036854775808.0;
 
         private static double Bits(ulong bits) => BitConverter.Int64BitsToDouble(unchecked((long)bits));
 
@@ -318,7 +319,12 @@ namespace HeatonLife
             if (y == 1.0)
                 return x;
             if (y == 2.0)
-                return x * x;
+            {
+                double square = x * x;
+                if (double.IsInfinity(square) && !double.IsInfinity(x))
+                    throw new OverflowException("DetMath.Pow: the result overflows.");
+                return square;
+            }
             if (double.IsInfinity(y))
             {
                 double ax = x < 0.0 ? -x : x;
@@ -347,6 +353,16 @@ namespace HeatonLife
             }
             if (y == 0.5)
                 return Math.Sqrt(x);
+            // Even the closest neighbor of 1 has |log(x)| >= 2^-53. Decide the range
+            // before a huge exponent can overflow Dekker's splitter in TwoProd.
+            if (Math.Abs(y) >= Two63)
+            {
+                if (x == 1.0)
+                    return 1.0;
+                if ((x < 1.0) == (y > 0.0))
+                    return 0.0;
+                throw new OverflowException("DetMath.Pow: the result overflows.");
+            }
             double lh = LogDd(x, out double ll);
             double th = TwoProd(y, lh, out double tl);
             tl = tl + y * ll;
@@ -357,6 +373,8 @@ namespace HeatonLife
             if (hi < ExpMin)
                 return negative ? -0.0 : 0.0;
             double r = ExpDd(hi, lo);
+            if (double.IsInfinity(r))  // hi == ExpMax and lo carried the result over the limit.
+                throw new OverflowException("DetMath.Pow: the result overflows.");
             return negative ? -r : r;
         }
 

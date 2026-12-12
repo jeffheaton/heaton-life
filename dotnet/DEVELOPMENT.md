@@ -194,11 +194,11 @@ On this side:
 ## Versioning
 
 `<Version>` in `src/HeatonLife.Core/HeatonLife.Core.csproj` is the package version.
-The version lives in six places that move together: that one, the `Version` constant
-in the `Version.cs` baseline, and the `heaton-life-dotnet-<version>.zip` link in
-`README.md`; and in Python, `version` in `../python/pyproject.toml`, `__version__`,
-and the `version.py` baseline. `../python/tests/test_release_version.py` fails unless
-all six agree.
+Keep it in sync with the `Version.cs` baseline and Python’s `pyproject.toml`,
+`__version__` and `version.py` baseline. During playtesting, the ZIP link in
+`README.md` tracks the latest dated release in `../CHANGELOG.md`. The Python
+release test checks both. Update the link and changelog together for release.
+The .NET release workflow requires the link to match the package version.
 
 `src/HeatonLife.Core/Version.cs` is the build stamp that ships inside the assembly
 (`HeatonLifeVersion.Version`, `BuildDate`, and `Build`). The tracked file is a

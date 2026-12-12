@@ -13,7 +13,13 @@ from copy import deepcopy
 from pathlib import Path
 
 from heaton_life.core import detmath
-from heaton_life.planet import PlanetsMegadrought, PlanetsSession, PlanetsTsunami, load_starter
+from heaton_life.planet import (
+    PlanetConfig,
+    PlanetsMegadrought,
+    PlanetsSession,
+    PlanetsTsunami,
+    load_starter,
+)
 
 
 def write_planets_population_census(vector_root: Path) -> None:
@@ -614,6 +620,30 @@ def write_planets_disaster_settings(vector_root: Path) -> None:
     path = vector_root / "planets" / "player-disaster-settings" / "params.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"starter": starter, "seed": seed, "cases": cases}, indent=2) + "\n")
+
+
+def write_planets_surface_light(vector_root: Path) -> None:
+    """Check stellar brightening and overlapping light reductions in every region."""
+    seed, mass, year, percent = 1, 1.8, 500_000_000, 17
+    session = PlanetsSession.create(PlanetConfig(seed=seed, stellar_mass_solar=mass), seed)
+    session.advance_to(year)
+    clear = session.observe_surface().light
+    session.adjust_sunlight(percent)
+    eruption = session.trigger_disaster("explosive_eruption")
+    impact = session.trigger_asteroid_impact()
+    case = {
+        "seed": seed,
+        "stellar_mass_solar": mass,
+        "year": year,
+        "clear_light": clear,
+        "adjust_percent": percent,
+        "eruption_region": eruption.region,
+        "impact_region": impact.region,
+        "obscured_light": session.observe_surface().light,
+    }
+    path = vector_root / "planets" / "surface-light" / "params.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(case, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def write_planets_adjustments(vector_root: Path) -> None:

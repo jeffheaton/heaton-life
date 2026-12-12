@@ -526,6 +526,7 @@ def main() -> None:
         write_planets_settlement_migration,
         write_planets_snowball_climate,
         write_planets_solar_storm,
+        write_planets_surface_light,
         write_planets_tsunami,
         write_planets_wartime_services,
     )
@@ -539,6 +540,7 @@ def main() -> None:
     write_planets_tsunami(VECTOR_ROOT)
     write_planets_megadrought(VECTOR_ROOT)
     write_planets_solar_storm(VECTOR_ROOT)
+    write_planets_surface_light(VECTOR_ROOT)
     write_planets_wartime_services(VECTOR_ROOT)
     write_planets_disaster_settings(VECTOR_ROOT)
     write_planets_adjustments(VECTOR_ROOT)
@@ -3360,7 +3362,11 @@ def write_detmath_cases() -> None:
                 (inf, 2.0), (inf, -2.0), (-inf, 3.0), (0.5, inf), (2.0, inf), (0.5, -inf),
                 (-1.0, inf), (nan, 1.0), (0.08, 840.0), (1.2, 840.0), (10.0, 400.0),
                 (0.75, 13.0), (0.96, 104.0), (1.37, 0.35), (2.0, -1074.0), (2.0, -1075.0),
-                (10.0, 308.0), (10.0, 309.0), (1e-300, 1e-300), (3.0, 1.0 / 3.0)],
+                (10.0, 308.0), (10.0, 309.0), (1e-300, 1e-300), (3.0, 1.0 / 3.0),
+                (0.5, 1e308), (2.0, -1e308), (2.0, 1e308), (0.5, -1e308), (-1.0, 1e308),
+                (0.9999999999999999, 2.0**63), (1.0000000000000002, 2.0**63),
+                (0.9999999999999999, 2.0**62), (2.0, 1023.9999999999999), (2.0, 1024.0),
+                (1e308, 2.0), (-1e308, 2.0)],
         "sin": [(0.0,), (-0.0,), (1e-300,), (1.5707963267948966,), (3.141592653589793,),
                 (0.7853981633974483,), (0.7853981633974484,), (-2.829,), (1048576.0,),
                 (1048577.0,), (inf,), (nan,)],

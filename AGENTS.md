@@ -53,7 +53,7 @@ cd python
 .venv/bin/ruff check src tests tools
 .venv/bin/ruff format --check src tests tools   # advisory in CI; format the files you touch
 .venv/bin/mypy
-QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q
+QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q -n auto --dist worksteal   # one process per core
 
 # Run the playground app
 .venv/bin/heaton-life

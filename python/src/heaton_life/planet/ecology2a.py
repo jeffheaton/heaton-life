@@ -208,11 +208,6 @@ def _sat(x: float | FloatArray) -> float | FloatArray:
     return x / (1 + x)
 
 
-def _pow_each(base: FloatArray, exponent: FloatArray) -> FloatArray:
-    """base ** exponent element by element through spec/detmath.md, never NumPy's libm pow."""
-    return np.array([detmath.pow(float(b), float(e)) for b, e in zip(base, exponent, strict=True)])
-
-
 @dataclass
 class Stocks:
     nutrient: FloatArray
@@ -282,7 +277,11 @@ def fluxes(
     theta = np.clip((np.array(env.temperature_k) - 279) / 88, 0, 1)
     u = cfg.geological_activity * np.array(env.mixing)
     sources = [G * K * u * liq, G * K * light * liq]
-    qwet = np.where(land > 0, np.minimum(1, wet / 0.2), wet)
+    # The moisture exponent is one everywhere except on land with support type 3.
+    # Compute both cases once, preserving the two subtractions for replay.
+    dry = 1 - np.where(land > 0, np.minimum(1, wet / 0.2), wet)
+    moisture = 1 - dry
+    supported_moisture = np.where(land, 1 - dry * dry, moisture)
     ox, local = _sat(stocks.oxygen / K), B.sum(axis=0)
     H, Q, upkeep, request, gross, eaten, donate, migration, bud = (
         np.zeros_like(B) for _ in range(9)
@@ -300,7 +299,7 @@ def fluxes(
         )
         delta = np.maximum(temp - theta, 0) / (1 + ins) + np.maximum(theta - temp, 0) * (1 + ins)
         H[i] = (
-            (1 - _pow_each(1 - qwet, 1 + (t.support == 3) * land))
+            (supported_moisture if t.support == 3 else moisture)
             * (1 - np.abs(h - land))
             * np.maximum(0, 1 - delta / 0.3)
         )

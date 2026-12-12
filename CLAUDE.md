@@ -64,7 +64,7 @@ cd python
 .venv/bin/ruff check src tests tools
 .venv/bin/ruff format --check src tests tools   # advisory in CI; format the files you touch
 .venv/bin/mypy
-QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q
+QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q -n auto --dist worksteal   # one process per core
 
 # Run the playground app
 .venv/bin/heaton-life
@@ -107,7 +107,11 @@ one-time setup. Six workflows in `.github/workflows/`:
   on Python 3.11, and the Linux .NET run, upload coverage to Codecov over OIDC
   (flags `python` and `dotnet`; `codecov.yml` carries both forward and keeps them
   informational). The .NET test build passes `-p:ContinuousIntegrationBuild=false`,
-  or the PDB paths map to `/_/` and coverlet finds no source.
+  or the PDB paths map to `/_/` and coverlet finds no source. pytest runs one
+  process per core (`-n auto --dist worksteal`) in both Python workflows, and the
+  two runs that measure coverage get 90 minutes instead of 60: branch coverage
+  triples the Planets replays, and serially the measuring run passed the hour
+  (2026-12-11).
 - **Build Library** (`build-lib.yml`) and **Build Library (.NET)**
   (`build-lib-dotnet.yml`), dispatched by hand, make exactly what ships: reports
   (flake8, mypy, bandit, black, isort and ruff; not gates), the suite (fatal),

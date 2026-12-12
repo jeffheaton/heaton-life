@@ -166,24 +166,31 @@ log_dd(x):                # ln x = hi + lo, finite x > 0
 
 `pow(x, y)`, in this order:
 
-1. `y = 0` or `x = 1` → 1. Then NaN in either → NaN. `y = 1` → `x`; `y = 2` → `x·x`.
+1. `y = 0` or `x = 1` → 1. Then NaN in either → NaN. `y = 1` → `x`.
+   `y = 2` → `x·x`, with a range error if a finite base squares to infinity.
 2. `y = ±∞`: `|x| = 1` → 1; `|x| < 1` and `y = +∞`, or `|x| > 1` and `y = −∞` → +0.0; else +∞.
 3. `x < 0`: a non-integer `y` is a domain error; else `negative` is "`y` is an odd integer"
    (`|y| < 2^53` and `y = floor(y)` and `y` odd) and `x = −x`.
 4. `x = ±0`: `y < 0` is a domain error; else ±0.0 by `negative`.
 5. `x = +∞`: +∞ for `y > 0`, else +0.0; negated when `negative`.
 6. `y = 0.5` → `sqrt(x)`.
-7. Otherwise:
+7. For `|y| ≥ 2^63`, return 1 if `x = 1` (including a base of −1 before step 3).
+   Return +0.0 if `(x < 1) = (y > 0)`, otherwise raise a range error. Every such
+   exponent is even. Even the closest binary64 neighbor of 1 has `|ln x| ≥ 2^−53`,
+   so `|y·ln x| ≥ 1024`. This check keeps the splitter in `two_prod` finite.
+8. Otherwise:
    ```
    (lh, ll) = log_dd(x)
    (th, tl) = two_prod(y, lh); tl = tl + y·ll
    hi = th + tl; lo = tl − (hi − th)
    hi > EXP_MAX → a range error;  hi < EXP_MIN → ±0.0 by negative
-   r = exp_dd(hi, lo); return −r when negative, else r
+   r = exp_dd(hi, lo)
+   r = +∞ → a range error   # the low term can overflow the result at hi = EXP_MAX
+   return −r when negative, else r
    ```
 
 The shortcuts give exactly what a correctly rounded `pow` gives (`x·x` and `sqrt` round
-once). Planets' integer powers (up to 840) take step 7.
+once). Planets' integer powers (up to 840) take step 8.
 
 ## sin and cos
 
@@ -240,7 +247,7 @@ NaN or ±0 → `x`. `ax = |x|`; `t = 1` when `ax > 22`, else `e = expm1(2·ax)` 
 
 ## Known answers
 
-`vectors/detmath/known-answers` (spec version 0.17.0) lists 528 calls: the edges above
+`vectors/detmath/known-answers` (spec version 0.17.0) lists 540 calls: the edges above
 (signed zeros, infinities, NaN, the overflow and underflow thresholds, subnormal results,
 `π/4` either side of a quadrant, `TRIG_MAX`, every `pow` special case and its errors) and
 seeded random draws over each function's working range. Each case gives its arguments

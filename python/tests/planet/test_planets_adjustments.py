@@ -80,6 +80,18 @@ def test_shared_observations_and_same_age_delivery_order():
     ).world.action_history
 
 
+def test_custom_star_light_matches_every_region_exactly():
+    case = json.loads((VECTOR.parents[1] / "surface-light" / "params.json").read_text())
+    config = PlanetConfig(seed=case["seed"], stellar_mass_solar=case["stellar_mass_solar"])
+    session = PlanetsSession.create(config, case["seed"])
+    session.advance_to(case["year"])
+    assert session.observe_surface().light == case["clear_light"]
+    session.adjust_sunlight(case["adjust_percent"])
+    session.trigger_disaster("explosive_eruption", case["eruption_region"])
+    session.trigger_asteroid_impact(case["impact_region"])
+    assert session.observe_surface().light == case["obscured_light"]
+
+
 def test_sunlight_does_not_rewrite_water_history_or_spend_stored_carbon():
     session = PlanetsSession.create("solar-earth", 17)
     session.advance_to(77_000_000)
