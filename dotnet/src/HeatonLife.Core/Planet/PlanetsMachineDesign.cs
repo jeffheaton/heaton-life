@@ -66,6 +66,8 @@ namespace HeatonLife.Planet
         public int HandlingFailures { get; private set; }
         public int Assemblies { get; private set; }
         public bool HasBuilders => reproduced.Ratio > 0;
+        /// <summary>Last proven milling pattern preserved by local instruction.</summary>
+        public int RetainedRatio { get; internal set; }
         public int PlanRatio { get; private set; }
         public int TaughtRatio { get; private set; }
         public int BuiltRatio => installed.Ratio;
@@ -156,13 +158,15 @@ namespace HeatonLife.Planet
                 }
                 return HasBuilders;
             }
-            if (TestPattern(site, crew, candidateRatio, unaided, proof))
+            // After a closure the remembered rig is a starting point for a new paid proof.
+            int trialRatio = Math.Max(candidateRatio, RetainedRatio);
+            if (TestPattern(site, crew, trialRatio, unaided, proof))
             {
                 // The setting that moved the weight is the instruction a demonstrator can pass on.
-                PlanRatio = candidateRatio;
+                PlanRatio = trialRatio;
                 LastLearnedYear = year;
                 TimesLearned++;
-                nextInstructor = new Pattern { Ratio = candidateRatio, Learned = year };
+                nextInstructor = new Pattern { Ratio = trialRatio, Learned = year };
             }
             return false;
         }

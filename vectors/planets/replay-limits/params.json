@@ -1,0 +1,7 @@
+{
+  "max_decoded_bytes": 16777216,
+  "max_container_depth": 64,
+  "starter": "solar-earth",
+  "seed": 20005,
+  "age_years": 1000
+}

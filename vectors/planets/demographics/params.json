@@ -8,7 +8,7 @@
   "observations": [
     {
       "elapsed_years": 0,
-      "animal_population": 21097667030661,
+      "animal_population": 19229759310536,
       "intelligent_population": 8300678396,
       "human_population": 8300678396,
       "living_species": 21,
@@ -17,14 +17,44 @@
       "working_digital_links": 999
     },
     {
-      "elapsed_years": 1000000,
-      "animal_population": 18059532901707,
-      "intelligent_population": 9741606855,
-      "human_population": 9741606855,
-      "living_species": 25,
-      "settlements": 4578,
+      "elapsed_years": 100,
+      "animal_population": 19231005978892,
+      "intelligent_population": 9547346752,
+      "human_population": 9547346752,
+      "living_species": 21,
+      "settlements": 2167,
       "current_level": 9,
-      "working_digital_links": 296
+      "working_digital_links": 999
+    },
+    {
+      "elapsed_years": 1000,
+      "animal_population": 19231200178341,
+      "intelligent_population": 9741546201,
+      "human_population": 9741546201,
+      "living_species": 21,
+      "settlements": 2167,
+      "current_level": 9,
+      "working_digital_links": 999
+    },
+    {
+      "elapsed_years": 10000,
+      "animal_population": 19231200178344,
+      "intelligent_population": 9741546204,
+      "human_population": 9741546204,
+      "living_species": 21,
+      "settlements": 2167,
+      "current_level": 9,
+      "working_digital_links": 999
+    },
+    {
+      "elapsed_years": 1000000,
+      "animal_population": 14920641234590,
+      "intelligent_population": 8647709086,
+      "human_population": 8647709086,
+      "living_species": 25,
+      "settlements": 2315,
+      "current_level": 9,
+      "working_digital_links": 3
     }
   ]
 }

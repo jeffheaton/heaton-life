@@ -1,0 +1,15 @@
+{
+  "seed": 1,
+  "terrain_seed": 77003,
+  "terrain_profile": "plate-drift-v2",
+  "bands": 24,
+  "sectors": 48,
+  "stellar_mass_solar": 1.0,
+  "stellar_luminosity_solar": 0.7,
+  "orbit_au": 1.0,
+  "geological_activity": 1.0,
+  "water_inventory": 1.0,
+  "formation_heat_k": 500.0,
+  "moons": [],
+  "mass_earth": 1.0
+}

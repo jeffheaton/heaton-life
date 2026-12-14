@@ -113,7 +113,7 @@ namespace HeatonLife.Planet
             }
             foreach (int region in finishedPlantRecovery) recoveringPlants.Remove(region);
             if (recoveringPlants.Count == 0) recoveringPlants = null;
-            if (changed) RefreshPlantCensus(pop);
+            if (changed) RefreshStockCensus(pop);
         }
 
         internal void EndPlantRecovery()

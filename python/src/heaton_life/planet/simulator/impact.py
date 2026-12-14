@@ -144,6 +144,7 @@ class PlanetsImpacts:
                 )
 
             world.livelihood.reset(start + 1)
+            world._maintain_networks(start + 1)
             world._record_biosphere(start + 1)
 
     def strike(self, world: PlanetsEcology, region: int) -> PlanetsImpactReport:

@@ -3,19 +3,19 @@
   "seed": 20005,
   "year": 4540000000,
   "stock_units_to_unit_sized_animals": 1000000000000,
-  "animals": 88319482981,
-  "intelligent": 468292366,
+  "animals": 161047835039,
+  "intelligent": 5906715464,
   "by_group_intelligent": {
-    "Invertebrates": 337673125,
-    "Fish": 52636970,
-    "Amphibians": 2103013,
-    "Reptiles": 39884078,
-    "Birds": 35995180,
-    "Mammals": 0
+    "Invertebrates": 5855990135,
+    "Fish": 43965827,
+    "Amphibians": 0,
+    "Reptiles": 6476811,
+    "Birds": 272614,
+    "Mammals": 10077
   },
   "impact_region": 635,
-  "regional_intelligent_before_impact": 41862522,
-  "regional_intelligent_after_impact": 2360747,
-  "after_twenty_years_animals": 23468191690,
-  "after_twenty_years_intelligent": 289446631
+  "regional_intelligent_before_impact": 2629431,
+  "regional_intelligent_after_impact": 148281,
+  "after_twenty_years_animals": 37922620490,
+  "after_twenty_years_intelligent": 3655796801
 }

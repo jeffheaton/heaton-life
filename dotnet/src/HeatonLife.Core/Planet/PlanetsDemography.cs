@@ -52,6 +52,7 @@ namespace HeatonLife.Planet
             internal readonly int Origin;
             internal readonly List<CensusSpecies> Species = new();
             internal readonly double[] PreviousStock;
+            internal int StockIndex = -1;
             internal bool Survey;
             internal CensusSlot(FoodWebPopulation pop)
             {
@@ -90,7 +91,7 @@ namespace HeatonLife.Planet
         private void UpdatePopulationCounts(bool shock = false)
         {
             occupiedPopulationStocks.Clear();
-            plantStockIndex = -1;
+            plantStockIndex = algaeStockIndex = -1;
             regionalLivingSpecies = 0;
             long elapsed = Math.Max(0, year - censusYear);
             censusYear = year;
@@ -188,7 +189,7 @@ namespace HeatonLife.Planet
             censusYear = openingYear;
             ResetSettlementFood(openingYear);
             occupiedPopulationStocks.Clear();
-            plantStockIndex = -1;
+            plantStockIndex = algaeStockIndex = -1;
             regionalLivingSpecies = 0;
             foreach (var body in ImpactPopulations())
             {

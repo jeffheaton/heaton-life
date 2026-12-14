@@ -128,7 +128,7 @@ namespace HeatonLife.Planet
                 throw new ArgumentException("Invalid regional species template");
         }
 
-        internal static void Populate(PlanetConfig cfg, Biosphere bio, Environment env)
+        internal static void Populate(PlanetConfig cfg, Biosphere bio, Environment env, double?[]? landGrowth = null)
         {
             var opening = cfg.opening!;
             var habitats = Demography.Habitats(cfg, env);
@@ -145,6 +145,7 @@ namespace HeatonLife.Planet
                 if (item.Item2 != null && Array.Exists(item.Item2, v => v > 0)) stocks.Add(item.Item1, bio.lineages[next++]);
             bio.lineages.Clear();
             int n = bio.resource.Length;
+            var coast = Demography.Adjacency(cfg);
             double OpeningWeight(SpeciesTemplate t, int i)
             {
                 // A counted settlement demonstrates occupation even where the coarse regional
@@ -154,6 +155,10 @@ namespace HeatonLife.Planet
                     env.water_depth_km[i] <= Math.Min(.005, .1 * cfg.water_inventory) + .0001)
                     return t.weight;
                 double weight = t.weight * habitats[t.habit][i];
+                // The provisional water film may be frozen even when the surveyed land is warm.
+                if (landGrowth != null && weight == 0 && landGrowth[i] > 0 && (t.group == "Plants" || Animal(t.group)) &&
+                    (t.habit == "any" || t.habit == "land" || (t.habit == "shore" && Array.Exists(coast[i], j => landGrowth[j] == null))))
+                    weight = t.weight;
                 return t.opening_distribution == "settled_land" && !(opening.settlement_density?[i] > 0) ? 0 : weight;
             }
             foreach (var key in new[] { "producer", "consumer", "settlement" })
@@ -184,6 +189,13 @@ namespace HeatonLife.Planet
                     for (int i = 0; i < n; i++)
                     {
                         double fraction = weights[i] > 0 ? OpeningWeight(t, i) / weights[i] : 0;
+                        // Leave other species' allocations alone when this share cannot grow.
+                        if (landGrowth?[i] == 0 && (t.group == "Plants" || Animal(t.group)) && !(t.regional_individuals?[i] > 0))
+                        {
+                            bio.resource[i] += (species.biomass[i] + species.standing_built![i]) * fraction;
+                            bio.infrastructure[i] -= species.standing_built[i] * fraction;
+                            fraction = 0;
+                        }
                         species.biomass[i] *= fraction;
                         species.standing_built![i] *= fraction;
                     }

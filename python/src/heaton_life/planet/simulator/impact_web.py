@@ -1,11 +1,16 @@
 """Immediate and winter effects of asteroid impacts on the regional food web."""
 
 import math
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from heaton_life.core import detmath
 
 from .habitat import clamp
+
+if TYPE_CHECKING:
+    from .societies import PlanetsSettlement, PlanetsSocieties
 
 
 @dataclass
@@ -32,6 +37,8 @@ class _RecoveringPlants:
 
 
 class ImpactRules:
+    societies: "PlanetsSocieties | None"
+
     def _remember_plant_loss(self, region, before, after, clear_year):
         if after >= before:
             return
@@ -51,13 +58,25 @@ class ImpactRules:
                 patch.stock = patch.last_stock = float(self.shore.plants.population.stock[region])
                 patch.rate = None
 
+    def local_plant_recovery_rate(self, region, climate):
+        if self.depth_at(region) > 0:
+            return 0.0
+        flux = self.initial_flux * (1 + self.brightening * climate.sampled_tick)
+        water = clamp(climate.surface_water_inventory / 0.15)
+        light = clamp(self.light[region] * flux)
+        temperature = climate.local_temperature(self.region_band[region], region)
+        warmth = (
+            clamp((temperature - 271) / 13)
+            * clamp((360 - temperature) / 35)
+            * clamp((climate.sample_boiling_point - temperature) / 5)
+        )
+        return 0.30 * light * water * warmth
+
     def regrow_plants(self, climate, year):
         if not self.plant_recovery:
             return
         plants = self.shore.plants.population
         stock = plants.stock
-        flux = self.initial_flux * (1 + self.brightening * climate.sampled_tick)
-        water = clamp(climate.surface_water_inventory / 0.15)
         finished = []
         for region, patch in self.plant_recovery.items():
             if not plants.present[region] or not 0 < stock[region] < patch.ceiling:
@@ -65,14 +84,7 @@ class ImpactRules:
                 continue
             if year <= patch.start:
                 continue
-            light = clamp(self.light[region] * flux)
-            temperature = climate.local_temperature(self.region_band[region], region)
-            warmth = (
-                clamp((temperature - 271) / 13)
-                * clamp((360 - temperature) / 35)
-                * clamp((climate.sample_boiling_point - temperature) / 5)
-            )
-            rate = 0.0 if self.depth_at(region) > 0 else 0.30 * light * water * warmth
+            rate = self.local_plant_recovery_rate(region, climate)
             if (patch.rate is not None and patch.rate != rate) or stock[region] != patch.last_stock:
                 patch.start = patch.observed
                 patch.stock = float(stock[region])
@@ -165,10 +177,11 @@ class ImpactRules:
             stock = body.population.stock.cumsum()[-1]
             receipt.observe(body.group, stock, after)
 
-    def _is_working_digital_link(self, site):
+    def _is_working_digital_link(self, site: "PlanetsSettlement") -> bool:
         port = site.industry
         if (
-            port.packets_sent == 0
+            self.societies is None
+            or port.packets_sent == 0
             or port.packets_received == 0
             or port.last_packet_peer <= site.region
         ):
@@ -180,7 +193,15 @@ class ImpactRules:
             and peer.industry.last_packet_peer == site.region
         )
 
-    def first_working_digital_site(self):
+    def working_digital_pairs(self) -> Iterator[tuple[int, int]]:
+        """Yield each live two-way connection once in settlement order, lower region first."""
+        if self.societies is None:
+            return
+        for site in self.societies.settlements:
+            if self._is_working_digital_link(site):
+                yield site.region, site.industry.last_packet_peer
+
+    def first_working_digital_site(self) -> "PlanetsSettlement | None":
         """One endpoint of an operating link, using the same reciprocal exchanges as the world census."""
         if self.societies is not None:
             for site in self.societies.settlements:
@@ -226,13 +247,13 @@ class ImpactRules:
                     site.household_food *= 1 - 0.82 * local_shock[i]
                     site.reserve *= 1 - 0.82 * local_shock[i]
                     site.nursery *= 1 - local_shock[i] * (1 if site.managed_crop else 0.85)
-                    site.managed_harvest *= 1 - local_shock[i]
+                    site.reduce_managed_harvest(1 - local_shock[i])
                     if local_shock[i] > 0.5:
                         interrupted.add(site)
                 else:
                     loss = 1 - detmath.exp(-exposure * (0.68 if site.managed_crop else 0.34))
                     site.nursery *= 1 - loss
-                    site.managed_harvest *= 1 - loss
+                    site.reduce_managed_harvest(1 - loss)
                     need = pop.stock[i] * 0.08 * exposure
                     pantry = site.household_food
                     meal = min(site.reserve, need)
@@ -430,7 +451,7 @@ class ImpactRules:
             site.household_food *= keep
             site.reserve *= keep
             site.nursery *= keep
-            site.managed_harvest *= keep
+            site.reduce_managed_harvest(keep)
             pop = self.settlement_population(site)
             if site.species_id in refuges.get(pop, {}).get(site.region, ()):
                 continue

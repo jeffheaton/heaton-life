@@ -4,6 +4,77 @@ namespace HeatonLife.Planet
 {
     public sealed partial class PlanetsFoodWeb
     {
+        internal static double InventionReadiness(PlanetsAnimal animal)
+        {
+            // The learner must copy four actions before demonstrating the technique alone.
+            double reach = Math.Sqrt(animal.BodySize / (animal.BodySize + .5));
+            double step = animal.Learning * Math.Min(1, animal.SequenceCapacity / 4.0) * reach;
+            return step * step * step * step;
+        }
+
+        private double BankPrey(int i, out int donor)
+        {
+            double prey = ShorePrey(i, out donor);
+            return donor < 0 ? 0 : Math.Min(prey, Math.Max(0, Grazers.Stock[donor] - founderStock));
+        }
+
+        private void TakeBankPrey(int donor, double caught)
+        {
+            if (caught <= 0) return;
+            DebitHunterPrey(donor, caught);
+            Shore!.GrazerSurplus[donor] = Math.Max(0, Shore.GrazerSurplus[donor] - caught);
+            RefreshStockCensus(Grazers);
+        }
+
+        private void RepeatLandTrial(PlanetsSettlement site, PlanetsAnimal animal, FoodWebPopulation plants, double ration)
+        {
+            int i = site.Region;
+            double available = plants.Established[i] ? Math.Max(0, plants.Stock[i] - founderStock) : 0;
+            double prey = BankPrey(i, out int donor);
+            double effort = .065 * site.Stock;
+            double food = animal.PlantDiet * available + (1 - animal.PlantDiet) * prey;
+            double success = site.MineralAccess * animal.Manipulation * food / (food + 4 * founderStock);
+            double gathered = Math.Min(.12 * available, effort * success * animal.PlantDiet);
+            double caught = Math.Min(.12 * prey, effort * success * (1 - animal.PlantDiet));
+            double net = GrazingYield * (gathered + caught) - .035 * effort;
+            if (net <= 0) return;
+            plants.Stock[i] -= gathered;
+            plants.LocalGrowth[i] = Math.Max(0, plants.LocalGrowth[i] - gathered);
+            TakeBankPrey(donor, caught);
+            TeachTool(site, ration, animal.Learning, effort, gathered + caught, net);
+        }
+
+        private bool TeamHarvest(PlanetsSettlement site, double stock, double experienced, double material,
+            double plantShare, ref double ediblePlant, ref double ediblePrey, ref double gain, out double teamPlants)
+        {
+            // One participant holds open a sheltered patch while the other takes the newly
+            // accessible food. Harvest is limited by available partners, food and the ground.
+            double team = Math.Min(.19 * stock, 2 * experienced);
+            teamPlants = Math.Min(.15 * ediblePlant,
+                team * material * plantShare * ediblePlant / (ediblePlant + 5 * founderStock));
+            double teamPrey = Math.Min(.15 * ediblePrey,
+                team * material * (1 - plantShare) * ediblePrey / (ediblePrey + 5 * founderStock));
+            ediblePlant -= teamPlants;
+            ediblePrey -= teamPrey;
+            site.CooperativeCatch = teamPlants + teamPrey;
+            site.CooperativeCost = .035 * team;
+            double netTeam = GrazingYield * site.CooperativeCatch - site.CooperativeCost;
+            gain += netTeam;
+            if (netTeam > 0 && site.SuccessfulTeams < 2) site.SuccessfulTeams++;
+            bool organized = site.SuccessfulTeams >= 2 && experienced >= .002 * stock;
+            if (organized && netTeam > 0) site.LocalLevel = 2;
+            // Which local resource is worth managing follows from *this* haul and this animal's
+            // diet. Planted stands and live grazer pens both need labor and real local production.
+            if (site.Nursery <= viableStock)
+                site.ManagedCrop = plantShare * teamPlants >= (1 - plantShare) * teamPrey;
+            double stocking = organized ? Math.Min(.34 * (site.ManagedCrop ? teamPlants : teamPrey),
+                Math.Max(0, 3 * stock - site.Nursery)) : 0;
+            site.BroodstockAdded = stocking;
+            gain -= GrazingYield * stocking;
+            site.Nursery += stocking;
+            return organized;
+        }
+
         // Additional returns on food left in the patch after ordinary foraging. All withdrawals
         // debit the resident vegetation or grazer population. Net gain already contains the
         // ordinary meal, the animal's maintenance and its travel costs.
@@ -26,7 +97,8 @@ namespace HeatonLife.Planet
             // tough food. An unsuccessful experiment still consumes the worker's effort.
             bool canWork = usefulFood > viableStock && material > 0 && wildGain + upkeep > 0;
             bool works = canWork && (site?.WorkingToolUses > 0 ||
-                culture.TriesTool(historySeed, Math.Min(.35, .06 * animal.Learning * material * stock / founderStock)));
+                culture.TriesTool(historySeed, Math.Min(.35, .06 * animal.Learning * material * stock / founderStock)
+                    * InventionReadiness(animal)));
             double effort = works ? .065 * stock : 0;
             double success = works ? material * usefulFood / (usefulFood + 4 * founderStock) : 0;
             double toolPlants = Math.Min(.12 * ediblePlant, effort * success * plantShare);
@@ -48,9 +120,10 @@ namespace HeatonLife.Planet
             site.ToolEffort = effort;
             site.ToolHarvest = toolFood;
             if (paid && site.WorkingToolUses < 2) site.WorkingToolUses++;
+            site.RepeatToolDue = paid && site.WorkingToolUses == 1 && site.Nursery <= 0;
             if (site.WorkingToolUses < 2)
             {
-                site.LocalLevel = 0;
+                IdleToolSite(site);
                 return gain;
             }
             if (FirstToolUseYear < 0)
@@ -71,31 +144,8 @@ namespace HeatonLife.Planet
             gain -= site.TeachingEffort;
             if (experienced < .002 * stock && site.Apprentices == 0) site.SuccessfulTeams = 0;
 
-            // One participant holds open a sheltered patch while the other takes the newly
-            // accessible food. Harvest is limited by available partners, food and the ground.
-            double team = Math.Min(.19 * stock, 2 * experienced);
-            double teamPlants = Math.Min(.15 * ediblePlant,
-                team * material * plantShare * ediblePlant / (ediblePlant + 5 * founderStock));
-            double teamPrey = Math.Min(.15 * ediblePrey,
-                team * material * (1 - plantShare) * ediblePrey / (ediblePrey + 5 * founderStock));
-            ediblePlant -= teamPlants;
-            ediblePrey -= teamPrey;
-            site.CooperativeCatch = teamPlants + teamPrey;
-            site.CooperativeCost = .035 * team;
-            double netTeam = GrazingYield * site.CooperativeCatch - site.CooperativeCost;
-            gain += netTeam;
-            if (netTeam > 0 && site.SuccessfulTeams < 2) site.SuccessfulTeams++;
-            bool organized = site.SuccessfulTeams >= 2 && experienced >= .002 * stock;
-            if (organized && netTeam > 0) site.LocalLevel = 2;
-            // Which local resource is worth managing follows from *this* haul and this animal's
-            // diet. Planted stands and live grazer pens both need labor and real local production.
-            if (site.Nursery <= viableStock)
-                site.ManagedCrop = plantShare * teamPlants >= (1 - plantShare) * teamPrey;
-            double stocking = organized ? Math.Min(.34 * (site.ManagedCrop ? teamPlants : teamPrey),
-                Math.Max(0, 3 * stock - site.Nursery)) : 0;
-            site.BroodstockAdded = stocking;
-            gain -= GrazingYield * stocking;
-            site.Nursery += stocking;
+            bool organized = TeamHarvest(site, stock, experienced, material, plantShare,
+                ref ediblePlant, ref ediblePrey, ref gain, out double teamPlants);
             site.FarmFeed = site.ManagedHarvest = site.FieldTending = 0;
             if (organized && site.Nursery > 0)
             {

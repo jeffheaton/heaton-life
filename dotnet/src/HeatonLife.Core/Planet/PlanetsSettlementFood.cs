@@ -43,7 +43,7 @@ namespace HeatonLife.Planet
             foreach (var site in societies.Settlements)
             {
                 int i = site.Region;
-                var pop = SettlementPopulation(site, out var hunter, out _);
+                var pop = SettlementPopulation(site, out var hunter, out var animal);
                 if (site.Stock <= 0 || !censusSlots.TryGetValue(pop, out var slot)) continue;
                 var species = slot.Species.Find(s => s.Id == site.SpeciesId);
                 if (species?.Residents == null || species.Residents[i] <= 0 || pop.Stock[i] <= 0) continue;
@@ -53,7 +53,8 @@ namespace HeatonLife.Planet
                 int wet = 0;
                 foreach (int n in neighbors[i]) if (DepthAt(n) > 0) wet++;
                 double access = (double)wet / neighbors[i].Length;
-                double habitat = (hunter != null) == (DepthAt(i) > 0) ? 1 : .25;
+                bool aquatic = hunter != null || animal!.IsInherited && animal.ParentSlot == -1;
+                double habitat = aquatic == (DepthAt(i) > 0) ? 1 : .25;
                 double target = habitat * (.20 + .40 * harvest + .25 * sun + .15 * access);
                 if (divertedWater != null && DepthAt(i) <= 0) target = Math.Clamp(target + .25 * DivertedWaterAt(i), 0, 1);
                 double capacity = pop.Stock[i] * species.Fraction(i) * (species.LocalScale?[i] ?? species.BaseScale);

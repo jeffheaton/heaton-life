@@ -51,7 +51,7 @@ class PlanetsHabitat:
         self.legacy_carbon = legacy_carbon
         mass = config.mass_earth
         rng = Pcg32(seed, 83)
-        water_delivery = detmath.exp(1.55 * (2 * rng.uniform() - 1))
+        water_delivery = detmath.exp(config.water_delivery_spread * (2 * rng.uniform() - 1))
         gas_delivery = detmath.exp(2.4 * (2 * rng.uniform() - 1))
         heat_supply = detmath.exp(1.3 * (2 * rng.uniform() - 1))
         self.cloud_albedo = 0.18 + 0.36 * rng.uniform()

@@ -42,7 +42,7 @@ namespace HeatonLife.Tests
         [Fact]
         public void ReplayingTheFirstNaturalSplitRestoresBothPopulationsAndItsFloodedBridge()
         {
-            var config = PlanetsSession.Create("solar-earth", 20005).InitialConditions;
+            var config = SolarFixture.Config();
             config.terrain_profile = PlanetsDrift.TerrainProfile;
             // The first newly flooded bridge separates an established animal population.
             var session = PlanetsSession.Create(config, 20005, PlanetsSession.OriginalModel);

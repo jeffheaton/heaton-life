@@ -277,7 +277,7 @@ namespace HeatonLife.Planet
             double before = SupplyInventory(resource);
             double after = Math.Min(1, before + amount);
             if (after <= before) throw PlanetsPlayerAction.Unavailable("The settlement already has a full store of these supplies.");
-            if (resource == "ore") ore = after;
+            if (resource == "ore") { serviceBudget = null; ore = after; }
             else (maintenance ??= new PlanetsWorkshopMaintenance()).SpareParts = after;
             return (before, after);
         }

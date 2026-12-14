@@ -180,7 +180,7 @@ namespace HeatonLife.Tests
             var ends = sample.GetProperty("terminals").EnumerateArray().ToArray();
             var session = PlanetsSession.Create(recipe.GetProperty("scenario").GetString()!, recipe.GetProperty("seed").GetInt32());
             long opening = session.AgeYears;
-            session.AdvanceTo(opening + 3); // The opening survey's messages predate this interruption.
+            session.AdvanceTo(opening + 3); // The maintained terminals send a fresh message before the interruption.
             var war = session.TriggerDisaster("nuclear_war", setting: recipe.GetProperty("setting").GetInt32());
             PlanetsRecoveryLink Find(PlanetsSession s) => Assert.Single(s.Snapshot().RecoveryLinks, link =>
                 link.SpeciesId == sample.GetProperty("species_id").GetInt32() &&
@@ -191,7 +191,7 @@ namespace HeatonLife.Tests
             Assert.False(onset.First.Powered);
             Assert.Null(onset.First.RepairCoverage);
             Assert.Empty(onset.First.Deliveries);
-            Assert.Equal(opening, onset.LastExchangeYear);
+            Assert.Equal(opening + 3, onset.LastExchangeYear);
 
             session = session.ReplayTo(opening);
             war = session.TriggerDisaster("nuclear_war", setting: recipe.GetProperty("setting").GetInt32());

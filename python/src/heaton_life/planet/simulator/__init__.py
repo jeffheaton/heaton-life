@@ -29,6 +29,7 @@ from .session import (
 )
 from .societies import (
     PlanetsCivilization,
+    PlanetsCivilizationLevels,
     PlanetsCivilizationResidents,
     PlanetsDroughtSurvival,
     PlanetsFoodRelief,
@@ -45,6 +46,7 @@ __all__ = [
     "PlanetsBiosphereSample",
     "PlanetsCivilWaterTransfer",
     "PlanetsCivilization",
+    "PlanetsCivilizationLevels",
     "PlanetsCivilizationResidents",
     "PlanetsClimateEvent",
     "PlanetsClimateSample",

@@ -374,7 +374,7 @@ class PlanetsDisasters:
                 site.household_food *= (0.5, 0.75, 1.0)[setting]
                 site.reserve *= (0.5, 0.75, 1.0)[setting]
                 site.nursery *= 0.5
-                site.managed_harvest *= 0.5
+                site.reduce_managed_harvest(0.5)
                 site.industry.interrupt_for_impact()
                 site.local_level = min(2, site.local_level)
                 culture.report(
@@ -492,7 +492,7 @@ class PlanetsDisasters:
     @staticmethod
     def _solar_level(culture, site, year, evidence):
         shop = site.industry
-        if shop.pre_storm_level is None:
+        if shop.pre_storm_level is None or site.farm_crew_unavailable(year):
             return
         if shop.power_consumed <= 0:
             cap = 7
@@ -524,6 +524,9 @@ class PlanetsDisasters:
             if recover_links:
                 site.industry.clear_recovery_readings()
                 site.industry._message_shift_year = year
+            if site.farm_crew_unavailable(year):
+                site.industry.power_consumed = site.industry.power_generated = 0.0
+                continue
             if web.demography.inhabitants(web, site) <= 0:
                 if recover_links:
                     site.industry.power_consumed = site.industry.power_generated = 0.0
@@ -659,18 +662,35 @@ class PlanetsDisasters:
         return True
 
     def advance(
-        self, world: PlanetsEcology, through: int, *, production_year: int | None = None
+        self,
+        world: PlanetsEcology,
+        through: int,
+        *,
+        production_year: int | None = None,
+        workshop: bool = False,
     ) -> None:
-        while self.active or world._conflicts.active or self._service_recovery is not None:
-            year = self._next_service_year if self._service_recovery is not None else MAX_AGE + 1
+        titles = world._conflicts.territory
+        while (
+            self.active
+            or world._conflicts.active
+            or self._service_recovery is not None
+            or titles.next_review <= through
+        ):
+            year = titles.next_review
+            if self._service_recovery is not None:
+                year = min(year, self._next_service_year)
             if self.active:
                 year = min(year, self.last_year + 1)
             elif world._conflicts.active:
                 year = min(year, world._conflicts.last_year + 1)
             if year > through:
                 break
+            world.impacts.advance_winter(world, year)
+            scheduled = year == self._next_service_year or any(
+                e.report.kind == "nuclear_war" for e in self.active
+            )
+            world._maintain_networks(year - int(scheduled or year == production_year))
             if not self.active:
-                world.impacts.advance_winter(world, year)
                 if world.food_web is not None:
                     world.food_web.regrow_plants(world.habitat, year)
                 world.livelihood.advance(world, year)
@@ -680,11 +700,11 @@ class PlanetsDisasters:
                     if world._conflicts.step(world, year):
                         world.livelihood.reset_after_conflict(year)
                     world._record_biosphere(year)
+                titles.review_titles(world, year)
                 if year == production_year:
                     break
                 continue
             self.last_year = year
-            world.impacts.advance_winter(world, year)
             if world.food_web is not None:
                 world.food_web.regrow_plants(world.habitat, year)
             world.livelihood.advance(world, year)
@@ -747,6 +767,7 @@ class PlanetsDisasters:
                 world.livelihood.reset_after_conflict(year)
             if drought_regions:
                 world._conflicts.discover(world, year, drought_regions)
+            titles.review_titles(world, year)
             if any(e.report.kind in ("solar_storm", "nuclear_war") for e in self.active):
                 watched = self._observed_episode()
                 if watched is not None and watched.links is not None and watched.links.year != year:
@@ -770,6 +791,7 @@ class PlanetsDisasters:
         if production_year is not None:
             self._end_service_recovery()
         world.impacts.advance_winter(world, through)
+        world._maintain_networks(through - int(production_year is not None or workshop))
         if world.food_web is not None:
             world.food_web.regrow_plants(world.habitat, through)
         world.livelihood.advance(world, through)

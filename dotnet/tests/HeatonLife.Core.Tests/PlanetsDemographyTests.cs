@@ -89,7 +89,7 @@ namespace HeatonLife.Tests
         {
             using var reference = ReadCensus();
             var vector = reference.RootElement;
-            var session = PlanetsSession.Create(vector.GetProperty("starter").GetString()!, vector.GetProperty("seed").GetInt32());
+            var session = SolarFixture.Create(vector.GetProperty("seed").GetInt32(), starter: vector.GetProperty("starter").GetString()!);
             var formation = session.Snapshot();
             Assert.Equal(0, formation.IntelligentPopulation);
             Assert.Equal(0, formation.AnimalPopulation);
@@ -125,7 +125,7 @@ namespace HeatonLife.Tests
         {
             using var reference = ReadCensus();
             var vector = reference.RootElement;
-            var session = PlanetsSession.Create(vector.GetProperty("starter").GetString()!, vector.GetProperty("seed").GetInt32());
+            var session = SolarFixture.Create(vector.GetProperty("seed").GetInt32(), starter: vector.GetProperty("starter").GetString()!);
             session.AdvanceTo(vector.GetProperty("year").GetInt64());
             int target = vector.GetProperty("impact_region").GetInt32();
             long before = session.InspectRegion(target).IntelligentPopulation;

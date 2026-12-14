@@ -59,19 +59,20 @@ namespace HeatonLife.Planet
         {
             var shop = metalworking;
             if (shop == null || sitePopulation <= 0) return 0;
-            long elapsed = shop.lastWorkYear.HasValue ? (year - shop.lastWorkYear.Value) / 1_000_000 : 1;
+            long elapsed = shop.lastWorkYear.HasValue && shop.lastWorkYear.Value != PreviousRound(year)
+                ? Math.Max(2, (year - shop.lastWorkYear.Value) / 1_000_000) : 1;
             shop.lastWorkYear = year;
             shop.hearthCapacity *= DetMath.Pow(.96, elapsed);
             shop.SeasonedFuel *= DetMath.Pow(.9, elapsed);
             if (exposedDryGround && elapsed == 1) shop.SeasonedFuel += .65 * shop.greenFuel;
             shop.greenFuel = 0;
-            if (PhysicalTrades == 0 && previousTrade <= 0) return 0;
+            if (PhysicalTrades == 0 && previousTrade <= 0 && confirmedPredictions < 2) return 0;
 
             // A funded workshop can prospect ahead of a tested generator design.
             // Grow inventory for real unfilled installations, wear on existing plant
             // and recent customers with both payment and transport. An idle farming
             // community has no reason to divert its food or crew into electrical supplies.
-            bool recent = shop.requestedYear == year - 1_000_000;
+            bool recent = shop.requestedYear == PreviousRound(year);
             double metalTarget = shop.ConductorMass + UnfilledConductorOrder +
                 (recent ? shop.quotedMetal : 0);
             double insulatorTarget = shop.InsulatorMass + UnfilledInsulatorOrder +

@@ -1,0 +1,4925 @@
+{
+  "starter": "solar-earth",
+  "spec_version": "planets-coastal/42",
+  "seed": 20005,
+  "species": 1000020,
+  "region": 612,
+  "first_online": 1389009566,
+  "steps": [
+    {
+      "year": 1389000000,
+      "next": 1389001000,
+      "level": 0,
+      "knowledge": 0,
+      "peak": 6,
+      "people": 0,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 0.0,
+          "catch": 0,
+          "cost": 0,
+          "nursery": 0.0
+        }
+      ],
+      "granary": null,
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": false,
+        "research_labor": 0.0,
+        "experiments": 0,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389001000,
+      "next": 1389002000,
+      "level": 1,
+      "knowledge": 1,
+      "peak": 6,
+      "people": 359946,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 1,
+          "tools": 2,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 2.2245609107515405e-08,
+          "catch": 0,
+          "cost": 0,
+          "nursery": 0.0
+        }
+      ],
+      "granary": null,
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": false,
+        "research_labor": 0.0,
+        "experiments": 0,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389002000,
+      "next": 1389003000,
+      "level": 1,
+      "knowledge": 1,
+      "peak": 6,
+      "people": 359946,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 1,
+          "tools": 2,
+          "teams": 1,
+          "harvests": 0,
+          "helpers": 2.2245609107515405e-08,
+          "catch": 1.525261670484848e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 0.0
+        }
+      ],
+      "granary": null,
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": false,
+        "research_labor": 0.0,
+        "experiments": 0,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389003000,
+      "next": 1389003100,
+      "level": 2,
+      "knowledge": 2,
+      "peak": 6,
+      "people": 365068,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 2,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 0,
+          "helpers": 2.2245609107515405e-08,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.185869940906575e-09
+        }
+      ],
+      "granary": null,
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": false,
+        "research_labor": 0.0,
+        "experiments": 0,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389003100,
+      "next": 1389003200,
+      "level": 2,
+      "knowledge": 2,
+      "peak": 6,
+      "people": 365068,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 2,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 0,
+          "helpers": 2.6412745669927352e-08,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 7.0899445689147724e-09
+        }
+      ],
+      "granary": null,
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": false,
+        "research_labor": 0.0,
+        "experiments": 0,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389003500,
+      "next": 1389003600,
+      "level": 2,
+      "knowledge": 2,
+      "peak": 6,
+      "people": 366509,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 2,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 1,
+          "helpers": 6.510640328215629e-08,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 2.4770097503868696e-08
+        }
+      ],
+      "granary": null,
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": false,
+        "research_labor": 0.0,
+        "experiments": 0,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389003600,
+      "next": 1389005578,
+      "level": 3,
+      "knowledge": 3,
+      "peak": 6,
+      "people": 367038,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 3,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 8.501056210971755e-08,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 2.8446459519231107e-08
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 1.0701287152472657e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 4.60561725549456e-09
+        }
+      ],
+      "granary": {
+        "level": 3,
+        "knowledge": 3,
+        "lessons": 1,
+        "stored": 3.403611159512974e-11,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 0,
+        "operating_accounts": false,
+        "research_labor": 0.0,
+        "confirmed_predictions": 0
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": false,
+        "research_labor": 0.0,
+        "experiments": 0,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389005578,
+      "next": 1389007553,
+      "level": 3,
+      "knowledge": 3,
+      "peak": 6,
+      "people": 359882,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 3,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.0786888344915256e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 3.266846483155223e-08
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 0,
+          "tools": 2,
+          "teams": 1,
+          "harvests": 0,
+          "helpers": 2.1402574304945313e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 6.296642881364941e-09
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 1.228956534139346e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 5.289180020346551e-09
+        }
+      ],
+      "granary": {
+        "level": 3,
+        "knowledge": 3,
+        "lessons": 2,
+        "stored": 3.9087729490433865e-11,
+        "issued": 2.7228889276103794e-11,
+        "operating": false,
+        "trades": 0,
+        "operating_accounts": false,
+        "research_labor": 0.0,
+        "confirmed_predictions": 0
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": false,
+        "research_labor": 0.0,
+        "experiments": 0,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389007553,
+      "next": 1389007653,
+      "level": 4,
+      "knowledge": 4,
+      "peak": 6,
+      "people": 353345,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 4,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 3.751709746968228e-08
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 2,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 0,
+          "helpers": 4.280514860989063e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 8.60855546086544e-09
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 0,
+          "tools": 2,
+          "teams": 1,
+          "harvests": 0,
+          "helpers": 2.457913068278692e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 7.231186587126969e-09
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 1.4113574762404287e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 6.074196733186655e-09
+        }
+      ],
+      "granary": {
+        "level": 4,
+        "knowledge": 4,
+        "lessons": 3,
+        "stored": 5.0801679326240804e-11,
+        "issued": 3.1270183592347095e-11,
+        "operating": true,
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.0,
+        "confirmed_predictions": 0
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.0,
+        "experiments": 0,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389007753,
+      "next": 1389008238,
+      "level": 5,
+      "knowledge": 5,
+      "peak": 6,
+      "people": 354233,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 5,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 7.012480551073789e-08
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 3,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.712205944395625e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.6090617828562572e-08
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 3,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 9.831652273114767e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.3516118975992558e-08
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 1.4113574762404287e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 6.074196733186655e-09
+        }
+      ],
+      "granary": {
+        "level": 5,
+        "knowledge": 5,
+        "lessons": 5,
+        "stored": 9.397263616785331e-11,
+        "issued": 5.4988285387423166e-11,
+        "operating": true,
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.0,
+        "confirmed_predictions": 0
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.0,
+        "experiments": 0,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389008238,
+      "next": 1389008717,
+      "level": 5,
+      "knowledge": 5,
+      "peak": 6,
+      "people": 361695,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 5,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 9.587224316122078e-08
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 3,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 3.0051770876996714e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8478777026539148e-08
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 3,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.9663304546229534e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8478777026539145e-08
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 0,
+          "tools": 2,
+          "teams": 1,
+          "harvests": 1,
+          "helpers": 2.8227149524808573e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 8.28691534362453e-09
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 5.294614084431379e-10,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.991801994773005e-09
+        }
+      ],
+      "granary": {
+        "level": 5,
+        "knowledge": 5,
+        "lessons": 6,
+        "stored": 1.2847618413438312e-10,
+        "issued": 7.517810893428265e-11,
+        "operating": true,
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.0013231655297657554,
+        "confirmed_predictions": 0
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.0013231655297657554,
+        "experiments": 1,
+        "confirmed_predictions": 0
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389008717,
+      "next": 1389008817,
+      "level": 5,
+      "knowledge": 5,
+      "peak": 6,
+      "people": 366813,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 5,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 1.3107326204786114e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 4,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.490050180419149e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.3545435590883044e-08
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 4,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 3.451203547342431e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.5263553909451685e-08
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 2,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 5.645429904961715e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.130568681406082e-08
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 5.294614084431379e-10,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.991801994773005e-09
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 3.3932836791730773e-10,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.4604005707833497e-09
+        }
+      ],
+      "granary": {
+        "level": 5,
+        "knowledge": 5,
+        "lessons": 7,
+        "stored": 1.7564825850206833e-10,
+        "issued": 1.027809473075065e-10,
+        "operating": true,
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.0018089867984421482,
+        "confirmed_predictions": 1
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.0018089867984421482,
+        "experiments": 1,
+        "confirmed_predictions": 1
+      },
+      "laboratory": null
+    },
+    {
+      "year": 1389008817,
+      "next": 1389008909,
+      "level": 6,
+      "knowledge": 6,
+      "peak": 6,
+      "people": 372556,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 1.7919889487697384e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 4,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.382057628479673e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 3.219051674888914e-08
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 4,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 3.453946953411059e-08
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 3,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.129085980992343e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.542414143713497e-08
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 5.294614084431379e-10,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.991801994773005e-09
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 3.3932836791730773e-10,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.4604005707833497e-09
+        }
+      ],
+      "granary": {
+        "level": 6,
+        "knowledge": 6,
+        "lessons": 8,
+        "stored": 2.401403102269803e-10,
+        "issued": 1.4051860680165468e-10,
+        "operating": true,
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.0024731850727076465,
+        "confirmed_predictions": 2
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.0024731850727076465,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 1,
+        "graduated": 0,
+        "local_experiments": 0,
+        "specimens": 0,
+        "records": 0,
+        "local_assays_of_imports": 0,
+        "joint_tests": 0,
+        "accepted_joints": 0
+      }
+    },
+    {
+      "year": 1389008998,
+      "next": 1389009084,
+      "level": 6,
+      "knowledge": 6,
+      "peak": 6,
+      "people": 394576,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 3.34948290206667e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 5,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 6.016866651611781e-08
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 5,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 6.455919425752082e-08
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 4,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 3.935078643169338e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.870840707402345e-08
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 5.294614084431379e-10,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.991801994773005e-09
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 3.3932836791730773e-10,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.4604005707833497e-09
+        }
+      ],
+      "granary": {
+        "level": 6,
+        "knowledge": 6,
+        "lessons": 10,
+        "stored": 4.4885648639433157e-10,
+        "issued": 2.626493155705558e-10,
+        "operating": true,
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.004622735603569404,
+        "confirmed_predictions": 2
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.004622735603569404,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 3,
+        "graduated": 2,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 0,
+        "joint_tests": 0,
+        "accepted_joints": 0
+      }
+    },
+    {
+      "year": 1389009221,
+      "next": 1389009271,
+      "level": 6,
+      "knowledge": 6,
+      "peak": 6,
+      "people": 447656,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.5375669803830644e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.649763757751044e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 5,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 7.289894460041301e-08
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 2,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 1,
+          "helpers": 4.235691267545103e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 7.597050136219769e-09
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 3.3932836791730773e-10,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.4604005707833497e-09
+        }
+      ],
+      "granary": {
+        "level": 6,
+        "knowledge": 6,
+        "lessons": 13,
+        "stored": 1.5535614402787859e-09,
+        "issued": 1.0726264341062886e-09,
+        "operating": true,
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.016,
+        "confirmed_predictions": 2
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 0,
+        "operating_accounts": true,
+        "research_labor": 0.016,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 6,
+        "graduated": 5,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 2,
+        "accepted_joints": 0
+      }
+    },
+    {
+      "year": 1389009421,
+      "next": 1389009471,
+      "level": 6,
+      "knowledge": 6,
+      "peak": 6,
+      "people": 505853,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107144e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.800024094908169e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 4,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.6318503185887524e-08
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 0,
+          "tools": 1,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 3.3932836791730773e-10,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.4604005707833497e-09
+        }
+      ],
+      "granary": {
+        "level": 6,
+        "knowledge": 6,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.016,
+        "confirmed_predictions": 2
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.016,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 10,
+        "graduated": 9,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009471,
+      "next": 1389009496,
+      "level": 7,
+      "knowledge": 7,
+      "peak": 7,
+      "people": 517548,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 5,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 3.590585182741403e-08
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 0,
+          "tools": 2,
+          "teams": 0,
+          "harvests": 0,
+          "helpers": 6.786567358346155e-10,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.9966098674382426e-09
+        }
+      ],
+      "granary": {
+        "level": 7,
+        "knowledge": 7,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.016,
+        "confirmed_predictions": 2
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.016,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 11,
+        "graduated": 10,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009546,
+      "next": 1389009551,
+      "level": 8,
+      "knowledge": 8,
+      "peak": 8,
+      "people": 528440,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107144e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.800024094908169e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 9.117533746989797e-08
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 2,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 0,
+          "helpers": 5.429253886676924e-09,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 5.102192856572096e-09
+        }
+      ],
+      "granary": {
+        "level": 8,
+        "knowledge": 8,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.016,
+        "confirmed_predictions": 2
+      },
+      "terminals": [],
+      "workshop": {
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.016,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 14,
+        "graduated": 13,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009566,
+      "next": 1389009567,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 521391,
+      "pairs": [
+        [
+          612,
+          613
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107144e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.800024094908169e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.78607940511729e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 4,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 3.327467658988709e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7825501075839565e-08
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.016,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009566,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009566,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 7,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.016,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 18,
+        "graduated": 17,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009567,
+      "next": 1389009568,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 520638,
+      "pairs": [
+        [
+          612,
+          613
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172897e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 4,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.437041730335789e-08
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.00906560972408786,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009567,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009567,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 7,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.00906560972408786,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 19,
+        "graduated": 18,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009568,
+      "next": 1389009569,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 519695,
+      "pairs": [
+        [
+          612,
+          613
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107144e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.800024094908169e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 5,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 3.331840361810602e-08
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.008142911437347107,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009568,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009568,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 6,
+          "knowledge": 6,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 5,
+          "knowledge": 5,
+          "first_terminal_year": null,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.008142911437347107,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 20,
+        "graduated": 19,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009569,
+      "next": 1389009570,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 518733,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.78607940511729e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 5,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 4.5551785422486896e-08
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009569,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009569,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009569,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009569,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 5,
+          "knowledge": 5,
+          "first_terminal_year": null,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 21,
+        "graduated": 20,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009570,
+      "next": 1389009571,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 517797,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107144e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.800024094908169e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172897e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 5,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 6.227684792343123e-08
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009570,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009570,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009570,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009570,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 5,
+          "knowledge": 5,
+          "first_terminal_year": null,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 22,
+        "graduated": 21,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009571,
+      "next": 1389009572,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 516891,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 8.514278312708208e-08
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009571,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009571,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009571,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009571,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 6,
+          "knowledge": 6,
+          "first_terminal_year": null,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 23,
+        "graduated": 22,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009572,
+      "next": 1389009573,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 516015,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107144e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.800024094908169e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.78607940511729e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.1640431011438259e-07
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009572,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009572,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009572,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009572,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 6,
+          "knowledge": 6,
+          "first_terminal_year": null,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 24,
+        "graduated": 23,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009573,
+      "next": 1389009574,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 515178,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172897e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.5914400393725683e-07
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009573,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009573,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009573,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009573,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 6,
+          "knowledge": 6,
+          "first_terminal_year": null,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 25,
+        "graduated": 24,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009574,
+      "next": 1389009575,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 514384,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107144e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.800024094908169e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.780120767032147e-07
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009574,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009574,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009574,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009574,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 6,
+          "knowledge": 6,
+          "first_terminal_year": null,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 26,
+        "graduated": 25,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009575,
+      "next": 1389009576,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 513632,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.78607940511729e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7801207670321467e-07
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009575,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009575,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009575,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009575,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 6,
+          "knowledge": 6,
+          "first_terminal_year": null,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 3,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 27,
+        "graduated": 26,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009576,
+      "next": 1389009577,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 512895,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107144e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.800024094908169e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172897e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 6,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7801207670321464e-07
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009576,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009576,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009576,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009576,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 6,
+          "knowledge": 6,
+          "first_terminal_year": null,
+          "first_operator_year": null,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 28,
+        "graduated": 27,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009589,
+      "next": 1389009590,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 504552,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.780120767032147e-07
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009589,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009589,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009589,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009589,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009585,
+          "first_operator_year": 1389009585,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 41,
+        "graduated": 40,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009666,
+      "next": 1389015573,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 547472,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.780120767032147e-07
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009666,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009666,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009666,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009666,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009585,
+          "first_operator_year": 1389009585,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 53,
+        "graduated": 52,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009730,
+      "next": 1389015573,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 563806,
+      "pairs": [
+        [
+          612,
+          613
+        ],
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.780120767032147e-07
+        }
+      ],
+      "granary": {
+        "level": 9,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009730,
+          "operating": true
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009730,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009730,
+          "operating": true
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009730,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009585,
+          "first_operator_year": 1389009585,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 53,
+        "graduated": 52,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009731,
+      "next": 1389015573,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 563931,
+      "pairs": [
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.780120767032147e-07
+        }
+      ],
+      "granary": {
+        "level": 7,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009731,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009731,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009585,
+          "first_operator_year": 1389009585,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 53,
+        "graduated": 52,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009766,
+      "next": 1389015573,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 567035,
+      "pairs": [
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.780120767032147e-07
+        }
+      ],
+      "granary": {
+        "level": 7,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009766,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009766,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009585,
+          "first_operator_year": 1389009585,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 53,
+        "graduated": 52,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009793,
+      "next": 1389015573,
+      "level": 9,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 568312,
+      "pairs": [
+        [
+          611,
+          659
+        ]
+      ],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 9,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.780120767032147e-07
+        }
+      ],
+      "granary": {
+        "level": 7,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009793,
+          "operating": true
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 9,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009793,
+          "operating": true
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009585,
+          "first_operator_year": 1389009585,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 53,
+        "graduated": 52,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009794,
+      "next": 1389015573,
+      "level": 8,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 568347,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.780120767032147e-07
+        }
+      ],
+      "granary": {
+        "level": 7,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009793,
+          "operating": false
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009793,
+          "operating": false
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009585,
+          "first_operator_year": 1389009585,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 53,
+        "graduated": 52,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389009866,
+      "next": 1389015573,
+      "level": 8,
+      "knowledge": 9,
+      "peak": 9,
+      "people": 569684,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.780120767032147e-07
+        }
+      ],
+      "granary": {
+        "level": 7,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009793,
+          "operating": false
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009793,
+          "operating": false
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009585,
+          "first_operator_year": 1389009585,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 53,
+        "graduated": 52,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    },
+    {
+      "year": 1389010566,
+      "next": 1389015573,
+      "level": 8,
+      "knowledge": 8,
+      "peak": 9,
+      "people": 570098,
+      "pairs": [],
+      "communities": [
+        {
+          "region": 612,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 1.237468852862756e-07,
+          "catch": 1.525255864972522e-08,
+          "cost": 1.5571926375260784e-09,
+          "nursery": 5.380299360272852e-07
+        },
+        {
+          "region": 611,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 6.566374473146432e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 2.854945423107145e-07
+        },
+        {
+          "region": 613,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.5896965194317586e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.995520225839895e-07
+        },
+        {
+          "region": 660,
+          "civilization": 5,
+          "level": 8,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1400554182887884e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.8000240949081687e-07
+        },
+        {
+          "region": 659,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.1079826317697665e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.7860794051172895e-07
+        },
+        {
+          "region": 610,
+          "civilization": 5,
+          "level": 7,
+          "tools": 2,
+          "teams": 2,
+          "harvests": 2,
+          "helpers": 4.0942777641739375e-08,
+          "catch": 0.0,
+          "cost": 0.0,
+          "nursery": 1.780120767032147e-07
+        }
+      ],
+      "granary": {
+        "level": 7,
+        "knowledge": 9,
+        "lessons": 14,
+        "stored": 0.0,
+        "issued": 0.0,
+        "operating": false,
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "confirmed_predictions": 2
+      },
+      "terminals": [
+        {
+          "region": 612,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009556,
+          "first_operator_year": 1389009561,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 611,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009567,
+          "first_operator_year": 1389009568,
+          "last_exchange_year": 1389009793,
+          "operating": false
+        },
+        {
+          "region": 613,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": 1389009730,
+          "operating": false
+        },
+        {
+          "region": 660,
+          "species": 1000020,
+          "level": 8,
+          "knowledge": 8,
+          "first_terminal_year": 1389009561,
+          "first_operator_year": 1389009566,
+          "last_exchange_year": null,
+          "operating": false
+        },
+        {
+          "region": 659,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 9,
+          "first_terminal_year": 1389009568,
+          "first_operator_year": 1389009569,
+          "last_exchange_year": 1389009793,
+          "operating": false
+        },
+        {
+          "region": 610,
+          "species": 1000020,
+          "level": 7,
+          "knowledge": 8,
+          "first_terminal_year": 1389009585,
+          "first_operator_year": 1389009585,
+          "last_exchange_year": null,
+          "operating": false
+        }
+      ],
+      "workshop": {
+        "trades": 2,
+        "operating_accounts": true,
+        "research_labor": 0.007750728544576031,
+        "experiments": 1,
+        "confirmed_predictions": 2
+      },
+      "laboratory": {
+        "funded": 53,
+        "graduated": 52,
+        "local_experiments": 1,
+        "specimens": 1,
+        "records": 0,
+        "local_assays_of_imports": 1,
+        "joint_tests": 3,
+        "accepted_joints": 1
+      }
+    }
+  ]
+}

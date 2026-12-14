@@ -49,12 +49,36 @@ namespace HeatonLife.Tests
             using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(
                 TestPaths.VectorRoot(), "planets", "territorial-politics", "params.json")));
             var sample = document.RootElement.GetProperty("generated");
-            var session = PlanetsSession.Create(sample.GetProperty("starter").GetString()!, sample.GetProperty("seed").GetInt32());
-            session.AdvanceTo(sample.GetProperty("end").GetInt64());
-
+            var config = SolarFixture.Config(sample.GetProperty("starter").GetString()!);
+            config.bands = sample.GetProperty("bands").GetInt32();
+            config.sectors = sample.GetProperty("sectors").GetInt32();
+            var session = PlanetsSession.Create(config, sample.GetProperty("seed").GetInt32());
             int region = sample.GetProperty("region").GetInt32();
             int first = sample.GetProperty("first").GetInt32();
             int second = sample.GetProperty("second").GetInt32();
+            var shift = sample.GetProperty("harvest_shift");
+            long year = shift.GetProperty("year").GetInt64();
+            session.AdvanceTo(year);
+            // Both settlements and their charter arose unaided. For one dim year, give the
+            // community with depleted stores a greater share of the same total harvest.
+            var original = Assert.Single(session.World.Territories, right => right.Region == region);
+            Assert.Equal("charter", original.Term);
+            Assert.Equal(0, original.ControllerCivilizationId);
+            var sites = session.World.FoodWeb!.Societies!.Settlements;
+            var a = Assert.Single(sites, s => s.Region == region && s.CivilizationId == first);
+            var b = Assert.Single(sites, s => s.Region == region && s.CivilizationId == second);
+            double firstHarvest = a.ManagedHarvest, secondHarvest = b.ManagedHarvest;
+            Assert.True(firstHarvest > 0 && secondHarvest > 0);
+            a.HouseholdFood = shift.GetProperty("first_food").GetDouble();
+            double moved = secondHarvest * shift.GetProperty("second_to_first").GetDouble();
+            a.ManagedHarvest += moved;
+            b.ManagedHarvest -= moved;
+            session.AdjustSunlight(shift.GetProperty("sunlight_percent").GetInt32(), 1);
+            session.AdvanceTo(year + 1);
+            a.ManagedHarvest = firstHarvest;
+            b.ManagedHarvest = secondHarvest;
+            session.AdvanceTo(sample.GetProperty("end").GetInt64());
+
             var actual = session.World.ConflictHistory
                 .Where(e => e.Cause == "territory" && e.TerritoryRegion == region &&
                     e.FirstCivilizationId == first && e.SecondCivilizationId == second)
@@ -66,6 +90,21 @@ namespace HeatonLife.Tests
                     e.GetProperty("claimant").GetInt32(), e.GetProperty("controller").GetInt32()))
                 .ToArray();
             Assert.Equal(expected, actual);
+            Assert.Contains(actual, e => e.Reason == "charter_breached");
+            Assert.Contains(actual, e => e.Phase == "war");
+            Assert.Contains(actual, e => e.TerritoryTerm == "exclusive");
+            PlanetsConflictEvent Notice(string reason) => session.World.ConflictHistory.First(e =>
+                e.TerritoryRegion == region && e.FirstCivilizationId == first && e.SecondCivilizationId == second &&
+                e.Year >= actual[0].Year && e.Reason == reason);
+            var title = Notice("jurisdiction_conceded");
+            var challenge = Notice("levy_challenged");
+            var hearing = Notice("joint_control_restored");
+            Assert.Equal(20, challenge.Year - title.Year);
+            Assert.Equal(5, hearing.Year - challenge.Year);
+            Assert.Equal("sustained_levy", challenge.PublicSignal);
+            Assert.True(hearing.Tribute > title.Tribute);
+            Assert.True(hearing.AdministrationCost > title.AdministrationCost && title.AdministrationCost > 0);
+            Assert.Equal("sustained_levy", hearing.PublicSignal);
             var current = Assert.Single(session.World.Territories, right => right.Region == region);
             Assert.Equal("charter", current.Term);
             Assert.Equal(0, current.ControllerCivilizationId);

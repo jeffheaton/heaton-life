@@ -53,7 +53,11 @@ namespace HeatonLife.Tests
             var world = session.World;
             int coast = world.DisasterSite("tsunami");
             Assert.True(coast >= 0);
-            int region = world.DisasterSite("megadrought", coast);
+            // The first liquid coast is barren. Use a populated lowland to measure losses.
+            Assert.Equal(0, session.InspectRegion(coast).AnimalPopulation);
+            var barren = world.TriggerDisaster("tsunami", coast);
+            Assert.Equal(barren.BiomassBefore, barren.BiomassAfter);
+            int region = world.DisasterSite("megadrought", 5600);
             var surface = session.ObserveSurface();
             var drought = world.TriggerDisaster("megadrought", region);
             var dry = session.ObserveSurface();

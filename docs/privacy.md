@@ -1,42 +1,36 @@
 # Heaton Life Privacy Policy
 
-*Effective August 23, 2026. Applies to the Heaton Life app on iOS, iPadOS, macOS, Windows, and Android.*
+*Effective December 12, 2026. Applies to Heaton Life on iOS, iPadOS, macOS, Windows, and Android.*
 
-**Heaton Life does not collect, store, or transmit any personal information.** There are no accounts, no analytics, no advertising, no crash reporting, and no tracking of any kind. The app never connects to the internet on its own.
+**Heaton Life does not collect personal data from players, sell it, or share it with advertisers.** You can run the simulations offline without an account. There are no ads or tracking tools. You can open this policy from the **☰** menu on Worlds under **About → Privacy Policy**.
 
-## What stays on your device
+## What the app saves
 
-Everything you make in Heaton Life — your worlds library, your pattern zoo, snapshots, the evolver's finds, and two viewing preferences (playback speed and whether the tools are shown) — is stored only in the app's own folder on your device and is never sent anywhere.
+Heaton Life stores your worlds and settings locally so that you can pick up where you left off. These can include names you choose, thumbnails, patterns, snapshots, the evolver's finds, and preferences such as playback speed and units. Planet saves include starting conditions, interventions, checkpoints, and saved histories. A planet's population figures and events describe the simulated world.
 
-- **iPhone and iPad:** the folder appears in the Files app under *On My iPhone* (or *On My iPad*) → *Heaton Life*, so you can open, share, or delete those files yourself.
-- **Mac:** under the app's Application Support folder (inside the app's container for the App Store version).
-- **Windows:** under your AppData folder.
-- **Android:** in the app's private storage.
+The app uses its data folder and operating system preferences. On iPhone and iPad, you can browse the app's documents in Files under **On My iPhone** or **On My iPad** → **Heaton Life**. On Android, the app uses its own storage. On Mac and Windows, look in Application Support or AppData, respectively. A Mac App Store installation uses the app's container.
 
-On iPhone, iPad, and Android, deleting the app deletes this data. On Mac and Windows, uninstalling the app leaves its data folder (and the worlds in it) on your computer — delete that folder too if you want everything gone. Your device's own backups (iCloud or computer backups on iOS, for example) may include this data; that is governed by your device's backup settings, not by the app.
+## Actions you control
 
-## Things the app does only when you ask
+- **Import and export.** The app reads files you choose, such as patterns, MergeLife images, and planet checkpoints. It writes exports to the destination you select. Desktop recent-file lists may remember names and locations. If you choose a cloud provider, that provider may transfer or store the file under its own terms. Check names and other content before sharing a file.
+- **Clipboard.** Paste and clipboard import use content from the clipboard. Copy places content there. Your operating system may ask for permission.
+- **External links.** The manual, privacy policy, and planet data credits open on GitHub in your browser. The app does not attach your worlds to these links. The browser's visit is subject to [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+- **Support.** If you email the developer, your address and message are available to the developer to respond. GitHub issues are public. Leave private information out of reports, screenshots, and attachments.
 
-- **Importing** a pattern file or a MergeLife PNG reads the file you chose and nothing else.
-- **Paste** (and, where offered, importing from the clipboard) reads the clipboard only when you tap it; on iOS the system asks your permission first. **Copy** writes to the clipboard.
-- **Heaton Life Manual** opens a page on GitHub in your web browser. That visit is governed by [GitHub's privacy policy](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement); the app sends no data along with it.
+## Retention and deletion
 
-## Permissions
+Saved worlds stay on the device until you delete them or remove the app's data. To remove a world, choose **×** on its library card and confirm. On iPhone, iPad, or Android, deleting the app removes its local app data. On Mac and Windows, the app's data folder can remain after uninstalling. You can delete it separately.
 
-Heaton Life requests no device permissions: no camera, microphone, location, photo library, contacts, or notifications.
+Exports and copies kept by other apps or providers remain until you remove them there. Device backups may include saved worlds, depending on your backup settings. You control those backups through the operating system or backup provider.
+
+## Permissions and third-party components
+
+Heaton Life uses the Unity engine with Unity analytics, ads, diagnostics, and crash reporting disabled. The app uses system file pickers on mobile devices. Your device or file provider may ask for file access. On Android 12L and earlier, the file picker may request permission to read storage. On Android 10 and earlier, exporting may also request permission to write to storage. The app does not need your camera, microphone, contacts, or location to simulate a world.
 
 ## Children
 
-Heaton Life collects no data from anyone, including children.
+Heaton Life does not collect personal data from children.
 
-## Third-party components
+## Changes and contact
 
-Heaton Life is built with the Unity engine, with every Unity service (analytics, advertising, crash reporting, diagnostics) disabled. The file picker on iOS and Android is the operating system's own document picker. No third-party component in the app collects data.
-
-## Changes
-
-Any change to this policy will be posted at this address with a new effective date.
-
-## Contact
-
-Questions about this policy: [jeff@jeffheaton.com](mailto:jeff@jeffheaton.com), or [open an issue](https://github.com/jeffheaton/heaton-life/issues) on the library's repository.
+Any changes will appear on this page with a new effective date. For privacy questions, email [jeff@jeffheaton.com](mailto:jeff@jeffheaton.com). You can also [open a public issue](https://github.com/jeffheaton/heaton-life/issues) for general questions.

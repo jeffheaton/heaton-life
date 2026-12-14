@@ -21,26 +21,33 @@ namespace HeatonLife.Planet
         private double ore, food, instrument, generator, machine, circuits, computer;
         private double freight, labor, electricity, sitePopulation, marketPrice;
         private double measuredResistance, oreForSale, foodForSale;
-        private bool measuredBefore, alternateLoad;
+        private bool measuredBefore, alternateLoad, needsCrew;
         private int confirmedPredictions, ledger, region;
         private double previousTrade;
         private PlanetsShipment[]? shipments;
         private PlanetsRecordkeeping? records;
         private PlanetsWorkshopSchool? school;
-        private long schoolYear;
+        private double localGrade;
         private long messageShiftYear = -1;
+        private long? lastProductionYear;
+        private long? previousProductionYear;
+
+        // A service check can exchange a message without running a workshop.
+        internal long PreviousRound(long at) => previousProductionYear ?? at - 1_000_000;
         internal long? LastMessageYear { get; private set; }
         public PlanetsWorkshopSchool? School => school;
         internal double Population => sitePopulation;
         internal double CohortBiomass { get; set; }
         internal double LearnedInquiryShare { get; set; }
         internal double FixedRigShare => CohortBiomass > 0 && sitePopulation > 0 ? CohortBiomass / sitePopulation : 1;
-        internal bool PaySchoolCargo(double mass)
+        internal bool PaySchoolCargo(double mass, int edges, double reserved)
         {
-            if (sitePopulation <= 0) return false;
+            if (sitePopulation <= 0 || mass <= 0 || edges < 1) return false;
             double units = mass / sitePopulation;
-            if (freight < units || !PayDesignWork(2 * units, units)) return false;
-            freight -= units;
+            double haul = units * edges;
+            double held = PacketsReceived == 0 ? reserved : 0;
+            if (freight - held < haul || !PayDesignWork(2 * haul, units)) return false;
+            freight -= haul;
             return true;
         }
         internal void MoveWithCrust(int previous, int next, int[] destination, int[]? neighbors)
@@ -52,6 +59,7 @@ namespace HeatonLife.Planet
                 LastPacketPeer = -1;
             if (RegionalPort != null)
             {
+                RegionalPort.RepairPeer = PortOperating ? LastPacketPeer : -1;
                 if (RegionalPort.Supplier >= 0) RegionalPort.Supplier = destination[RegionalPort.Supplier];
                 if (RegionalPort.LessonFrom >= 0) RegionalPort.LessonFrom = destination[RegionalPort.LessonFrom];
             }
@@ -79,6 +87,27 @@ namespace HeatonLife.Planet
         public PlanetsMachineDesign? Design => design;
         public PlanetsRecordkeeping? Records => records;
         public int PhysicalTrades => records?.PhysicalTrades ?? 0;
+        public bool OperatingAccounts => RecordedTrades > 0 && TradeReceived > 0 && TradeSent > 0 ||
+            records?.OperatingGranary == true;
+
+        // See spec/planets.md, Granary accounts and early towns. Train a successor
+        // and seal a measured lot for the next workshop payroll.
+        internal void StockGranary(PlanetsWorkshopCrew crew, double ration, double cargo, double issued)
+        {
+            if (records == null || records.StoredRations > 0 || ration <= 0 ||
+                (previousTrade > 0 && records.HasReaders) || machine > .0001 || RegionalPort != null ||
+                GridRepairWork > 0 || !crew.HasTools || crew.Learning <= 0 ||
+                crew.Manipulation <= 0 || Math.Min(crew.Apprentices, crew.Helpers - crew.Apprentices) < .001)
+                return;
+            double lot = Math.Min(.25 * freight, .5 * cargo);
+            if (lot < .0005) return;
+            double work = .5 * lot + .003 / crew.Learning;
+            if (food - foodForSale < lot + .25 * work || !PayDesignWork(work, .1 * lot)) return;
+            food -= lot;
+            freight -= lot;
+            records.RecordGranary(lot * ration, issued);
+        }
+
         public ReadOnlySpan<PlanetsShipment> Shipments() =>
             shipments == null ? ReadOnlySpan<PlanetsShipment>.Empty : shipments.AsSpan(0, RecordedTrades);
 
@@ -88,6 +117,8 @@ namespace HeatonLife.Planet
         public int RecordedTrades { get; private set; }
         public double PublicWorks { get; private set; }
         public int Experiments { get; private set; }
+        /// <summary>Paid workshop labor spent testing an instrument this shift.</summary>
+        public double ResearchLabor { get; private set; }
         public double TestLoad { get; private set; }
         public double PredictedOutput { get; private set; }
         public double MeasuredOutput { get; private set; }
@@ -121,17 +152,20 @@ namespace HeatonLife.Planet
             stormLevel = -1;
             stormIndustryLevel = 0;
             messageShiftYear = year;
+            previousProductionYear = lastProductionYear >= year - 1_000_000 ? lastProductionYear : null;
+            lastProductionYear = year;
             // Preserve the preceding shift's actual mill use and absolute electrical load.
             double lastMill = MachineOutput;
             // Each shipped terminal carries and pays for its own generation.
             double previousLoad = Math.Max(0, PowerConsumed - (RegionalPort?.PaidPower ?? 0)) * sitePopulation;
-            bool operatedLedger = RecordedTrades > 0 && records?.HasReaders == true;
+            bool operatedLedger = OperatingAccounts;
             previousTrade = TradeReceived;
             int previousOrder = LastPacketValue;
             NewInterval();
             this.region = region;
             work = Unit(work);
             double mineral = Unit(mineralAccess), flow = Unit(powerPotential);
+            localGrade = Unit(materialGrade ?? mineral);
             // Preserving total inventory across a sudden change in population avoids multiplying
             // capital and cargo when measurements switch back to per-capita units.
             if (population <= 0) { Idle(); return; }
@@ -140,6 +174,7 @@ namespace HeatonLife.Planet
             sitePopulation = population;
             design?.Begin(year);
             precision?.Begin(year);
+            bool establishedWorks = PublicWorks >= .012;
             Wear();
             maintenance?.Begin(machine, design?.BuiltRatio ?? 1);
             food = Math.Min(1, food + Unit(foodSurplus));
@@ -155,7 +190,11 @@ namespace HeatonLife.Planet
                 double repair = Math.Min(GridRepairWork, Math.Min(AvailableFittingLabor, 4 * AvailableShopOre));
                 if (PayDesignWork(repair, .25 * repair)) GridRepairWork -= repair;
                 if (GridRepairWork <= 1e-12) GridRepairWork = 0;
-                else return;
+                else
+                {
+                    records?.Idle();
+                    return;
+                }
             }
             // Every port needs meals and material. A previous computer message adjusts procurement
             // modestly toward its partner's requested stock. Relative local scarcity sets the rate.
@@ -163,17 +202,19 @@ namespace HeatonLife.Planet
             marketPrice = (food + .02) / (ore + .02) * orderAdjustment;
             records ??= new PlanetsRecordkeeping(historySeed, speciesId, region);
             records.Begin(year, food, ore);
-            // Machinery, instruments, and communal works depend on a working accounting
-            // practice. Physical barter remains available to oral markets.
-            if (work <= 0 || food <= 0 || !operatedLedger || !records.HasReaders) return;
-
-            if (previousTrade > 0)
+            if (needsCrew)
             {
-                // Trading crews fund a shared landing, storehouse or transport way to handle cargo.
-                double construction = Build(.13 * work, Math.Min(.5, .04 + 4 * previousTrade));
-                PublicWorks = Math.Min(1, PublicWorks + construction);
+                if (establishedWorks && (!crew.HasTools || crew.Learning <= 0 || crew.Manipulation <= 0 ||
+                    !PayDesignWork(.003 / crew.Learning, .0003))) return;
+                needsCrew = false;
             }
-            if (PublicWorks < .012) return;
+            // Accounting organizes the first works. A staffed town can then
+            // maintain its facilities and pay for experiments from local stores.
+            if (work <= 0 || food <= 0 || !(operatedLedger || establishedWorks)) return;
+            double construction = Build(.13 * work, Math.Min(.5, .04 + 4 * previousTrade));
+            PublicWorks = Math.Min(1, PublicWorks + construction);
+            if (!establishedWorks || PublicWorks < .012 || !crew.HasTools ||
+                crew.Learning <= 0 || crew.Manipulation <= 0) return;
             double surface = Unit(surfaceInput);
             // Mooring on a sunlit surface removes the depth penalty only on power actually
             // collected by installed equipment. Both cable and anchor cost increase with depth.
@@ -187,6 +228,9 @@ namespace HeatonLife.Planet
             }
             instrument = Math.Min(1, instrument + Build(.08 * work, .25));
             if (instrument < .004 || flow <= 0) return;
+            double investment = .04 * labor;
+            if (investment <= 0 || !PayDesignWork(investment, .00010)) return;
+            ResearchLabor = investment;
 
             // Change the test load; predict the output at the new setting before reading the gauge.
             // An independently reproduced load curve lets operators select a useful converter load.
@@ -205,15 +249,15 @@ namespace HeatonLife.Planet
             measuredResistance = (1 - reading / (available * probe)) / probe;
             measuredBefore = true;
             Experiments = 1;
-            labor *= .96;  // gauging and recording the test draws on this interval's workshop effort
             if (confirmedPredictions < 2) return;
             school ??= new PlanetsWorkshopSchool();
-            schoolYear = year;
             // An unfamiliar material experiment occupies actual people trained in
             // collecting observations, predicting a result and checking their error.
             double inquiryShift = .0015 * (1 + FixedRigShare) / crew.Learning;
-            double assayGrade = Unit(materialGrade ?? mineral);
-            if (school.HasOpenInquiry(assayGrade) && (LearnedInquiryShare < inquiryShift ||
+            double assayGrade = localGrade;
+            double shortage = inquiryShift - LearnedInquiryShare;
+            double graduates = school.TrainResearchers(this, crew, year, shortage);
+            if (school.HasOpenInquiry(assayGrade) && (graduates + 1e-15 < shortage ||
                 !PayDesignWork(inquiryShift, .00010))) return;
             if (!school.Practice(this, crew, year, assayGrade)) return;
             if (design == null)
@@ -345,6 +389,12 @@ namespace HeatonLife.Planet
         internal static void ExchangeCargo(PlanetsIndustry a, PlanetsIndustry b, int haulEdges,
             double reservedA = 0, double reservedB = 0)
         {
+            // A dedicated courier can travel even if there is no profitable barter.
+            if (a.lastProductionYear is long year && year >= 0 && year == b.lastProductionYear && a.region != b.region)
+            {
+                b.school?.ReceiveSample(a, b, a.region, year, a.localGrade, haulEdges, reservedA);
+                a.school?.ReceiveSample(b, a, b.region, year, b.localGrade, haulEdges, reservedB);
+            }
             ExchangeFoodAndOre(a, b, haulEdges, reservedA, reservedB);
             // A foundry can sell wire even when both partners value ordinary ore
             // equally. Prior freight bookings and actual payment limit delivery.
@@ -406,20 +456,20 @@ namespace HeatonLife.Planet
             miner.food += forMiner;
             exporter.PayFreight(fromExporter, forExporter, ReferenceEquals(exporter, a) ? reservedA : reservedB, haulEdges);
             miner.PayFreight(fromMiner, forMiner, ReferenceEquals(miner, a) ? reservedA : reservedB, haulEdges);
+            bool established = oreBuyer.HasTradition || foodBuyer.HasTradition;
+            bool repeat = false;
+            if (!established)
+            {
+                long earlier = oreBuyer.EarlierDelivery(miner.region, false, forExporter);
+                repeat = earlier >= 0 && earlier == foodBuyer.EarlierDelivery(exporter.region, true, forMiner);
+            }
             bool signedExporter = oreBuyer.ObserveTrade(miner.region, false, forExporter, ref exporter.labor);
             bool signedMiner = foodBuyer.ObserveTrade(exporter.region, true, forMiner, ref miner.labor);
-            // A customer and supplier share the accounting practice. Both must be able
-            // to read and write, but only one needs to demonstrate a shortage-driven order.
+            // Both clerks must read and sign even when a shortage order already proved the practice.
             if (!signedExporter || !signedMiner || !oreBuyer.HasReaders || !foodBuyer.HasReaders) return;
-            if (!oreBuyer.HasTradition && !foodBuyer.HasTradition) return;
+            if (!established && (!repeat || !oreBuyer.Reconcile(foodBuyer, ref exporter.labor, ref miner.labor))) return;
             exporter.LogShipment(fromExporter, forExporter, new PlanetsShipment(miner.region, foodMass, mineralMass, true));
             miner.LogShipment(fromMiner, forMiner, new PlanetsShipment(exporter.region, foodMass, mineralMass, false));
-
-            if (a.school != null && b.school != null && a.schoolYear == b.schoolYear)
-            {
-                a.school.SendSample(a, b, b.school, a.region, a.schoolYear);
-                b.school.SendSample(b, a, a.school, b.region, b.schoolYear);
-            }
 
             // Porters carry consignments. Occupied ground between two markets
             // provides no powered cable, computers or data relay.
@@ -465,8 +515,10 @@ namespace HeatonLife.Planet
         private bool CanLink() => ComputerOperations > 0 && PacketsReceived == 0 && maintenance != null;
         private void Receive(PlanetsIndustry sender)
         {
+            serviceBudget = null;
             LastMessageYear = messageShiftYear >= 0 ? messageShiftYear : null;
             LastPacketPeer = sender.region;
+            if (RegionalPort != null) RegionalPort.RepairPeer = PortOperating ? sender.region : -1;
             LastPacketValue = sender.SentPacketValue;
             PacketsReceived = PacketsSent = 1;
         }
@@ -477,7 +529,7 @@ namespace HeatonLife.Planet
         {
             get
             {
-                if (RecordedTrades == 0 || TradeReceived <= 0 || TradeSent <= 0) return 3;
+                if (!OperatingAccounts && Experiments == 0) return 3;
                 if (PublicWorks < .012) return 4;
                 if (Experiments == 0 || confirmedPredictions < 2) return 5;
                 if (MachineOutput <= .0001 || design == null || design.OutputRatio == 0) return 6;
@@ -487,6 +539,16 @@ namespace HeatonLife.Planet
         }
 
         public int Finish() => Level = PortOperating ? 9 : LocalProductionLevel;
+
+        internal void CloseAdministration(long year)
+        {
+            ClearCivilianNetworkShift(year);
+            needsCrew = PublicWorks >= .012;
+            if (RegionalPort != null) RegionalPort.Technicians = RegionalPort.Students = 0;
+            Idle();
+            measuredBefore = false;
+            confirmedPredictions = 0;
+        }
 
         public void Idle()
         {
@@ -503,11 +565,13 @@ namespace HeatonLife.Planet
 
         private void NewInterval()
         {
+            serviceBudget = null;
             ClearElectricalOrders();
             RegionalPort?.ClearContactReceipts();
             TradeReceived = TradeSent = freight = labor = electricity = oreForSale = foodForSale = 0;
             PowerGenerated = PowerConsumed = MachineOutput = 0;
             ExperimentError = TestLoad = PredictedOutput = MeasuredOutput = 0;
+            ResearchLabor = 0;
             RecordedTrades = Experiments = ElectronicReadings = ComputerOperations = 0;
             PacketsReceived = PacketsSent = LastPacketValue = SentPacketValue = 0;
             LastPacketPeer = -1;

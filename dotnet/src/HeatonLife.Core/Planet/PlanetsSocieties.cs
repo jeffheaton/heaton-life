@@ -60,10 +60,14 @@ namespace HeatonLife.Planet
         public double TrainedHelpers { get; internal set; }
         public double TeachingEffort { get; internal set; }
         public double Apprentices { get; internal set; }
+        // Experienced helpers can rotate into paid instruction when new recruits are scarce.
+        internal double WorkshopPupils => Math.Max(Apprentices, .1 * TrainedHelpers) / Stock;
         public double FarmFeed { get; internal set; }
         public double BroodstockAdded { get; internal set; }
         public double ReserveWithdrawal { get; internal set; }
         internal double PaidLabor, PaidCargo;
+        internal bool NewWorkshopPeak;
+        internal bool RepeatToolDue;
         public int WorkingToolUses { get; internal set; }
         public double ToolEffort { get; internal set; }
         public double ToolHarvest { get; internal set; }
@@ -85,6 +89,7 @@ namespace HeatonLife.Planet
             adjacentRegions = neighbors;
         }
         public IReadOnlyList<PlanetsSettlement> Settlements => sites;
+        internal HashSet<int>? WorkingCivilizations;
         public int CurrentLevel { get; internal set; }
         public int PeakLevel { get; private set; }
         public event Action<PlanetsSocietyChange>? Changed;
@@ -109,7 +114,8 @@ namespace HeatonLife.Planet
         {
             if (region < 0) return null;
             var peer = At(site.Slot - site.Region + region);
-            return peer != null && peer.SpeciesId == site.SpeciesId && peer.Region == region ? peer : null;
+            return peer != null && peer.SpeciesId == site.SpeciesId && peer.Region == region &&
+                (WorkingCivilizations == null || WorkingCivilizations.Contains(peer.CivilizationId)) ? peer : null;
         }
         internal PlanetsSettlement Add(int key, int region, int speciesId, string group, long year = 0,
             PlanetsSettlement? founder = null, string? surveyName = null)
@@ -168,8 +174,13 @@ namespace HeatonLife.Planet
             int previous = site.CurrentLevel;
             if (level == previous) return;
             site.CurrentLevel = level;
-            site.PeakLevel = Math.Max(level, site.PeakLevel);
-            PeakLevel = Math.Max(PeakLevel, level);
+            histories[site.CivilizationId - 1].Change(year, previous, level);
+            site.LearnOperation(year, level);
+            if (level > site.PeakLevel)
+            {
+                site.PeakLevel = level;
+                PeakLevel = Math.Max(PeakLevel, level);
+            }
             Changed?.Invoke(new PlanetsSocietyChange(year, site, previous, level, evidence));
         }
     }
@@ -231,6 +242,17 @@ namespace HeatonLife.Planet
                 stoneTrial!.Practices[slot][region], stoneTrial.Harvests[slot][region]);
         }
 
+        private static void IdleToolSite(PlanetsSettlement site)
+        {
+            // A visitor may have left a nursery or funded an earlier field shift.
+            // Supplies persist, but receipts for work do not carry over.
+            site.LocalLevel = 0;
+            site.Nursery *= 1 - (site.ManagedCrop ? AlgalUpkeep : GrazerUpkeep);
+            site.FarmFeed = site.ManagedHarvest = site.FieldTending = site.BroodstockAdded = 0;
+            site.CooperativeCatch = site.CooperativeCost = site.TeachingEffort = site.Apprentices = 0;
+            site.PaidLabor = site.PaidCargo = site.Labor = site.FoodForTrade = 0;
+        }
+
         private double FeedAquaticSettlement(PlanetsSocieties culture, int slot, int speciesId, string group,
             FoodWebPopulation population, double maintenance, int region, double stock, double wildCatch,
             double ordinaryWork, double baselineGain, StoneWedgeTrial.Practice wedge, StoneWedgeTrial.Harvest tool)
@@ -238,9 +260,22 @@ namespace HeatonLife.Planet
             int key = slot * RegionCount + region;
             var site = culture.At(key);
             if (!population.Established[region]) return baselineGain;
+            if (wedge.FunctionalUseIntervals < 2)
+            {
+                if (site != null) IdleToolSite(site);
+                if (wedge.FunctionalUseIntervals == 1 && wedge.PreviousWedgePaid)
+                {
+                    site ??= culture.Add(key, region, speciesId, group, year);
+                    site.Stock = stock;
+                    site.WorkingToolUses = 1;
+                    site.ToolEffort = tool.Shaped;
+                    site.ToolHarvest = tool.ShelteredCatch;
+                    site.RepeatToolDue = true;
+                }
+                return baselineGain;
+            }
             if (site == null)
             {
-                if (wedge.FunctionalUseIntervals < 2) return baselineGain;
                 site = culture.Add(key, region, speciesId, group, year);
                 site.Stock = stock;
                 site.LocalLevel = 1;
@@ -249,6 +284,7 @@ namespace HeatonLife.Planet
             site.LocalLevel = 1;
             site.Stock = stock;
             double upkeep = maintenance * stock;
+            site.RepeatToolDue = false;
             site.WorkingToolUses = wedge.FunctionalUseIntervals;
             site.ToolEffort = tool.Shaped;
             site.ToolHarvest = tool.ShelteredCatch;
@@ -282,21 +318,12 @@ namespace HeatonLife.Planet
             }
             site.TrainedHelpers = instructors + site.Apprentices;
             if (instructors < .002 * stock && site.Apprentices == 0) site.SuccessfulTeams = 0;
-            double captured = 0, teamCost = 0;
-            if (instructors >= .002 * stock && crevices != null)
+            var (captured, teamCost) = PairedCatch(region, stock, instructors, 0);
+            if (captured > 0)
             {
-                ref var pool = ref crevices[region];
-                double prey = Math.Min(Grazers.Stock[region], pool.MatureSheltered);
-                if (prey > 0 && pool.Access > 0)
-                {
-                    double team = Math.Min(.12 * stock, 2 * instructors);
-                    // The flusher dislodges a grazer and the second worker intercepts the escaping prey.
-                    captured = Math.Min(prey, team * pool.Access * prey / (prey + .0003 / RegionCount));
-                    teamCost = .035 * team;
-                    pool.MatureSheltered -= captured;
-                    DebitHunterPrey(region, captured);
-                    if (GrazingYield * captured > teamCost && site.SuccessfulTeams < 2) site.SuccessfulTeams++;
-                }
+                crevices![region].MatureSheltered -= captured;
+                DebitHunterPrey(region, captured);
+                if (GrazingYield * captured > teamCost && site.SuccessfulTeams < 2) site.SuccessfulTeams++;
             }
             site.CooperativeCatch = captured;
             site.CooperativeCost = teamCost;
@@ -439,38 +466,60 @@ namespace HeatonLife.Planet
 
         private void FinishSettlementSeason(PlanetsSocieties culture, double atmosphericOxidant)
         {
-            var standingRoutes = PreviousOperatingRoutes(culture);
-            var poweredPorts = RunSettlementWorkshops(culture, atmosphericOxidant);
-            RenewOperatingRoutes(culture, standingRoutes);
-            TradeSettlementGoods(culture, poweredPorts);
-            SupplyAndOperateDistrictPorts(culture);
-            TradeLocalWorkshopMaterials(culture.Settlements);
-            RecordSettlementLevels(culture);
+            WorkAndTrade(culture, atmosphericOxidant, culture.Settlements, year, false);
             ShareHusbandry(culture);
             HireForagingMentors(culture);
         }
 
-        private static List<(PlanetsSettlement, PlanetsSettlement)>? PreviousOperatingRoutes(PlanetsSocieties culture)
+        // Keep one production order for the harvest and the shorter rounds it can fund.
+        private void WorkAndTrade(PlanetsSocieties culture, double atmosphericOxidant,
+            IReadOnlyList<PlanetsSettlement> sites, long harvestYear, bool betweenHarvests)
+        {
+            var standingRoutes = PreviousOperatingRoutes(culture, sites);
+            var poweredPorts = RunSettlementWorkshops(culture, atmosphericOxidant, sites, harvestYear, betweenHarvests);
+            RenewOperatingRoutes(culture, standingRoutes);
+            TradeSettlementGoods(culture, poweredPorts, sites);
+            SupplyAndOperateDistrictPorts(culture, sites);
+            TradeLocalWorkshopMaterials(sites);
+            // Trade may supply a tested sample. A field party must assay its own find.
+            foreach (var site in sites)
+            {
+                var school = site.Industry.School;
+                if (school == null || !school.NeedsSample(year)) continue;
+                bool wet = DepthAt(site.Region) > 0;
+                foreach (int peer in neighbors[site.Region])
+                {
+                    if ((DepthAt(peer) > 0) != wet) continue;
+                    double relief = stoneTrial!.Relief[peer];
+                    school.ReceiveSample(site.Industry, site.Industry, peer, year, relief / (.25 + relief), 4, 0);
+                    if (!school.NeedsSample(year)) break;
+                }
+            }
+            RecordSettlementLevels(culture, sites, betweenHarvests);
+        }
+
+        private List<(PlanetsSettlement, PlanetsSettlement)>? PreviousOperatingRoutes(
+            PlanetsSocieties culture, IReadOnlyList<PlanetsSettlement> sites)
         {
             // Keep the previous shift's operating routes. A regional terminal can
             // renew an actual maintenance delivery as soon as this shift's crews,
             // pay, parts and power are available. A route that cannot depart
             // can try again after the regular round of trade and repairs.
             List<(PlanetsSettlement, PlanetsSettlement)>? standingRoutes = null;
-            foreach (var site in culture.Settlements)
+            foreach (var site in sites)
             {
-                int next = site.Industry.LastPacketPeer;
-                if (!site.Industry.PortOperating || next <= site.Region) continue;
+                int next = site.Industry.DistrictServicePeer(year);
+                if (next <= site.Region) continue;
                 var peer = culture.SiteInRegion(site, next);
-                if (peer?.Industry.PortOperating == true && peer.Industry.LastPacketPeer == site.Region)
+                if (peer?.Industry.DistrictServicePeer(year) == site.Region)
                     (standingRoutes ??= new()).Add((site, peer));
             }
             return standingRoutes;
         }
 
-        private List<PlanetsSettlement>? RunSettlementWorkshops(PlanetsSocieties culture, double atmosphericOxidant)
+        private List<PlanetsSettlement>? RunSettlementWorkshops(PlanetsSocieties culture,
+            double atmosphericOxidant, IReadOnlyList<PlanetsSettlement> sites, long harvestYear, bool betweenHarvests)
         {
-            var sites = culture.Settlements;
             List<PlanetsSettlement>? poweredPorts = null;
             for (int k = sites.Count - 1; k >= 0; k--)
             {
@@ -478,44 +527,96 @@ namespace HeatonLife.Planet
                 int i = site.Region;
                 var population = SettlementPopulation(site, out var hunter, out var animal);
                 double upkeep = hunter?.Upkeep ?? animal!.Upkeep;
+                if (betweenHarvests && animal != null && !population.Established[i]) GrowOutpost(site, animal);
                 if (!population.Established[i] || site.SpeciesId != (hunter?.SpeciesId ?? animal!.SpeciesId))
                 {
+                    // Only the ecology census removes a site from the global list.
+                    if (betweenHarvests) continue;
                     culture.Report(year, site, 0, hunter?.Loss[i] ?? "The local breeding population was lost.");
                     culture.Remove(k);
                     continue;
                 }
                 site.Stock = population.Stock[i];
+                if (betweenHarvests && site.FoodPress?.LocalBatch == true)
+                    LocalPress(site, hunter, animal, order: false);
+                if (betweenHarvests) TendNursery(site, hunter, animal, site.Stock * upkeep);
+                if (site.KnowledgeLevel > site.CurrentLevel) site.AgeKnowledge(year);
                 if (site.LocalLevel >= 3)
                 {
                     double ration = site.Stock * upkeep;
-                    site.Labor = Math.Min(1, site.PaidLabor / ration);
-                    site.FoodForTrade = Math.Min(1, site.PaidCargo / ration);
+                    double issued = 0;
+                    double paid = betweenHarvests ? PayWorkshop(site, ration, out issued) : 1;
+                    site.Labor = Math.Min(1, paid * site.PaidLabor / ration);
+                    site.FoodForTrade = Math.Min(1, paid * site.PaidCargo / ration);
+                    // Restart cultivation before paying to reopen an abandoned workshop.
+                    if (site.CurrentLevel < 3 && site.PeakLevel >= 4 && site.KnowledgeLevel < 4)
+                    {
+                        site.Industry.Idle();
+                        continue;
+                    }
                     bool hasTools = hunter == null ? site.WorkingToolUses >= 2
                         : stoneTrial!.Practices[site.Slot / RegionCount][i].FunctionalUseIntervals >= 2;
                     var crew = new PlanetsWorkshopCrew(hunter?.BodySize ?? animal!.BodySize,
                         hunter?.Manipulation ?? animal!.Manipulation, hunter?.Learning ?? animal!.Learning,
-                        site.TrainedHelpers / site.Stock, site.Apprentices / site.Stock, hasTools, animal?.SequenceCapacity ??
+                        site.TrainedHelpers / site.Stock, site.WorkshopPupils, hasTools, animal?.SequenceCapacity ??
                             PlanetsWorkshopCrew.AncestralCapacity(hunter!.BodySize, hunter.Learning));
                     site.Industry.LearnedInquiryShare =
-                        site.LearnedForaging?.WorkYear == year ? site.LearnedForaging.SkilledShare : 0;
+                        site.LearnedForaging?.WorkYear == harvestYear ? site.LearnedForaging.SkilledShare : 0;
                     site.Industry.CohortBiomass = founderStock;
                     site.Industry.ConfigureMetalworking(DepthAt(i));
                     site.Industry.Produce(site.Labor, site.FoodForTrade, site.MineralAccess, site.EnergyAccess,
                         i, site.Stock, year, historySeed, site.SpeciesId, crew,
                         light[i] * exposed[regionBand[i]] * initialFlux * (1 + brightening * (year / 1_000_000L)), DepthAt(i));
+                    if (site.ManagedHarvest > 0 && site.ProductiveHarvests >= 2)
+                        site.Industry.StockGranary(crew, ration, site.FoodForTrade, issued);
                     WorkLocalMinerals(site, atmosphericOxidant);
                     if (site.Industry.ComputerOperations > 0)
                         (poweredPorts ??= new List<PlanetsSettlement>()).Add(site);
                 }
                 else site.Industry.Idle();
                 site.Industry.OpenDistrict(site.Stock, Math.Min(1, site.EnergyAccess + site.Industry.SolarInputGain), site.TrainedHelpers / site.Stock,
-                    site.Apprentices / site.Stock, animal?.Learning ?? hunter!.Learning);
+                    site.WorkshopPupils, animal?.Learning ?? hunter!.Learning);
 
             }
             return poweredPorts;
         }
 
-        private static void RenewOperatingRoutes(PlanetsSocieties culture,
+        private void BuyServiceContacts(PlanetsSocieties culture, PlanetsSettlement town,
+            PlanetsSettlement peer, double due)
+        {
+            var buyer = town.Industry;
+            var port = buyer.RegionalPort!;
+            if (PlanetsIndustry.CoversOrder(port.Contacts, due)) return;
+            PlanetsIndustry.SendReplacementOrder(buyer, buyer, due);
+            if (!PlanetsIndustry.CoversOrder(port.Contacts, due))
+                PlanetsIndustry.SendReplacementOrder(peer.Industry, buyer, due);
+            foreach (int other in neighbors[town.Region])
+            {
+                if (PlanetsIndustry.CoversOrder(port.Contacts, due)) return;
+                if (other == peer.Region) continue;
+                var seller = culture.SiteInRegion(town, other);
+                if (seller != null && seller.LocalLevel >= 3)
+                    PlanetsIndustry.SendReplacementOrder(seller.Industry, buyer, due);
+            }
+        }
+
+        private void RestockDistrictPair(PlanetsSocieties culture, PlanetsSettlement site, PlanetsSettlement peer)
+        {
+            var a = site.Industry; var b = peer.Industry;
+            if (site.Stock <= 0 || peer.Stock <= 0) return;
+            double sendA = .0002 * peer.Stock / site.Stock, sendB = .0002 * site.Stock / peer.Stock;
+            if (PlanetsIndustry.CoversOrder(a.RegionalPort!.Contacts, sendA) &&
+                PlanetsIndustry.CoversOrder(b.RegionalPort!.Contacts, sendB)) return;
+            // Only uncommitted resources may go into making or carrying replacements.
+            using var holdA = a.ReserveRenewal(sendA);
+            if (!holdA.HasValue) return;
+            using var holdB = b.ReserveRenewal(sendB);
+            if (!holdB.HasValue) return;
+            BuyServiceContacts(culture, site, peer, sendA);
+            BuyServiceContacts(culture, peer, site, sendB);
+        }
+
+        private void RenewOperatingRoutes(PlanetsSocieties culture,
             List<(PlanetsSettlement, PlanetsSettlement)>? standingRoutes)
         {
             if (standingRoutes != null)
@@ -527,14 +628,17 @@ namespace HeatonLife.Planet
                     if (site.LocalLevel >= 3 && peer.LocalLevel >= 3 &&
                         ReferenceEquals(culture.SiteInRegion(site, site.Region), site) &&
                         ReferenceEquals(culture.SiteInRegion(site, peer.Region), peer))
+                    {
+                        RestockDistrictPair(culture, site, peer);
                         PlanetsIndustry.OperateDistrictLink(site.Industry, peer.Industry);
+                    }
                 }
             }
         }
 
-        private void TradeSettlementGoods(PlanetsSocieties culture, List<PlanetsSettlement>? poweredPorts)
+        private void TradeSettlementGoods(PlanetsSocieties culture, List<PlanetsSettlement>? poweredPorts,
+            IReadOnlyList<PlanetsSettlement> sites)
         {
-            var sites = culture.Settlements;
             Dictionary<PlanetsIndustry, double>? contactFreight = null;
             if (poweredPorts?.Count >= 2)
             {
@@ -575,29 +679,22 @@ namespace HeatonLife.Planet
             }
         }
 
-        private void SupplyAndOperateDistrictPorts(PlanetsSocieties culture)
+        private void SupplyAndOperateDistrictPorts(PlanetsSocieties culture, IReadOnlyList<PlanetsSettlement> sites)
         {
-            var sites = culture.Settlements;
-            // Established commerce brings a mill's finished instruments to other communities.
-            // Finance both home and foreign terminals. Previously trained technicians can operate
-            // them even while the supplying mill takes a different order or temporarily closes.
+            // A district order pays its own freight and ore, independently of food barter.
             foreach (var site in sites)
             {
                 var hub = site.Industry;
-                if (site.LocalLevel < 3 || !hub.HasPortStock || hub.RecordedTrades == 0 && hub.RegionalPort == null) continue;
+                if (site.LocalLevel < 3 || !hub.HasPortStock) continue;
                 PlanetsIndustry.SendReplacementOrder(hub, hub);
-                PlanetsIndustry.SupplyDistrict(hub, hub, site.Apprentices / site.Stock);
+                PlanetsIndustry.SupplyDistrict(hub, hub, site.WorkshopPupils);
                 foreach (int next in neighbors[site.Region])
                 {
                     var town = culture.SiteInRegion(site, next);
-                    if (town?.Industry.RegionalPort?.Supplier != site.Region || town.LocalLevel < 3) continue;
-                    PlanetsIndustry.SendReplacementOrder(hub, town.Industry);
-                }
-                foreach (var receipt in hub.Shipments())
-                {
-                    var town = culture.SiteInRegion(site, receipt.Peer);
                     if (town == null || town.LocalLevel < 3 || town.Stock <= 0) continue;
-                    PlanetsIndustry.SupplyDistrict(hub, town.Industry, town.Apprentices / town.Stock);
+                    if (town.Industry.RegionalPort?.Supplier == site.Region)
+                        PlanetsIndustry.SendReplacementOrder(hub, town.Industry);
+                    PlanetsIndustry.SupplyDistrict(hub, town.Industry, town.WorkshopPupils);
                 }
             }
             foreach (var site in sites)
@@ -613,23 +710,36 @@ namespace HeatonLife.Planet
             }
         }
 
-        private void RecordSettlementLevels(PlanetsSocieties culture)
+        private void RecordSettlementLevels(PlanetsSocieties culture,
+            IReadOnlyList<PlanetsSettlement> sites, bool betweenHarvests)
         {
             culture.CurrentLevel = 0;
-            foreach (var site in culture.Settlements)
+            foreach (var site in sites)
             {
-                if (site.Industry.MachineOutput > 0)
+                if (betweenHarvests && site.Industry.MachineOutput > 0 && site.Labor > 0)
+                {
+                    SettlementPopulation(site, out var hunter, out var animal);
+                    LocalPress(site, hunter, animal, order: true);
+                }
+                else if (!betweenHarvests && site.Industry.MachineOutput > 0)
                 {
                     site.FoodPress ??= new PlanetsFoodPress();
                     site.FoodPress.Order(site, year, founderStock);
                 }
                 int higher = site.LocalLevel < 3 ? 0 : site.Industry.Finish();
                 int level = Math.Max(site.LocalLevel, higher);
+                if (site.LocalLevel >= 3) site.Industry.RecordTerminalProgress(year);
+                site.NewWorkshopPeak = level > site.PeakLevel;
                 if (level != site.CurrentLevel)
                     culture.Report(year, site, level, DescribeChange(site, level));
+                site.MaintainKnowledge(year);
+                site.RenewFarming(year);
                 culture.CurrentLevel = Math.Max(culture.CurrentLevel, level);
                 if (site.Industry.Records != null) culture.ObserveMarket(year, site);
             }
+            if (betweenHarvests)
+                foreach (var site in culture.Settlements)
+                    culture.CurrentLevel = Math.Max(culture.CurrentLevel, site.CurrentLevel);
         }
 
         private void HireForagingMentors(PlanetsSocieties culture)
@@ -751,9 +861,9 @@ namespace HeatonLife.Planet
                     if (site.Labor <= 0) return "Food consumption left no available labor to ship cargo.";
                     return site.Industry.PhysicalTrades > 0
                         ? "Neighbors bartered, but the communities could not maintain a shared written account of the exchange."
-                        : "No cargo crossed a working trade route this interval.";
+                        : "Neither the local granary nor an exchange with a neighbor kept a ledger in use.";
                 }
-                if (level == 4) return "Trade continued, but the shared works fell below operating capacity.";
+                if (level == 4) return "Accounting continued, but the shared works fell below operating capacity.";
                 if (level == 5) return "The settlement maintained public works but could no longer reproduce its instrument measurements.";
                 if (level == 6 && site.Industry.Design?.HasBuilders != true)
                     return "The workshop could no longer reproduce and fit its mill design with local workers and tools.";
@@ -792,9 +902,11 @@ namespace HeatonLife.Planet
                     ? "Trained workers cooperated in a productive nursery, retaining the coordination learned by flushers and catchers."
                     : "Trained flushers and catchers repeated a coordinated hunt that paid both workers' costs.",
                 3 => "Managed grazers produced repeated harvests and the settlement stored surplus food.",
-                4 => "Trained trading partners recorded a new exchange. At least one had used an earlier supplier tally to fill a shortage.",
+                4 when site.Industry.Records?.OperatingGranary == true =>
+                    "Trained clerks used the granary ledger to pay workers and store food for the next crew.",
+                4 => "Clerks in both settlements read their predecessors’ records and signed for a new shipment.",
                 5 => "The settlement supplied and maintained shared public works.",
-                6 => "Local instruments and repeat measurements supported a tested prediction.",
+                6 => "Local crews invested food, materials and labor in experiments and correctly predicted two measurements.",
                 7 => "A later crew reproduced the taught hoist design, fitted a mill coupling, and a powered mill processed ore.",
                 8 => "A successor learned the master gauge, fitted contacts to a different socket, and powered a working sensor.",
                 9 => "Two settlements delivered replacement contacts, powered both ends of their link, and exchanged computer messages.",

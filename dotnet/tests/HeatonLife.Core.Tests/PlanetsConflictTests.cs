@@ -95,17 +95,22 @@ namespace HeatonLife.Tests
         [Fact]
         public void IndependentlyEvolvedSettlementsCanFightOverAccessToTheSameHarvest()
         {
-            var session = PlanetsSession.Create("solar-earth", 20012);
+            var config = SolarFixture.Config();
+            config.bands = 12;
+            config.sectors = 24;
+            var session = PlanetsSession.Create(config, 20036);
             var outbreak = session.AdvanceToNextWar(4_540_000_000L);
             Assert.NotNull(outbreak);
             Assert.Equal("territory", outbreak.Cause);
-            Assert.Equal("unequal_access", outbreak.PublicSignal);
+            Assert.Equal("unequal_services", outbreak.PublicSignal);
             Assert.Equal("war", outbreak.Phase);
-            Assert.Equal(1_950_000_005L, session.AgeYears);
+            Assert.Equal(2_526_000_005L, session.AgeYears);
+            Assert.Equal(139, outbreak.FirstRegion);
             Assert.Equal(outbreak.FirstRegion, outbreak.SecondRegion);
             var sites = session.World.FoodWeb!.Societies!.Settlements.Where(s => s.Region == outbreak.FirstRegion).ToArray();
             var first = sites.Single(s => s.CivilizationId == outbreak.FirstCivilizationId);
             var second = sites.Single(s => s.CivilizationId == outbreak.SecondCivilizationId);
+            Assert.Equal((6, 3), (first.CurrentLevel, second.CurrentLevel));
             Assert.Equal(first.ManagedCrop, second.ManagedCrop);
             Assert.NotEqual(first.CivilizationId, second.CivilizationId);
             double a = (first.ManagedHarvest + first.CooperativeCatch) / first.Stock;
@@ -115,8 +120,14 @@ namespace HeatonLife.Tests
             var end = Assert.Single(session.World.ConflictHistory, e => e.StartedYear == outbreak.StartedYear
                 && e.FirstCivilizationId == outbreak.FirstCivilizationId && e.SecondCivilizationId == outbreak.SecondCivilizationId
                 && e.Phase == "ceasefire");
-            Assert.Equal("provisions_exhausted", end.Reason);
-            Assert.Contains(end.WithdrawingCivilizationId, new[] { first.CivilizationId, second.CivilizationId });
+            Assert.Equal(outbreak.Year + 2, end.Year);
+            Assert.Equal(("supplies_restored", "charter"), (end.Reason, end.TerritoryTerm));
+            Assert.Equal(0, end.WithdrawingCivilizationId);
+            Assert.Equal((929L, 232L), (end.FirstDeaths, end.SecondDeaths));
+            Assert.Contains(session.World.ConflictHistory, e => e.Year == end.Year + 3 &&
+                e.StartedYear == outbreak.StartedYear && e.FirstCivilizationId == first.CivilizationId &&
+                e.SecondCivilizationId == second.CivilizationId && e.Phase == "peace" &&
+                e.Reason == "truce_held" && e.TerritoryTerm == "charter");
             Assert.True(end.FirstFoodLost > 0 && end.SecondFoodLost > 0 && end.FirstDeaths > 0 && end.SecondDeaths > 0);
             Assert.Empty(session.Actions);
         }

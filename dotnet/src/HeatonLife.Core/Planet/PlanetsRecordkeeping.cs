@@ -2,8 +2,8 @@ using System;
 
 namespace HeatonLife.Planet
 {
-    /// <summary>A local trading tradition. A supplier's mark stores the quantity actually delivered per
-    /// resident. Today's traders can read it only if the previous cohort trained a successor.</summary>
+    /// <summary>Clerks record payroll stores in absolute biomass and supplier deliveries per resident.
+    /// A new cohort can read a tally only if its predecessors trained a successor.</summary>
     public sealed class PlanetsRecordkeeping
     {
         private struct Tally
@@ -22,6 +22,30 @@ namespace HeatonLife.Planet
         private double customaryFood, customaryOre, previousIncoming;
         private int previousPeer = -1;
         private bool previousFood;
+        private double previousIssue;
+
+        /// <summary>Food set aside for the next paid workshop in absolute biomass.</summary>
+        public double StoredRations { get; private set; }
+        public double IssuedRations { get; private set; }
+        public int GranaryLessons { get; private set; }
+        public bool OperatingGranary => IssuedRations > 0 && previousIssue > 0;
+
+        internal double AvailableRations => .8 * StoredRations;
+
+        internal double IssueRations(double payroll)
+        {
+            // Draw one surviving lot. The unused balance spoils before the next cohort.
+            double issued = Math.Min(payroll, AvailableRations);
+            StoredRations = 0;
+            return issued;
+        }
+
+        internal void RecordGranary(double deposited, double issued)
+        {
+            StoredRations = deposited;
+            IssuedRations = issued;
+            GranaryLessons++;
+        }
 
         public bool HasNotation { get; private set; }
         public bool HasReaders { get; private set; }
@@ -62,6 +86,8 @@ namespace HeatonLife.Planet
         private double foodTarget, oreTarget;
         internal void Begin(long age, double food, double ore)
         {
+            previousIssue = IssuedRations;
+            StoredRations = IssuedRations = 0;
             trainedYear = year;
             year = age >= 0 ? age : year + 1_000_000;
             HasReaders = HasNotation = trainedSuccessors;
@@ -120,6 +146,31 @@ namespace HeatonLife.Planet
             LastUseRecordYear = old.Year; LastUseTaughtYear = trainedYear; LastUseYear = year;
         }
 
+        // Check both lots before the new delivery overwrites the old receipt.
+        internal long EarlierDelivery(int peer, bool food, double incoming)
+        {
+            const double minimumLot = .003;
+            if (!HasReaders || tallies == null || incoming < minimumLot) return -1;
+            for (int i = 0; i < tallyCount; i++)
+            {
+                var old = tallies[i];
+                if (old.Peer == peer && old.Food == food && old.Quantity >= minimumLot &&
+                    old.Year <= trainedYear && old.Year < year) return old.Year;
+            }
+            return -1;
+        }
+
+        // Both clerks verify a shipment together or neither spends the extra labor.
+        internal bool Reconcile(PlanetsRecordkeeping other, ref double labor, ref double otherLabor)
+        {
+            const double cost = .001;
+            if (!trainedSuccessors || !other.trainedSuccessors || labor < cost || otherLabor < cost) return false;
+            labor -= cost;
+            otherLabor -= cost;
+            validated = other.validated = true;
+            return true;
+        }
+
         internal bool ObserveTrade(int peer, bool receivedFood, double incoming, ref double labor)
         {
             PhysicalTrades++;
@@ -134,9 +185,11 @@ namespace HeatonLife.Planet
             const double markingWork = .001, teachingWork = .003, experimentWork = .002;
             if (!HasNotation)
             {
-                if (!workload || labor < experimentWork + markingWork) return false;
+                // A working payroll gives clerks practice even on a steady route.
+                bool clerk = OperatingGranary;
+                if (!(clerk || workload) || labor < experimentWork + markingWork) return false;
                 labor -= experimentWork;
-                double chance = variation * incoming / (.02 + incoming);
+                double chance = clerk ? incoming / (.01 + incoming) : variation * incoming / (.02 + incoming);
                 if (random.Uniform() >= chance) return false;
                 Inventions++;
                 HasNotation = true;

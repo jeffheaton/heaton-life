@@ -7,8 +7,9 @@ from pathlib import Path
 from statistics import mean
 
 import pytest
+from solar_fixture import solar_config
 
-from heaton_life.planet import PlanetConfig, PlanetsSession, carbon, list_starters, load_starter
+from heaton_life.planet import PlanetConfig, PlanetsSession, carbon, load_starter
 from heaton_life.planet.simulator.habitat import PlanetsHabitat
 
 
@@ -16,7 +17,7 @@ from heaton_life.planet.simulator.habitat import PlanetsHabitat
 def test_portable_carbon_ledger(legacy, key):
     path = Path(__file__).resolve().parents[3] / "vectors/planets/wet-rock-carbon/params.json"
     reference = json.loads(path.read_text())
-    cfg = next(s.config for s in list_starters() if s.id == reference["starter"])
+    cfg = solar_config(reference["starter"])
     climate = PlanetsHabitat(cfg, reference["seed"], legacy_carbon=legacy)
     climate.update(reference["age_myr"])
     assert climate.atmospheric_carbon_ppm == pytest.approx(reference[key + "_ppm"], rel=1e-9)

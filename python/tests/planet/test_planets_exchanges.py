@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+from solar_fixture import solar_session
 
 from heaton_life.planet import PlanetsSession
 
@@ -71,7 +72,7 @@ def test_working_class_and_two_generations_with_real_crop():
 @pytest.mark.parametrize("case", ["new_skill", "new_farm"])
 def test_teachers_transfer_a_previously_unavailable_skill(case):
     c = CASE[case]
-    w = PlanetsSession.create(c["starter"], c["seed"])
+    w = solar_session(c["seed"], starter=c["starter"])
     w.advance_to(c["start_year"])
     src, dst = c["source_species"], c["target_species"]
     assert c["skill"] in w.teaching_skills(src, c["source"])

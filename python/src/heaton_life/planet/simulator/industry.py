@@ -25,6 +25,7 @@ from .crafts import (
     _covers_order,
 )
 from .distant_food import _RELIEF_TARGET
+from .network_service import ServiceBudget
 from .seaway import local_destination
 
 __all__ = ["PlanetsFoodPress", "PlanetsIndustry", "PlanetsShipment", "PlanetsWorkshopCrew"]
@@ -37,6 +38,7 @@ def _int32(value: int) -> int:
 class PlanetsIndustry:
     """The settlement workshop. Stocks, labor and power are measured per unit of local population."""
 
+    last_packet_peer: int
     _minimum_shipment = 1e-08
     _terminal_power = 0.00014 + 0.00016
 
@@ -51,6 +53,7 @@ class PlanetsIndustry:
             self._records.move_with_crust(destination)
         if self.regional_port is not None:
             port = self.regional_port
+            port.repair_peer = self.last_packet_peer if port.operating else -1
             if port.supplier >= 0:
                 port.supplier = int(destination[port.supplier])
             if port.lesson_from >= 0:
@@ -82,9 +85,13 @@ class PlanetsIndustry:
         self._shipments: list[PlanetsShipment] | None = None
         self._records: PlanetsRecordkeeping | None = None
         self._school: PlanetsWorkshopSchool | None = None
-        self._school_year = 0
+        self._material_grade = 0.0
         self._message_shift_year: int | None = None
+        self._needs_crew = False
+        self._last_production_year: int | None = None
+        self._previous_production_year: int | None = None
         self._last_exchange_year: int | None = None
+        self._service_budget: ServiceBudget | None = None
         self.cohort_biomass = 0.0
         self.learned_inquiry_share = 0.0
         self.apprentice_rations_paid = 0.0
@@ -104,6 +111,7 @@ class PlanetsIndustry:
         self.recorded_trades = 0
         self.public_works = 0.0
         self.experiments = 0
+        self.research_labor = 0.0
         self.test_load = 0.0
         self.predicted_output = 0.0
         self.measured_output = 0.0
@@ -191,6 +199,7 @@ class PlanetsIndustry:
                 "The settlement already has a full store of this resource"
             )
         if kind == "gift_ore":
+            self._service_budget = None
             self._ore = after
         else:
             if self._maintenance is None:
@@ -204,7 +213,7 @@ class PlanetsIndustry:
 
     @property
     def local_production_level(self) -> int:
-        if self.recorded_trades == 0 or self.trade_received <= 0 or self.trade_sent <= 0:
+        if not self.operating_accounts and self.experiments == 0:
             return 3
         if self.public_works < 0.012:
             return 4
@@ -273,6 +282,21 @@ class PlanetsIndustry:
     def port_operating(self) -> bool:
         return self.regional_port is not None and self.regional_port.operating
 
+    def district_service_peer(self, year: int) -> int:
+        # A recent repair route is separate from the current shift's packet evidence.
+        if self.port_operating:
+            return self.last_packet_peer
+        last = self._last_exchange_year
+        port = self.regional_port
+        if port is not None and port.installed and last is not None and 0 < year - last <= 4:
+            return port.repair_peer
+        return -1
+
+    @property
+    def district_retry_due(self) -> bool:
+        shift = self._message_shift_year
+        return shift is not None and self.district_service_peer(shift + 1) >= 0
+
     def configure_metalworking(self, depth_km: float) -> PlanetsMetalworking:
         if self._metalworking is None:
             self._metalworking = PlanetsMetalworking()
@@ -313,6 +337,12 @@ class PlanetsIndustry:
             shop.quoted_metal, min(budget - sleeve, wet.unfilled_conductor_order)
         )
 
+    def previous_round(self, year: int) -> int:
+        """Year of the previous workshop, independent of network service checks."""
+        if self._previous_production_year is None:
+            return year - 1_000_000
+        return self._previous_production_year
+
     def work_minerals(
         self,
         year: int,
@@ -325,7 +355,9 @@ class PlanetsIndustry:
         if shop is None or self._site_population <= 0:
             return (0, native_metal_in_ground)
         elapsed = (
-            int((year - shop.last_work_year) / 1000000) if shop.last_work_year is not None else 1
+            max(2, (year - shop.last_work_year) // 1_000_000)
+            if shop.last_work_year is not None and shop.last_work_year != self.previous_round(year)
+            else 1
         )
         shop.last_work_year = year
         shop.hearth_capacity *= detmath.pow(0.96, elapsed)
@@ -333,13 +365,17 @@ class PlanetsIndustry:
         if exposed_dry_ground and elapsed == 1:
             shop.seasoned_fuel += 0.65 * shop.green_fuel
         shop.green_fuel = 0
-        if self.physical_trades == 0 and self._previous_trade <= 0:
+        if (
+            self.physical_trades == 0
+            and self._previous_trade <= 0
+            and self._confirmed_predictions < 2
+        ):
             return (0, native_metal_in_ground)
         # A funded workshop can prospect ahead of a tested generator design.
         # Grow inventory for real unfilled installations, wear on existing plant
         # and recent customers with both payment and transport. An idle farming
         # community has no reason to divert its food or crew into electrical supplies.
-        recent = shop.requested_year == year - 1000000
+        recent = shop.requested_year == self.previous_round(year)
         metal_target = (
             shop.conductor_mass
             + self.unfilled_conductor_order
@@ -452,13 +488,15 @@ class PlanetsIndustry:
         shop.fuel_gathered += gather
         return (gather, native_metal_in_ground)
 
-    def pay_school_cargo(self, mass: float) -> bool:
-        if self._site_population <= 0:
+    def pay_school_cargo(self, mass: float, edges: int, reserved: float) -> bool:
+        if self._site_population <= 0 or mass <= 0 or edges < 1:
             return False
         units = mass / self._site_population
-        if self._freight < units or not self.pay_design_work(2 * units, units):
+        haul = units * edges
+        held = reserved if self.packets_received == 0 else 0.0
+        if self._freight - held < haul or not self.pay_design_work(2 * haul, units):
             return False
-        self._freight -= units
+        self._freight -= haul
         return True
 
     def pay_apprentice_rations(self, wanted_mass: float, maintenance_per_mass: float) -> float:
@@ -471,6 +509,41 @@ class PlanetsIndustry:
         self._food -= payment / ration
         self.apprentice_rations_paid += payment
         return payment
+
+    @property
+    def operating_accounts(self) -> bool:
+        return (self.recorded_trades > 0 and self.trade_received > 0 and self.trade_sent > 0) or (
+            self._records is not None and self._records.operating_granary
+        )
+
+    def stock_granary(
+        self, crew: PlanetsWorkshopCrew, ration: float, cargo: float, issued: float
+    ) -> None:
+        """Train a successor and seal a measured lot for the next workshop payroll."""
+        if (
+            self._records is None
+            or self._records.stored_rations > 0
+            or (self._previous_trade > 0 and self._records.has_readers)
+            or self._machine > 0.0001
+            or self.regional_port is not None
+            or ration <= 0
+            or self.grid_repair_work > 0
+            or not crew.has_tools
+            or crew.learning <= 0
+            or crew.manipulation <= 0
+            or min(crew.apprentices, crew.helpers - crew.apprentices) < 0.001
+        ):
+            return
+        lot = min(0.25 * self._freight, 0.5 * cargo)
+        if lot < 0.0005:
+            return
+        work = 0.5 * lot + 0.003 / crew.learning
+        if self._food - self._food_for_sale < lot + 0.25 * work:
+            return
+        if self.pay_design_work(work, 0.1 * lot):
+            self._food -= lot
+            self._freight -= lot
+            self._records.record_granary(lot * ration, issued)
 
     def shipments(self) -> Sequence[PlanetsShipment]:
         return () if self._shipments is None else self._shipments[0 : self.recorded_trades]
@@ -494,6 +567,11 @@ class PlanetsIndustry:
         if crew is None:
             crew = PlanetsWorkshopCrew(0, 0, 0, 0, 0, False)
             crew.sequence_capacity = 0
+        last = self._last_production_year
+        self._previous_production_year = (
+            last if last is not None and last >= year - 1_000_000 else None
+        )
+        self._last_production_year = year
         # Preserve the preceding shift's actual mill use and absolute electrical load.
         last_mill = self.machine_output
         # Each shipped terminal carries and pays for its own generation.
@@ -505,9 +583,7 @@ class PlanetsIndustry:
             )
             * self._site_population
         )
-        operated_ledger = (
-            self.recorded_trades > 0 and self._records is not None and self._records.has_readers
-        )
+        operated_ledger = self.operating_accounts
         self._previous_trade = self.trade_received
         previous_order = self.last_packet_value
         self._new_interval()
@@ -515,6 +591,9 @@ class PlanetsIndustry:
         self._region = region
         work = PlanetsIndustry._unit(work)
         mineral = PlanetsIndustry._unit(mineral_access)
+        self._material_grade = PlanetsIndustry._unit(
+            material_grade if material_grade is not None else mineral
+        )
         flow = PlanetsIndustry._unit(power_potential)
         # Preserving total inventory across a sudden change in population avoids multiplying
         # capital and cargo when measurements switch back to per-capita units.
@@ -528,6 +607,7 @@ class PlanetsIndustry:
             self._design.begin(year)
         if self._precision is not None:
             self._precision.begin(year)
+        established_works = self.public_works >= 0.012
         self._wear()
         if self._maintenance is not None:
             self._maintenance.begin(
@@ -551,6 +631,8 @@ class PlanetsIndustry:
                 if self.grid_repair_work <= 1e-12:
                     self.grid_repair_work = 0.0
             if self.grid_repair_work > 0:
+                if self._records is not None:
+                    self._records.idle()
                 return
         # Every port needs meals and material. A previous computer message adjusts procurement
         # modestly toward its partner's requested stock. Relative local scarcity sets the rate.
@@ -561,15 +643,28 @@ class PlanetsIndustry:
         if self._records is None:
             self._records = PlanetsRecordkeeping(history_seed, species_id, region)
         self._records.begin(year, self._food, self._ore)
-        # Machinery, instruments, and communal works depend on a working accounting
-        # practice. Physical barter remains available to oral markets.
-        if work <= 0 or self._food <= 0 or (not operated_ledger) or (not self._records.has_readers):
+        if self._needs_crew:
+            if established_works and (
+                not crew.has_tools
+                or crew.learning <= 0
+                or crew.manipulation <= 0
+                or not self.pay_design_work(0.003 / crew.learning, 0.0003)
+            ):
+                return
+            self._needs_crew = False
+        # Accounting organizes the first works. A staffed town can then
+        # maintain its facilities and pay for experiments from local stores.
+        if work <= 0 or self._food <= 0 or not (operated_ledger or established_works):
             return
-        if self._previous_trade > 0:
-            # Trading crews fund a shared landing, storehouse or transport way to handle cargo.
-            construction = self._build(0.13 * work, min(0.5, 0.04 + 4 * self._previous_trade))
-            self.public_works = min(1, self.public_works + construction)
-        if self.public_works < 0.012:
+        construction = self._build(0.13 * work, min(0.5, 0.04 + 4 * self._previous_trade))
+        self.public_works = min(1, self.public_works + construction)
+        if (
+            not established_works
+            or self.public_works < 0.012
+            or not crew.has_tools
+            or crew.learning <= 0
+            or crew.manipulation <= 0
+        ):
             return
         surface = PlanetsIndustry._unit(surface_input)
         # Mooring on a sunlit surface removes the depth penalty only on power actually
@@ -586,6 +681,10 @@ class PlanetsIndustry:
         self._instrument = min(1, self._instrument + self._build(0.08 * work, 0.25))
         if self._instrument < 0.004 or flow <= 0:
             return
+        investment = 0.04 * self._labor
+        if investment <= 0 or not self.pay_design_work(investment, 0.0001):
+            return
+        self.research_labor = investment
         # Change the test load; predict the output at the new setting before reading the gauge.
         # An independently reproduced load curve lets operators select a useful converter load.
         probe = 0.7 if self._alternate_load else 0.35
@@ -605,23 +704,20 @@ class PlanetsIndustry:
         self._measured_resistance = (1 - reading / (available * probe)) / probe
         self._measured_before = True
         self.experiments = 1
-        self._labor *= 0.96
         if self._confirmed_predictions < 2:
             return
         if self._school is None:
             self._school = PlanetsWorkshopSchool()
-        self._school_year = year
         # An unfamiliar material experiment occupies actual people trained in
         # collecting observations, predicting a result and checking their error.
         inquiry_shift = (
             0.0015 * (1 + self.fixed_rig_share) / crew.learning if crew.learning > 0 else math.inf
         )
-        assay_grade = PlanetsIndustry._unit(
-            material_grade if material_grade is not None else mineral
-        )
+        assay_grade = self._material_grade
+        shortage = inquiry_shift - self.learned_inquiry_share
+        graduates = self._school.train_researchers(self, crew, year, shortage)
         if self._school.has_open_inquiry(assay_grade) and (
-            self.learned_inquiry_share < inquiry_shift
-            or not self.pay_design_work(inquiry_shift, 0.0001)
+            graduates + 1e-15 < shortage or not self.pay_design_work(inquiry_shift, 0.0001)
         ):
             return
         if not self._school.practice(self, crew, year, assay_grade):
@@ -808,6 +904,22 @@ class PlanetsIndustry:
         reserved_a: float = 0,
         reserved_b: float = 0,
     ) -> None:
+        # A dedicated courier can travel even if there is no profitable barter.
+        year = a._last_production_year
+        if (
+            year is not None
+            and year >= 0
+            and year == b._last_production_year
+            and a._region != b._region
+        ):
+            if b._school is not None:
+                b._school.receive_sample(
+                    a, b, a._region, year, a._material_grade, haul_edges, reserved_a
+                )
+            if a._school is not None:
+                a._school.receive_sample(
+                    b, a, b._region, year, b._material_grade, haul_edges, reserved_b
+                )
         PlanetsIndustry._exchange_food_and_ore(a, b, haul_edges, reserved_a, reserved_b)
         # A foundry can sell wire even when both partners value ordinary ore
         # equally. Prior freight bookings and actual payment limit delivery.
@@ -919,14 +1031,20 @@ class PlanetsIndustry:
         miner._pay_freight(
             from_miner, for_miner, reserved_a if miner is a else reserved_b, haul_edges
         )
+        established = ore_buyer.has_tradition or food_buyer.has_tradition
+        repeat = False
+        if not established:
+            earlier = ore_buyer.earlier_delivery(miner._region, False, for_exporter)
+            repeat = earlier >= 0 and earlier == food_buyer.earlier_delivery(
+                exporter._region, True, for_miner
+            )
         (signed_exporter, exporter._labor) = ore_buyer.observe_trade(
             miner._region, False, for_exporter, exporter._labor
         )
         (signed_miner, miner._labor) = food_buyer.observe_trade(
             exporter._region, True, for_miner, miner._labor
         )
-        # A customer and supplier share the accounting practice. Both must be able
-        # to read and write, but only one needs to demonstrate a shortage-driven order.
+        # Both clerks must read and sign even when a shortage order already proved the practice.
         if (
             not signed_exporter
             or not signed_miner
@@ -934,8 +1052,14 @@ class PlanetsIndustry:
             or (not food_buyer.has_readers)
         ):
             return
-        if not ore_buyer.has_tradition and (not food_buyer.has_tradition):
-            return
+        if not established:
+            if not repeat:
+                return
+            checked, exporter._labor, miner._labor = ore_buyer.reconcile(
+                food_buyer, exporter._labor, miner._labor
+            )
+            if not checked:
+                return
         exporter._log_shipment(
             from_exporter,
             for_exporter,
@@ -946,9 +1070,6 @@ class PlanetsIndustry:
             for_miner,
             PlanetsShipment(exporter._region, food_mass, mineral_mass, False),
         )
-        if a._school is not None and b._school is not None and (a._school_year == b._school_year):
-            a._school.send_sample(a, b, b._school, a._region, a._school_year)
-            b._school.send_sample(b, a, a._school, b._region, b._school_year)
         # Porters carry consignments. Occupied ground between two markets
         # provides no powered cable, computers or data relay.
         if haul_edges > 1:
@@ -1004,8 +1125,11 @@ class PlanetsIndustry:
         )
 
     def _receive(self, sender: PlanetsIndustry) -> None:
+        self._service_budget = None
         self._last_exchange_year = self._message_shift_year
         self.last_packet_peer = sender._region
+        if self.regional_port is not None:
+            self.regional_port.repair_peer = sender._region if self.port_operating else -1
         self.last_packet_value = sender.sent_packet_value
         self.packets_sent = 1
         self.packets_received = self.packets_sent
@@ -1013,6 +1137,16 @@ class PlanetsIndustry:
     def finish(self) -> int:
         self.level = 9 if self.port_operating else self.local_production_level
         return self.level
+
+    def close_administration(self, year: int) -> None:
+        self.clear_recovery_readings()
+        self._message_shift_year = year
+        self._needs_crew = self.public_works >= 0.012
+        if self.regional_port is not None:
+            self.regional_port.technicians = self.regional_port.students = 0.0
+        self.idle()
+        self._measured_before = False
+        self._confirmed_predictions = 0
 
     def idle(self) -> None:
         if self._school is not None:
@@ -1034,6 +1168,7 @@ class PlanetsIndustry:
         self.level = 0
 
     def _new_interval(self) -> None:
+        self._service_budget = None
         self.pre_storm_level = None
         self.pre_storm_industry_level = 0
         if self.regional_port is not None:
@@ -1055,6 +1190,7 @@ class PlanetsIndustry:
         self.experiment_error = self.test_load
         self.computer_operations = 0
         self.electronic_readings = self.computer_operations
+        self.research_labor = 0.0
         self.experiments = self.electronic_readings
         self.recorded_trades = self.experiments
         self.sent_packet_value = 0
@@ -1574,11 +1710,13 @@ class PlanetsIndustry:
         )
 
     @staticmethod
-    def send_replacement_order(hub: PlanetsIndustry, town: PlanetsIndustry) -> None:
+    def send_replacement_order(
+        hub: PlanetsIndustry, town: PlanetsIndustry, *, service_target: float | None = None
+    ) -> None:
         port = town.regional_port
         if (
             port is None
-            or port.supplier != hub._region
+            or (service_target is None and port.supplier != hub._region)
             or (not hub.has_port_stock)
             or (hub._site_population <= 0)
             or (town._site_population <= 0)
@@ -1586,7 +1724,7 @@ class PlanetsIndustry:
         ):
             return
         home = hub is town
-        demand = max(0, 0.002 - port.contacts)
+        demand = max(0, (0.002 if service_target is None else service_target) - port.contacts)
         mass = demand * town._site_population
         if not home:
             mass = min(
@@ -1636,14 +1774,39 @@ class PlanetsIndustry:
     def _terminal_handling(deliver: float) -> float:
         return (0.0002 + deliver) * 0.75 + 0.00025
 
+    def taught_practice(self, year: int) -> bool:
+        """Only this production shift's marks, mill lessons or terminal students count."""
+        if self._last_production_year != year:
+            return False
+        records, port = self._records, self.regional_port
+        return (
+            (
+                self.recorded_trades > 0
+                and records is not None
+                and records.has_readers
+                and records.record_marks > 0
+            )
+            or (self._design is not None and self._design.last_taught_year == year)
+            or (port is not None and port.installed and port.technicians > 0 and port.students > 0)
+        )
+
+    def record_terminal_progress(self, year: int) -> None:
+        port = self.regional_port
+        if port is None or not port.installed:
+            return
+        if port.first_terminal_year is None:
+            port.first_terminal_year = year
+        # Count trained operators once. The actual shipment still needs its full crew.
+        if port.first_operator_year is None and port.technicians >= self._terminal_handling(0):
+            port.first_operator_year = year
+
     def _district_end_ready(self, deliver: float, *, need_contacts: bool) -> bool:
         port = self.regional_port
         handling = self._terminal_handling(deliver)
         return (
             self.grid_repair_work <= 0
             and port is not None
-            and port.mounted >= 0.00035
-            and port.lesson_from >= 0
+            and port.installed
             and port.technicians >= handling
             and (not need_contacts or _covers_order(port.contacts, deliver))
             and port.generation >= self._terminal_power
@@ -1653,6 +1816,12 @@ class PlanetsIndustry:
                 port, self._terminal_power, handling, record_order=need_contacts
             )
         )
+
+    def _send_inventory(self) -> None:
+        # The buyer reads the low ten bits as stock on both detailed and recurring shifts.
+        reading = round(1023 * self._unit(self._food))
+        inventory = round(1023 * self._unit(self._ore))
+        self.sent_packet_value = (reading + 1) << 20 | (self._region & 1023) << 10 | inventory
 
     @staticmethod
     def operate_district_link(a: PlanetsIndustry, b: PlanetsIndustry) -> None:
@@ -1696,9 +1865,7 @@ class PlanetsIndustry:
             site.power_consumed += port.paid_power
             site.electronic_readings += 1
             # Sense local stores and stocks and issue a distinct procurement message at each endpoint.
-            reading = round(1023 * PlanetsIndustry._unit(site._food))
-            inventory = round(1023 * PlanetsIndustry._unit(site._ore))
-            site.sent_packet_value = reading + 1 << 20 | (site._region & 1023) << 10 | inventory
+            site._send_inventory()
             site.computer_operations += 3
 
         # When the reservation differs by roundoff, exchange only the material on hand.
@@ -1865,6 +2032,7 @@ class PlanetsIndustry:
 
     def clear_recovery_readings(self) -> None:
         """Each observed shift needs fresh evidence from both powered terminals."""
+        self._service_budget = None
         self.electronic_readings = self.computer_operations = 0
         self.packets_sent = self.packets_received = 0
         self.sent_packet_value = self.last_packet_value = 0
@@ -1894,11 +2062,13 @@ class PlanetsIndustry:
             site.household_food -= (food - self._food) + 0.25 * (freight - self._freight)
             self._labor, self._freight, self._food, self._food_for_sale = opening
 
-    def _terminal_reservation(self, deliver: float, light: float) -> tuple[float, float] | None:
+    def _terminal_reservation(
+        self, deliver: float, light: float | None = None
+    ) -> tuple[float, float] | None:
         if (
             self._site_population <= 0
             or self.packets_received
-            or not self._terminal_power_available(light)
+            or (light is not None and not self._terminal_power_available(light))
             or not self._district_end_ready(deliver, need_contacts=False)
         ):
             return None

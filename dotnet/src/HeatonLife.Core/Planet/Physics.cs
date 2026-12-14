@@ -48,6 +48,10 @@ namespace HeatonLife.Planet
         public double orbit_au = 1;
         public double geological_activity = 1;
         public double water_inventory = 1;
+        /// <summary>Half-width of the log water delivery range at formation, per spec/planets.md.</summary>
+        public double water_delivery_spread = 1.55;
+        /// <summary>Equivalent water depth for plate travel limits. Defaults to water_inventory.</summary>
+        public double? plate_reference_water_km;
         /// <summary>Maximum local household drinking-water storage in years of basic supply.</summary>
         public double water_reserve_years = 3;
         public double formation_heat_k;
@@ -175,6 +179,9 @@ namespace HeatonLife.Planet
             Bounded("orbit_au", cfg.orbit_au, 0.2, 5);
             Bounded("geological_activity", cfg.geological_activity, 0, 4);
             Bounded("water_inventory", cfg.water_inventory, 0, 10);
+            Bounded("water_delivery_spread", cfg.water_delivery_spread, 0, 1.55);
+            if (cfg.plate_reference_water_km.HasValue)
+                Bounded("plate_reference_water_km", cfg.plate_reference_water_km.Value, 0, 10);
             Bounded("water_reserve_years", cfg.water_reserve_years, 0, 10);
             Bounded("formation_heat_k", cfg.formation_heat_k, 0, 1000);
             if (cfg.moons == null) throw new ArgumentException("moons must be a list");

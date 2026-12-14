@@ -132,6 +132,8 @@ class PlanetConfig:
     opening: RegionalOpening | None = None
     mass_earth: float = 1.0
     water_reserve_years: float = 3.0
+    water_delivery_spread: float = 1.55
+    plate_reference_water_km: float | None = None
 
 
 @dataclass
@@ -309,9 +311,12 @@ def validate(config: PlanetConfig) -> None:
         ("geological_activity", 0, 4),
         ("water_inventory", 0, 10),
         ("water_reserve_years", 0, 10),
+        ("water_delivery_spread", 0, 1.55),
         ("formation_heat_k", 0, 1000),
     ):
         _bounded(name, getattr(config, name), low, high)
+    if config.plate_reference_water_km is not None:
+        _bounded("plate_reference_water_km", config.plate_reference_water_km, 0, 10)
     if not isinstance(config.moons, list):
         raise ValueError("moons must be a list")  # noqa: TRY004 - persist the existing validation contract
     seen = set()

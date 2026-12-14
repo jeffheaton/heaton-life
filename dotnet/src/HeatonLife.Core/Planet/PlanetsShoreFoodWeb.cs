@@ -31,12 +31,15 @@ namespace HeatonLife.Planet
         public double PlantsEaten { get; internal set; }
         /// <summary>Overlapping searches reduce the food found in sparse shore vegetation. Disable to reproduce the original feeding rule.</summary>
         public bool EncounterLimitedGrazing { get; set; } = true;
-        internal readonly double[] AlgalSurplus, GrazerSurplus;
+        internal readonly double[] AlgalSurplus, GrazerSurplus, PlantProduction;
+        internal readonly Pcg32 SeedWind;
 
         internal ShoreFoodWeb(int count, int seed)
         {
             Plants = new ShoreSpecies(count, "Plants", seed, 481);
             Grazers = new ShoreSpecies(count, "Shore grazers", seed, 482);
+            SeedWind = new Pcg32(unchecked((ulong)seed), 483);
+            PlantProduction = new double[count];
             AlgalSurplus = new double[count];
             GrazerSurplus = new double[count];
         }
@@ -58,6 +61,7 @@ namespace HeatonLife.Planet
             var grazers = shore.Grazers;
             for (int i = 0; i < RegionCount; i++)
             {
+                shore.PlantProduction[i] = 0;
                 double moisture = ShoreMoisture(i);
                 int band = regionBand[i];
                 if (diversity != null)
@@ -73,7 +77,7 @@ namespace HeatonLife.Planet
                     if (divertedWater != null) moisture = Math.Clamp(moisture + DivertedWaterAt(i), 0, 1);
                     diversity.Moisture[i] = moisture;
                     diversity.Warmth[i] = Math.Min(1, light[i] * flux);
-                    diversity.PlantProduction[i] = diversity.ShoreReproduction[i] = 0;
+                    diversity.ShoreReproduction[i] = 0;
                 }
                 double sun = Math.Min(1, flux * light[i]);
                 double share = (parentBands & (1 << band)) == 0 ? 1 : unconsumedSupplyFraction;
@@ -99,11 +103,9 @@ namespace HeatonLife.Planet
                 double grazerGain = eaten > 0 ? GrazingYield * eaten - GrazerUpkeep * g : -g;
                 plants.Population.Stock[i] = p + plantGain;
                 grazers.Population.Stock[i] = g + grazerGain;
+                shore.PlantProduction[i] = Math.Max(0, plantGain);
                 if (diversity != null)
-                {
                     diversity.ShoreReproduction[i] = ReproductiveOutput(grazerGain, g * GrazerUpkeep);
-                    diversity.PlantProduction[i] = Math.Max(0, plantGain);
-                }
                 plants.Population.LocalGrowth[i] = Math.Max(0, plants.Population.LocalGrowth[i] + plantGain);
                 grazers.Population.LocalGrowth[i] = Math.Max(0, grazers.Population.LocalGrowth[i] + grazerGain);
                 FlowerOrSpawn(true, i, plantGain, moisture, plants.Population);
@@ -124,8 +126,47 @@ namespace HeatonLife.Planet
                 AdvanceLand(shore, diversity);
                 if (societies != null) AdvanceInheritance(diversity);
             }
+            DisperseSeeds(shore);
             Commit(plants.Population, plants.Loss);
             Commit(grazers.Population, grazers.Loss);
+        }
+
+        /// <summary>Long-distance plant arrival. Year, source, target, biomass spent and biomass arriving.</summary>
+        public event Action<long, int, int, double, double>? PlantDispersed;
+
+        // Airborne seeds and spores spend only new growth left after local meals. See spec/planets.md.
+        internal void DisperseSeeds(ShoreFoodWeb shore)
+        {
+            var plants = shore.Plants;
+            var pop = plants.Population;
+            if (pop.Count == 0) return;
+            int rows = RegionCount / Sectors;
+            for (int source = 0; source < RegionCount; source++)
+            {
+                if (!pop.Established[source] || !plants.Suitable[source]) continue;
+                double offer = Math.Min(.04 * shore.PlantProduction[source],
+                    Math.Min(founderStock, pop.Stock[source] - founderStock));
+                if (offer < viableStock || shore.SeedWind.Uniform() >= 1.0 / 16) continue;
+                int target = (int)(shore.SeedWind.Uniform() * RegionCount);
+                if (!plants.Suitable[target] || pop.Stock[target] > 0 || Array.IndexOf(neighbors[source], target) >= 0)
+                    continue;
+
+                // Equal-area rows are uniform in sine of latitude. Cosine wraps the seam.
+                double y1 = (2.0 * (source / Sectors) + 1) / rows - 1;
+                double y2 = (2.0 * (target / Sectors) + 1) / rows - 1;
+                double longitude = 2 * Math.PI * Math.Abs(source % Sectors - target % Sectors) / Sectors;
+                double radial = Math.Sqrt(1 - y1 * y1) * Math.Sqrt(1 - y2 * y2);
+                double chordSquared = Math.Max(0, 2 - 2 * (y1 * y2 + radial * DetMath.Cos(longitude)));
+                double arrival = offer / (1 + 4 * chordSquared);
+                if (arrival < viableStock) continue;
+                pop.Stock[source] -= offer;
+                shore.PlantProduction[source] -= offer;
+                pop.LocalGrowth[source] = Math.Max(0, pop.LocalGrowth[source] - offer);
+                // An airborne arrival cannot establish that migrants used a land bridge.
+                if (earthworks != null) ObservePassageTransfer(pop, source, target);
+                pop.Stock[target] = arrival;
+                PlantDispersed?.Invoke(year, source, target, offer, arrival);
+            }
         }
 
         private double ShoreMoisture(int region)

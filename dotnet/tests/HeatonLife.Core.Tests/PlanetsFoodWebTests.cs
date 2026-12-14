@@ -8,6 +8,67 @@ namespace HeatonLife.Tests
     public class PlanetsFoodWebTests
     {
         [Fact]
+        public void WorkshopDelayAndTradeFollowCivilizationsOfTheSameSpecies()
+        {
+            var session = PlanetStarters.Open("earth-modern");
+            var web = session.World.FoodWeb!;
+            var culture = web.Societies!;
+            var town = culture.Settlements.First(s => s.Region == 5665);
+            var neighbor = culture.SiteInRegion(town, 5664);
+            Assert.NotNull(neighbor);
+            Assert.NotEqual(town.CivilizationId, neighbor.CivilizationId);
+
+            // Only one side of the border funds another shift.
+            town.PaidLabor = town.PaidCargo = .01 * town.Stock;
+            Assert.Equal(1, web.WorkshopDelay(town.CivilizationId));
+            Assert.Equal(int.MaxValue, web.WorkshopDelay(neighbor.CivilizationId));
+            var partners = new List<PlanetsSettlement?>();
+            culture.TradePracticeObserved += (_, site) =>
+            {
+                if (site == town) partners.Add(culture.SiteInRegion(town, neighbor.Region));
+            };
+            var working = culture.Settlements.Where(s => s.CivilizationId == town.CivilizationId).ToList();
+            web.WorkBetweenHarvests(session.OpeningYear + 1, .2, working);
+            Assert.Null(Assert.Single(partners));
+            Assert.Equal(9, neighbor.CurrentLevel);
+            Assert.Same(neighbor, culture.SiteInRegion(town, neighbor.Region));
+        }
+
+        [Fact]
+        public void WorkshopSpendsAvailableSurplusOnceAndIgnoresRoundingDust()
+        {
+            var session = PlanetStarters.Open("earth-modern");
+            var web = session.World.FoodWeb!;
+            var sites = web.Societies!.Settlements;
+            var site = sites.First(s => s.CurrentLevel >= 3 && web.RegionInhabitants(s) > 0);
+            var animal = web.Diversity!.Animals.First(a => a.SpeciesId == site.SpeciesId);
+            double ration = site.Stock * animal.Upkeep, floor = .12 * ration;
+            // Isolate payroll from new farm income, retaining the previous harvest.
+            foreach (var farm in sites) farm.Nursery = farm.TrainedHelpers = 0;
+            site.PaidLabor = site.PaidCargo = .25 * ration;
+            site.HouseholdFood = .60;
+            site.Reserve = System.Math.BitIncrement(floor);
+            Assert.Equal(int.MaxValue, web.WorkshopDelay(site.CivilizationId));
+
+            // Two shifts share the .30 surplus without dipping below either reserve floor.
+            Assert.Equal(9, site.CurrentLevel);
+            site.HouseholdFood = .60 + .10 * animal.Upkeep;
+            site.Reserve = floor + .20 * ration;
+            Assert.Equal(1, web.WorkshopDelay(site.CivilizationId));
+            web.WorkBetweenHarvests(session.OpeningYear + 1, .2, sites.ToList());
+            Assert.Equal(.60, site.HouseholdFood, 12);
+            Assert.Equal(.15, (site.Reserve - floor) / ration, 12);
+            Assert.Equal(.075, site.Labor, 12);
+            Assert.Equal(.075, site.FoodForTrade, 12);
+            Assert.NotEqual(int.MaxValue, web.WorkshopDelay(site.CivilizationId));
+            web.WorkBetweenHarvests(session.OpeningYear + 2, .2, sites.ToList());
+            Assert.Equal(1, site.Reserve / floor, 12);
+            Assert.Equal(.075, site.Labor, 12);
+            Assert.Equal(.075, site.FoodForTrade, 12);
+            Assert.Equal(int.MaxValue, web.WorkshopDelay(site.CivilizationId));
+        }
+
+        [Fact]
         public void HuntingAndWorkshopOrdersRespectTheRegionalFoodBudget()
         {
             var path = System.IO.Path.Combine(TestPaths.VectorRoot(), "planets", "mature-sheltered-prey", "params.json");
@@ -21,21 +82,61 @@ namespace HeatonLife.Tests
                 world.AdvanceTo(world.OpeningYear + row.GetProperty("elapsed_myr").GetInt64() * 1_000_000);
                 int region = row.GetProperty("region").GetInt32();
                 var site = world.World.FoodWeb!.Societies!.Settlements.Single(s => s.Region == region && s.SpeciesId == fish);
+                // A trained team cannot hunt the newly sheltered fraction twice.
+                var pool = world.World.FoodWeb.CreviceStockAt(region);
+                Assert.Equal("Fish", site.Group);
+                Assert.True(site.WorkingToolUses >= 2 && site.TrainedHelpers > .002 * site.Stock);
+                Assert.True(pool.TakenByTools > 0 && pool.NewSheltered > 0);
+                Assert.Equal(0, pool.MatureSheltered);
                 Assert.Equal(0, site.CooperativeCatch);
                 Assert.Equal(0, site.CooperativeCost);
                 Assert.Equal(row.GetProperty("intelligent_population").GetInt64(), world.Snapshot().IntelligentPopulation);
             }
 
+            var workshops = example.GetProperty("workshops");
+            var smallerWorld = PlanetStarters.Open(workshops.GetProperty("starter").GetString()!,
+                evolutionSeed: workshops.GetProperty("seed").GetInt32());
+            AssertFoodOrders(smallerWorld, workshops);
+        }
+
+        [Fact]
+        public void ExtendedPangaeaFoodOrdersReachTheRecordedFortyFiveMillionYearPopulation()
+        {
+            var path = System.IO.Path.Combine(TestPaths.VectorRoot(), "planets", "mature-sheltered-prey", "params.json");
+            using var document = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path));
+            var example = document.RootElement;
+            var world = PlanetStarters.Open(example.GetProperty("starter").GetString()!,
+                evolutionSeed: example.GetProperty("seed").GetInt32());
+            AssertFreightAndPopulation(world, example.GetProperty("original_freight"));
+
+            // The first seed now buys only one type of food. Exercise mixed meals separately.
+            var extended = example.GetProperty("extended");
+            var mixed = PlanetStarters.Open(example.GetProperty("starter").GetString()!,
+                evolutionSeed: extended.GetProperty("seed").GetInt32());
+            AssertFoodOrders(mixed, extended);
+        }
+
+        private static void AssertFoodOrders(PlanetsSession world, System.Text.Json.JsonElement example)
+        {
             var batch = example.GetProperty("food_press");
-            world.AdvanceTo(world.OpeningYear + batch.GetProperty("elapsed_myr").GetInt64() * 1_000_000);
+            world.AdvanceTo(world.OpeningYear + batch.GetProperty("elapsed_years").GetInt64());
             var workshop = world.World.FoodWeb!.Societies!.Settlements.Single(s =>
                 s.Region == batch.GetProperty("region").GetInt32() && s.SpeciesId == batch.GetProperty("species_id").GetInt32()).FoodPress!;
+            Assert.NotNull(workshop);
+            Assert.True(workshop.PaidWork > 0 && workshop.PaidMaterial > 0 && workshop.PaidPower > 0);
+            Assert.InRange(workshop.WorkingBatches, 1, workshop.Orders);
             Assert.True(workshop.LastPlantMeal > 0 && workshop.LastPreyMeal > 0);
 
-            var cargo = example.GetProperty("exhausted_freight");
-            world.AdvanceTo(world.OpeningYear + cargo.GetProperty("elapsed_myr").GetInt64() * 1_000_000);
-            var buyer = world.World.FoodWeb.Societies.Settlements.Single(s =>
+            AssertFreightAndPopulation(world, example.GetProperty("exhausted_freight"));
+        }
+
+        private static void AssertFreightAndPopulation(PlanetsSession world, System.Text.Json.JsonElement cargo)
+        {
+            world.AdvanceTo(world.OpeningYear + cargo.GetProperty("elapsed_years").GetInt64());
+            var buyer = world.World.FoodWeb!.Societies!.Settlements.Single(s =>
                 s.Region == cargo.GetProperty("region").GetInt32() && s.SpeciesId == cargo.GetProperty("species_id").GetInt32());
+            Assert.True(buyer.Industry.PhysicalTrades > 0);
+            Assert.True(buyer.Industry.UnfilledConductorOrder > 0);
             Assert.Equal(0, buyer.Industry.Metalworking!.ConductorMass);
             world.AdvanceTo(world.OpeningYear + cargo.GetProperty("later_myr").GetInt64() * 1_000_000);
             Assert.Equal(cargo.GetProperty("intelligent_population").GetInt64(), world.Snapshot().IntelligentPopulation);

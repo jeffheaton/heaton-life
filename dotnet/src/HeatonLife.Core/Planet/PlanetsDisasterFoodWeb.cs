@@ -3,6 +3,14 @@ using System.Collections.Generic;
 
 namespace HeatonLife.Planet
 {
+    public sealed partial class PlanetsSettlement
+    {
+        // A recovery shift cannot employ a town's retired public workshop crew.
+        internal bool FarmCrewUnavailable(long year) =>
+            KeepingFarms || (recovered && FarmLapse == null && LocalLevel < 3) ||
+            (RenewalSurplus > 0 && FarmLapse is long due && year >= due);
+    }
+
     public sealed partial class PlanetsFoodWeb
     {
         internal int[] DisasterNeighbors(int region) => neighbors[region];
@@ -60,7 +68,7 @@ namespace HeatonLife.Planet
                 }
                 double retained = drought ? DetMath.Exp(-.12 * weight * strength) : 1 - (wave ? .70 : .40) * weight;
                 site.HouseholdFood *= retained;
-                site.Nursery *= retained; site.ManagedHarvest *= retained; site.Reserve *= retained;
+                site.Nursery *= retained; site.ReduceManagedHarvest(retained); site.Reserve *= retained;
                 var pop = SettlementPopulation(site);
                 if (sheltered != null && sheltered.TryGetValue(pop, out var communities) &&
                     communities.TryGetValue(site.Region, out var shelteredIds) && shelteredIds.Contains(site.SpeciesId))
@@ -94,7 +102,7 @@ namespace HeatonLife.Planet
                 {
                     site.HouseholdFood *= .5 + .25 * report.Setting;
                     site.Reserve *= .5 + .25 * report.Setting;
-                    site.Nursery *= .5; site.ManagedHarvest *= .5;
+                    site.Nursery *= .5; site.ReduceManagedHarvest(.5);
                     site.Industry.InterruptForImpact();
                     site.LocalLevel = Math.Min(2, site.LocalLevel);
                     societies.Report(report.Year, site, Math.Min(site.CurrentLevel, site.LocalLevel),
@@ -106,9 +114,10 @@ namespace HeatonLife.Planet
                     double latitude = Math.Abs((2.0 * (site.Region / Sectors) + 1) / (RegionCount / Sectors) - 1);
                     double damage = .05 * Math.Max(0, latitude - (.80 - .15 * report.Setting));
                     site.Industry.TripStormGrid(site.CurrentLevel, damage, report.Year);
-                    societies.Report(report.Year, site, site.Industry.ObservedStormLevel(),
-                        damage > 0 ? "Storm damage interrupted electrical service." :
-                        "Grid protection restarted local power. Network terminals must reconnect.");
+                    if (!site.FarmCrewUnavailable(report.Year))
+                        societies.Report(report.Year, site, site.Industry.ObservedStormLevel(),
+                            damage > 0 ? "Storm damage interrupted electrical service." :
+                            "Grid protection restarted local power. Network terminals must reconnect.");
                     affected.Add(site.Region);
                 }
                 societies.CurrentLevel = Math.Max(societies.CurrentLevel, site.CurrentLevel);
@@ -192,7 +201,7 @@ namespace HeatonLife.Planet
                     societies.CurrentLevel = 0;
                     foreach (var site in societies.Settlements)
                     {
-                        if (site.Industry.TracksStormLevel)
+                        if (site.Industry.TracksStormLevel && !site.FarmCrewUnavailable(year))
                             societies.Report(year, site, site.Industry.ObservedStormLevel(),
                                 "Crews checked local electricity and exchanged messages where both terminals worked.");
                         societies.CurrentLevel = Math.Max(societies.CurrentLevel, site.CurrentLevel);
@@ -301,6 +310,7 @@ namespace HeatonLife.Planet
         internal void OperateCivilianPower(PlanetsSettlement site, double previousLoad, double light, bool inhabited, long year = -1)
         {
             PowerGenerated = PowerConsumed = 0;
+            if (site.FarmCrewUnavailable(year)) return;
             if (inhabited) RepairStormGrid(site, year);
             if (GridRepairWork > 0) return;
             double capacity = CivilianGeneratorCapacity(light);
@@ -315,6 +325,7 @@ namespace HeatonLife.Planet
 
         internal void ClearCivilianNetworkShift(long year)
         {
+            serviceBudget = null;
             messageShiftYear = year;
             ElectronicReadings = ComputerOperations = PacketsReceived = PacketsSent = 0;
             LastPacketPeer = -1;

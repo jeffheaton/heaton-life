@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from solar_fixture import solar_session
 
 from heaton_life.planet import PlanetsSession
 
@@ -20,18 +21,21 @@ def saved(world):
 
 
 @pytest.fixture(scope="module")
-def living_coast():
+def living_coasts():
     case = json.loads(VECTOR.read_text())
-    world = PlanetsSession.create(case["starter"], case["seed"])
-    world.advance_to(case["year"])
-    return world
+    world = solar_session(case["seed"], starter=case["starter"])
+    ages = {example["year"] for example in case["cases"]}
+    coasts = {}
+    for year in sorted(ages | {1_098_000_000}):
+        world.advance_to(year)
+        coasts[year] = deepcopy(world)
+    return coasts
 
 
-def test_shared_crossings_follow_actual_transfer_and_local_reproduction(living_coast):
+def test_shared_crossings_follow_actual_transfer_and_local_reproduction(living_coasts):
     case = json.loads(VECTOR.read_text())
-    opening = living_coast
     for example in case["cases"]:
-        world = deepcopy(opening)
+        world = deepcopy(living_coasts[example["year"]])
         center = example["region"]
         before = world.observe_surface()
         preview = world.preview_crossing(example["kind"], center)
@@ -49,13 +53,20 @@ def test_shared_crossings_follow_actual_transfer_and_local_reproduction(living_c
         assert np.count_nonzero(np.asarray(before.elevation_km) != after.elevation_km) == 1
         assert sum(after.water_depth_km) == pytest.approx(sum(before.water_depth_km), rel=1e-11)
         assert world.crossings[0].entries == ()
-        first = example["arrivals"][0]["year"]
-        world.advance_to(first - 1)
-        assert world.crossings[0].entries == ()
-        world.advance_to(first)
-        assert world.crossings[0].entries[0].established_year == -1
-        world.advance_to(case["through"])
+        if center == 511:
+            # Both banks already have plants. The new bridge cannot claim this colony.
+            plants = world.world.food_web.shore.plants.population
+            assert plants.stock[preview.bank_a] > 0 and plants.stock[preview.bank_b] > 0
+            assert not example["arrivals"]
+        else:
+            first = example["arrivals"][0]["year"]
+            world.advance_to(first - 1)
+            assert world.crossings[0].entries == ()
+            world.advance_to(first)
+            assert world.crossings[0].entries[0].established_year == -1
+        world.advance_to(example["through"])
         (watch,) = world.crossings
+        assert len(watch.entries) == len(example["arrivals"])
         assert [
             {k: getattr(e, k) for k in example["arrivals"][0]} for e in watch.entries
         ] == example["arrivals"]
@@ -159,42 +170,52 @@ def test_far_bank_colony_can_establish_after_the_crossing_is_replaced(outside_do
     assert arrived.established_year == (-1 if outside_donor else web.year)
 
 
-@pytest.mark.parametrize("close_with, established", [("bridge", 38), ("water", 33)])
-def test_establishment_continues_after_a_real_channel_closes(living_coast, close_with, established):
-    world = deepcopy(living_coast)
+@pytest.mark.parametrize("close_with, established", [("bridge", 28), ("water", 29)])
+def test_establishment_continues_after_a_real_channel_closes(
+    living_coasts, close_with, established
+):
+    world = deepcopy(living_coasts[1_750_000_000])
     opening = world.age_years
-    world.apply_crossing("sea_channel", 373)
+    world.apply_crossing("sea_channel", 325)
     if close_with == "bridge":
-        world.advance_to(opening + 25_000_000)
-        world.apply_crossing("land_bridge", 373)
+        world.advance_to(opening + 27_000_000)
+        assert world.crossings[0].open
+        world.apply_crossing("land_bridge", 325)
     else:
-        world.advance_to(opening + 30_000_000)
-        world.adjust_water(-25)
+        world.advance_to(opening + 25_000_000)
+        assert world.crossings[0].open
+        world.adjust_water(-18)
     assert not world.crossings[0].open
-    world.advance_to(opening + 45_000_000)
+    establishment = opening + established * 1_000_000
+    world.advance_to(establishment - 1)
+    assert world.crossings[0].entries[0].established_year == -1
+    world.advance_to(establishment)
+    assert not world.crossings[0].open
+    assert world.crossings[0].entries[0].established_year == establishment
+    world.advance_to(establishment + 5_000_000)
     retired = world.crossings[0]
     found = next(entry for entry in retired.entries if entry.species_id == 1)
-    assert found.year == opening + 20_000_000
-    assert found.established_year == opening + established * 1_000_000
+    assert found.year == opening + 16_000_000
+    assert found.established_year == establishment
 
 
-@pytest.mark.parametrize("delay, arrivals, first", [(7, {458, 505}, 17), (0, {505}, 9)])
+@pytest.mark.parametrize("delay, arrivals, first", [(0, {675, 722}, 4), (1, {675}, 4)])
 def test_two_bridges_supplying_one_colony_cannot_identify_its_founder(
-    living_coast, delay, arrivals, first
+    living_coasts, delay, arrivals, first
 ):
-    world = deepcopy(living_coast)
+    world = deepcopy(living_coasts[1_098_000_000])
     opening = world.age_years
-    world.apply_crossing("land_bridge", 458)
+    world.apply_crossing("land_bridge", 675)
     world.advance_to(opening + delay * 1_000_000)
-    world.apply_crossing("land_bridge", 505)
+    world.apply_crossing("land_bridge", 722)
     world.advance_to(opening + 30_000_000)
-    assert world.world.food_web.shore.plants.population.established[506]
+    assert world.world.food_web.shore.plants.population.established[674]
     world.advance_to(opening + 45_000_000)
     found = {
         watch.region: entry
         for watch in world.crossings
         for entry in watch.entries
-        if entry.to_region == 506 and entry.group == "Plants"
+        if entry.to_region == 674 and entry.group == "Plants"
     }
     assert found.keys() == arrivals
     for entry in found.values():

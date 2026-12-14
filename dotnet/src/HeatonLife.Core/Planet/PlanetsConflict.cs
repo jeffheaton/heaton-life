@@ -391,7 +391,7 @@ namespace HeatonLife.Planet
                 if (activeConflicts.Count > 0 || activeDisasters != null) next = AgeYears + 1;
                 else
                 {
-                    next = Math.Min(next, NextProductionBoundary());
+                    next = Math.Min(next, Math.Min(nextTitleReview, NextProductionBoundary()));
                     if (nextSettlementCheckpoint < SettlementCheckpoints.Length)
                         next = Math.Min(next, settlementObservationYear + SettlementCheckpoints[nextSettlementCheckpoint]);
                 }

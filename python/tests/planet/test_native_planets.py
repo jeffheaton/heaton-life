@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import io
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
+from solar_fixture import solar_config, solar_session
 
 from heaton_life.planet import (
     PlanetConfig,
@@ -20,6 +22,8 @@ VECTORS = json.loads(Path(__file__).with_name("planets_reference.json").read_tex
 
 
 def _config(starter):
+    if starter == "solar-earth":
+        return solar_config()
     return next(row.config for row in list_starters() if row.id == starter)
 
 
@@ -200,18 +204,79 @@ def test_frozen_surface_uses_land_reserve_and_local_ocean_depth():
     assert desert.land_water_film_km == desert.freezable_water_depth_km(0) == 0
 
 
+@pytest.fixture(scope="module")
+def original_solar_digital():
+    session = solar_session(20005, model=PlanetsSession.ORIGINAL_MODEL)
+    session.advance_to(1_741_002_744)
+    return session
+
+
 @pytest.mark.slow
-def test_planets_terrain_replays_through_a_working_digital_network():
+def test_planets_terrain_replays_through_a_working_digital_network(original_solar_digital):
     """Catch a tiny terrain difference that first changed food allocation on this seed."""
-    session = PlanetsSession.create("solar-earth", 20005, model=PlanetsSession.ORIGINAL_MODEL)
-    session.advance_to(2_301_000_000)
+    session = deepcopy(original_solar_digital)
     snapshot = session.snapshot()
     assert snapshot.current_level == snapshot.peak_level == 9
     assert snapshot.working_digital_links == 1
-    assert len(snapshot.settlements) == 387
+    assert list(session.world.food_web.working_digital_pairs()) == [(769, 770)]
+    assert session.world.next_civilization_year == 1_741_092_123
+    assert len(snapshot.settlements) == 32
     plants = next(group for group in snapshot.groups if group.group == "Plants")
     assert plants.living_species == 1
-    assert plants.biomass == pytest.approx(0.00010701902833185612, rel=1e-11, abs=1e-16)
+    assert plants.biomass == pytest.approx(0.0015508081284431418, rel=1e-11, abs=1e-16)
+
+    # Observe the last paid exchange before service fails.
+    session.advance_to(1_741_003_238)
+    assert list(session.world.food_web.working_digital_pairs()) == [(769, 770)]
+    session.advance_to(1_741_003_239)
+    offline = session.snapshot()
+    assert offline.working_digital_links == 0
+    assert offline.current_level == 7
+    assert offline.knowledge_level == offline.peak_level == 9
+
+    # Knowledge erodes, then a successor reconnects before the next ecology update.
+    session.advance_to(1_741_003_314)
+    assert session.snapshot().knowledge_level == 8
+    session.advance_to(1_741_003_389)
+    assert session.snapshot().knowledge_level == 7
+    assert session.snapshot().peak_level == 9
+    session.advance_to(1_741_092_973)
+    assert session.snapshot().current_level == 9
+    assert list(session.world.food_web.working_digital_pairs()) == [(769, 770)]
+    session.advance_to(1_762_009_769)
+    assert session.snapshot().working_digital_links == 0
+    assert session.snapshot().peak_level == 9
+    plants = next(group for group in session.snapshot().groups if group.group == "Plants")
+    assert plants.biomass == pytest.approx(0.0015098785461439082, rel=1e-11, abs=1e-16)
+
+
+@pytest.mark.slow
+def test_impact_breaks_a_live_link_and_replays_through_recovery(original_solar_digital):
+    start = original_solar_digital.snapshot().age_years
+    first = deepcopy(original_solar_digital.world)
+    second = deepcopy(original_solar_digital.world)
+    (pair,) = first.food_web.working_digital_pairs()
+    receipt = first.trigger_asteroid_impact(pair[0])
+    replay = second.trigger_asteroid_impact(pair[0])
+    assert receipt.working_links_before == 1 and receipt.working_links_after == 0
+    assert receipt.managed_food_after < receipt.managed_food_before
+    assert 0 < receipt.biomass_after == replay.biomass_after < receipt.biomass_before
+    for year in range(start + 1, start + 23):
+        first.advance_to(year)
+    second.advance_to(start + 22)
+    assert first.trigger_asteroid_impact() == second.trigger_asteroid_impact()
+
+
+@pytest.mark.slow
+def test_impact_winter_blocks_settlement_growth_at_ecology_boundary(original_solar_digital):
+    # The same area's network is already offline one year before the ecology update.
+    world = deepcopy(original_solar_digital.world)
+    world.advance_to(1_741_999_999)
+    receipt = world.trigger_asteroid_impact(769)
+    assert receipt.settlements_after > 0
+    world.advance_to(1_742_000_000)
+    assert world.impacts.transmission(1_742_000_000) < 0.1
+    assert len(world.food_web.societies.settlements) <= receipt.settlements_after
 
 
 def test_original_replay_and_python_names_reopen_as_planets():
@@ -272,6 +337,32 @@ def test_bulk_observations_match_regional_inspection():
 @pytest.mark.parametrize(
     "old,current",
     [
+        ("planets-coastal/41", PlanetsSession.MODEL),
+        ("planets-coastal/41-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/40", PlanetsSession.MODEL),
+        ("planets-coastal/40-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/39", PlanetsSession.MODEL),
+        ("planets-coastal/39-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/38", PlanetsSession.MODEL),
+        ("planets-coastal/38-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/37", PlanetsSession.MODEL),
+        ("planets-coastal/37-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/36", PlanetsSession.MODEL),
+        ("planets-coastal/36-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/35", PlanetsSession.MODEL),
+        ("planets-coastal/34", PlanetsSession.MODEL),
+        ("planets-coastal/35-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/34-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/33", PlanetsSession.MODEL),
+        ("planets-coastal/33-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/32", PlanetsSession.MODEL),
+        ("planets-coastal/32-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/31", PlanetsSession.MODEL),
+        ("planets-coastal/31-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/30", PlanetsSession.MODEL),
+        ("planets-coastal/30-original-weathering", PlanetsSession.ORIGINAL_MODEL),
+        ("planets-coastal/29", PlanetsSession.MODEL),
+        ("planets-coastal/29-original-weathering", PlanetsSession.ORIGINAL_MODEL),
         ("planets-coastal/28", PlanetsSession.MODEL),
         ("planets-coastal/28-original-weathering", PlanetsSession.ORIGINAL_MODEL),
         ("planets-coastal/27", PlanetsSession.MODEL),

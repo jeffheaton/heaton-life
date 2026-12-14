@@ -60,9 +60,9 @@ class SettlementLivelihood:
         intervals = []
         if web.societies is None:
             return intervals
-        flux = web.initial_flux * (1 + web.brightening * (web.year // MILLION))
+        brightening = 1 + web.brightening * (web.year // MILLION)
         for site in web.societies.settlements:
-            pop, hunter, _ = web.settlement_residents(site)
+            pop, hunter, animal = web.settlement_residents(site)
             region = site.region
             if site.stock <= 0 or pop.stock[region] <= 0:
                 continue
@@ -77,11 +77,16 @@ class SettlementLivelihood:
             capacity = pop.stock[region] * share * scale
             harvest = clamp((site.managed_harvest + site.cooperative_catch) / (0.30 * site.stock))
             sunshine = clamp(
-                web.light[region] * flux * web.exposed[web.region_band[region]] * light_fraction
+                web.light[region]
+                * web.initial_flux
+                * brightening
+                * web.exposed[web.region_band[region]]
+                * light_fraction
             )
             neighbors = web.neighbors[region]
             wet = ordered_sum(web.depth_at(n) > 0 for n in neighbors) / len(neighbors)
-            suitable = (hunter is not None) == (web.depth_at(region) > 0)
+            aquatic = hunter is not None or (animal.is_inherited and animal.parent_slot == -1)
+            suitable = aquatic == (web.depth_at(region) > 0)
             support = (1 if suitable else 0.25) * (
                 0.20 + 0.40 * harvest + 0.25 * sunshine + 0.15 * wet
             )

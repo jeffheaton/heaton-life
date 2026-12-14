@@ -1,0 +1,48 @@
+{
+  "starter": "solar-earth",
+  "seed": 20005,
+  "regions": [
+    730,
+    849,
+    297
+  ],
+  "absolute_tolerance_km": 1e-11,
+  "samples": [
+    {
+      "year": 0,
+      "retained_km": 1.2460087197362224,
+      "exposed_regions": 1152,
+      "original_retained_km": 0.2169283069594273,
+      "original_exposed_regions": 1152,
+      "heights_km": [
+        -2.1909780689681426,
+        -2.3205502764163213,
+        -2.155947460488028
+      ]
+    },
+    {
+      "year": 50000000,
+      "retained_km": 1.1894532045425772,
+      "exposed_regions": 374,
+      "original_retained_km": 0.20708207397096728,
+      "original_exposed_regions": 792,
+      "heights_km": [
+        -2.1909780689681426,
+        -2.3205502764163213,
+        -2.303362631395162
+      ]
+    },
+    {
+      "year": 218000000,
+      "retained_km": 1.1422348616857771,
+      "exposed_regions": 390,
+      "original_retained_km": 0.19886142911422516,
+      "original_exposed_regions": 799,
+      "heights_km": [
+        -2.1909780689681426,
+        -2.3205502764163213,
+        -2.396838403017444
+      ]
+    }
+  ]
+}

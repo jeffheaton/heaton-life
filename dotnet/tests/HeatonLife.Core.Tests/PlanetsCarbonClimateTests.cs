@@ -16,7 +16,7 @@ namespace HeatonLife.Tests
             var path = Path.Combine(TestPaths.VectorRoot(), "planets", "wet-rock-carbon", "params.json");
             using var document = JsonDocument.Parse(File.ReadAllText(path));
             var reference = document.RootElement;
-            var cfg = PlanetStarters.All.Single(x => x.Id == reference.GetProperty("starter").GetString()).Config;
+            var cfg = SolarFixture.Config(reference.GetProperty("starter").GetString()!);
             var climate = new PlanetsHabitat(cfg, reference.GetProperty("seed").GetInt32(), cfg.mass_earth, legacy);
             climate.Update(reference.GetProperty("age_myr").GetInt32());
             Assert.Equal(reference.GetProperty(key + "_ppm").GetDouble(), climate.CarbonPpm, 6);

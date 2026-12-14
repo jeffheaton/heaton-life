@@ -57,11 +57,16 @@ namespace HeatonLife.Tests
             Assert.Equal(0, record.Deliveries);
             var sender = w.World.FoodWeb!.Societies!.Settlements.Single(s => s.Region == Home && s.SpeciesId == Species);
             var target = w.World.FoodWeb.Societies.Settlements.Single(s => s.Region == Away && s.SpeciesId == Species);
-            var original = sender.Stock * sender.Industry.OreInventory + target.Stock * target.Industry.OreInventory;
+            // The same terminals pay for power on both worlds. Isolate the cargo debit.
+            var control = Modern();
+            control.AdvanceTo(y + 1);
+            double Original(PlanetsSettlement site) => site.Stock * control.World.FoodWeb!.Societies!.Settlements
+                .Single(t => t.Region == site.Region && t.SpeciesId == site.SpeciesId).Industry.OreInventory;
+            var original = Original(sender) + Original(target);
             w.AdvanceTo(y + 1); Assert.Equal(1, record.Deliveries);
             Assert.Equal(original, sender.Stock * sender.Industry.OreInventory + target.Stock * target.Industry.OreInventory, 14);
-            w.AdvanceTo(y + 6);
             var expected = Fixture["trade"]!;
+            w.AdvanceTo(y + (int)expected["years"]!);
             Assert.Equal((int)expected["deliveries"]!, record.Deliveries);
             Assert.Equal((double)expected["sent"]!, record.Amount, 12);
             Assert.Equal((double)expected["received"]!, record.Received, 12);
@@ -112,7 +117,7 @@ namespace HeatonLife.Tests
         public void ACommunityWithoutTheSkillCanLearnAndQualifyToSendItsOwnTeachers(string example)
         {
             var row = Fixture[example]!;
-            var w = PlanetsSession.Create((string)row["starter"]!, (int)row["seed"]!);
+            var w = SolarFixture.Create((int)row["seed"]!, starter: (string)row["starter"]!);
             long y = (long)row["start_year"]!;
             w.AdvanceTo(y);
             int from = (int)row["source"]!, to = (int)row["target"]!;

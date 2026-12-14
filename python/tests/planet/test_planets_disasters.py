@@ -60,6 +60,10 @@ def test_tsunami_selects_a_liquid_coast_and_leaves_the_open_sea_untouched():
     assert web.depth_at(wave.region) == 0
     assert any(web.depth_at(j) > 0 for j in web.neighbors[wave.region])
     assert wave.completed and wave.end_year == wave.year
+    # The first liquid coast is barren. A populated lowland farther north loses life.
+    assert session.inspect_region(wave.region).animal_population == 0
+    assert wave.biomass_before == wave.biomass_after == wave.biomass_at_end
+    wave = world.trigger_disaster("tsunami", 5600)
     assert wave.biomass_before > wave.biomass_after == wave.biomass_at_end
     assert 0 < wave.affected_regions < web.region_count
     assert session.inspect_region(ocean) == before

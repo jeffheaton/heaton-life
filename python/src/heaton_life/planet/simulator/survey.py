@@ -46,7 +46,6 @@ def open_survey(world, config):
         dynamics.cover(source),
         formation_water_inventory=config.water_inventory,
     )
-    species.populate(config, source, measured)
     world.age_years = opening.age_years
     world.last_tick = world.age_years // MILLION
     world.habitat.anchor_survey(config, measured, world.last_tick)
@@ -55,7 +54,7 @@ def open_survey(world, config):
     world.occupied_bands = world.habitat.suitable_bands
     if world.occupied_bands:
         world.habitable_year = world.age_years
-    _open_food_web(world, opening, source)
+    _open_food_web(world, config, source, measured)
     world.microbe = world.microbes.bacteria.stock + world.microbes.archaea.stock
     world.microbial_branch = world.microbe > 0
     if world.microbial_branch:
@@ -80,9 +79,11 @@ def open_survey(world, config):
     world._schedule_census()
     world._climate_log = ClimateLog(config, world)
     world._reserves.sync(world, world.age_years)
+    world._schedule_workshops(world.age_years)
 
 
-def _open_food_web(world, opening, source):
+def _open_food_web(world, config, source, measured):
+    opening = config.opening
     web = world.food_web
     web.year = world.age_years
     web.waterline = web.last_waterline = web.terrain.waterline(
@@ -96,6 +97,12 @@ def _open_food_web(world, opening, source):
     templates = {
         (entry.group, entry.name): (3_000_001 + i, entry) for i, entry in enumerate(opening.species)
     }
+    # Keep ocean habitat independent of the temperature of the air above sea ice.
+    land_growth = [
+        None if web.depth_at(i) > 0 else web.local_plant_recovery_rate(i, world.habitat)
+        for i in range(web.region_count)
+    ]
+    species.populate(config, source, measured, land_growth=land_growth)
     initialized, rows = set(), []
     for lineage in source.lineages:
         rec = lineage.species
@@ -177,9 +184,12 @@ def _open_food_web(world, opening, source):
             site.trained_helpers = 0.15 * site.stock
             site.apprentices = 0.02 * site.stock
             if level >= 3:
+                site.apprentices = (0.006 + 0.004 * opening.settlement_density[i]) * site.stock
                 site.nursery = 0.4 * site.stock
                 site.reserve = 0.8 * site.stock
                 site.managed_harvest = 0.12 * site.stock
+                relief = web.stone_trial.relief[i]
+                site.mineral_access = relief / (0.25 + relief)
                 site.cooperative_catch = 0.12 * site.stock
             site.industry._message_shift_year = web.year
             _open_workshop(site, level)
@@ -205,7 +215,9 @@ def _open_food_web(world, opening, source):
         culture.report(
             web.year, site, level, "Surveyed residents operate the settlement’s equipment."
         )
+        site.renew_farming(web.year, surveyed=True)
         culture.current_level = max(culture.current_level, level)
+    culture.record_opening_administrations()
     web.demography.finish_survey(web, web.year)
 
 
@@ -233,3 +245,4 @@ def _open_workshop(site, level):
         port.population, port.supplier, port.lesson_from = site.stock, site.region, site.region
         port.mounted = port.frames = port.contacts = 0.003
         port.generation, port.technicians, port.students = 0.006, 0.015, 0.002
+        workshop.record_terminal_progress(workshop._message_shift_year)

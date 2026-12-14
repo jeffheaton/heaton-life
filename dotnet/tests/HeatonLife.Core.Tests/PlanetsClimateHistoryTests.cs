@@ -15,7 +15,7 @@ namespace HeatonLife.Tests
             string path = Path.Combine(TestPaths.VectorRoot(), "planets", "climate-history", "params.json");
             using var document = JsonDocument.Parse(File.ReadAllText(path));
             var values = document.RootElement;
-            var session = PlanetsSession.Create(values.GetProperty("starter").GetString()!, values.GetProperty("seed").GetInt32());
+            var session = SolarFixture.Create(values.GetProperty("seed").GetInt32(), starter: values.GetProperty("starter").GetString()!);
             long through = values.GetProperty("samples").EnumerateArray().Max(row => row.GetProperty("year").GetInt64());
             session.AdvanceTo(through);
             var history = session.World.ClimateHistory;
@@ -144,18 +144,28 @@ namespace HeatonLife.Tests
         {
             var session = PlanetsSession.Create("solar-earth", 20005);
             AssertMatchesSnapshot(session, Assert.Single(session.World.BiosphereHistory));
+            var workshopYears = new System.Collections.Generic.HashSet<long>();
+            session.World.FoodWeb!.Societies!.TradePracticeObserved += (year, _) => workshopYears.Add(year);
             for (int myr = 1; myr <= 4_540; myr++)
             {
+                // Include early foraging shifts, which predate written trade records.
+                while (session.World.NextCivilizationYear < myr * 1_000_000L)
+                {
+                    long due = session.World.NextCivilizationYear;
+                    workshopYears.Add(due);
+                    session.AdvanceTo(due);
+                }
                 session.AdvanceTo(myr * 1_000_000L);
                 if (myr <= 100 || myr % 29 == 0 || myr == 4_540)
                     AssertMatchesSnapshot(session, session.World.BiosphereHistory.Last());
             }
-            // Geological readings cover the whole history, with additional annual readings during a political episode.
+            // Extra observations must correspond to actual work or a political episode.
+            Assert.Contains(1_389_009_566L, workshopYears);
             var readings = session.World.BiosphereHistory;
             Assert.Equal(Enumerable.Range(0, 4_541).Select(t => t * 1_000_000L),
                 readings.Where(r => r.Year % 1_000_000 == 0).Select(r => r.Year));
             Assert.Equal(readings.Count, readings.Select(r => r.Year).Distinct().Count());
-            foreach (var reading in readings.Where(r => r.Year % 1_000_000 != 0))
+            foreach (var reading in readings.Where(r => r.Year % 1_000_000 != 0 && !workshopYears.Contains(r.Year)))
                 Assert.Contains(session.World.ConflictHistory, e => e.Year >= reading.Year && e.StartedYear <= reading.Year);
             Assert.Contains(session.World.BiosphereHistory, s => s.LivingSpecies > 3);
             var history = session.World.BiosphereHistory;

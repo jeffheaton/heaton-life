@@ -143,6 +143,7 @@ namespace HeatonLife.Planet
                 DisturbBasalLife(shadeYears, false, from + 1);
                 FoodWeb?.DisturbByImpact(from + 1, -1, shadeYears, false, impacts.Start + ChicxulubForcing.ClearingYears, impacts.Cooling(from + .5));
                 ResetSettlementFood(from + 1);
+                MaintainNetworks(from + 1);
                 RecordBiosphere(from + 1);
             }
         }

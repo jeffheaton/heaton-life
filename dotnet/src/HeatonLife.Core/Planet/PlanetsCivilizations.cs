@@ -99,6 +99,7 @@ namespace HeatonLife.Planet
     {
         private readonly int[][]? adjacentRegions;
         private readonly List<PlanetsCivilization> civilizations = new();
+        private readonly List<CivilizationHistory> histories = new();
         private readonly HashSet<string> civilizationNames = new(StringComparer.Ordinal);
         private readonly Dictionary<string, PlanetsCivilization> surveyedCivilizations = new(StringComparer.Ordinal);
         public IReadOnlyList<PlanetsCivilization> Civilizations => civilizations;
@@ -145,6 +146,7 @@ namespace HeatonLife.Planet
             civilizationNames.Add(name);
             var civilization = new PlanetsCivilization(id, name, site, year);
             civilizations.Add(civilization);
+            histories.Add(new CivilizationHistory());
             if (surveyName != null) surveyedCivilizations.Add(surveyName, civilization);
             return civilization;
         }

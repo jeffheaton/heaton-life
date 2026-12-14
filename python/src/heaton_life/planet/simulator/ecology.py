@@ -26,6 +26,7 @@ from .habitat import BANDS, MILLION, PlanetsHabitat, clamp
 from .impact import PlanetsBiosphereSample, PlanetsImpactReport, PlanetsImpacts, sample_biosphere
 from .microbes import FOUNDER, PlanetsMicrobialWeb
 from .migration import relocate_households
+from .network_service import maintain_networks
 from .settlement_livelihood import SettlementLivelihood
 from .territory import PlanetsTerritory
 from .water_agreements import PlanetsWaterAgreement, PlanetsWaterAgreementEvent
@@ -54,6 +55,17 @@ class PlanetsUnavailableAction(NamedTuple):
 PlayerAction = RecordedCommand | PlanetsUnavailableAction
 
 FEEDING_SHARE = 0.6
+_NO_WORKSHOP = (1 << 63) - 1
+_MAX_ROUNDS = 96
+_QUIET_ROUNDS = 40
+_SERVICE_ROUNDS = 16
+
+
+class _WorkshopClock(NamedTuple):
+    due: int
+    rounds: int
+    quiet: int
+    rebuilding: bool = False
 
 
 def _live(stock: float, assimilated: float, maintenance: float) -> float:
@@ -90,6 +102,7 @@ class PlanetsEcology:
         self.habitat = PlanetsHabitat(config, seed, legacy_carbon=legacy_carbon)
         self.habitat.update(0)
         self.food_web = food_web
+        self._workshops: dict[int, _WorkshopClock] = {}
         self.digital_network_observed: list[Callable[[int, PlanetsSettlement | None], None]] = []
         self.exchanges = PlanetsExchanges()
         self._conflicts = CivilizationConflicts(seed)
@@ -189,6 +202,11 @@ class PlanetsEcology:
     def biosphere_history(self) -> tuple[PlanetsBiosphereSample, ...]:
         """Return the opening and dated observations of biomass, species, and intelligent life."""
         return tuple(self._biosphere_samples)
+
+    def _maintain_networks(self, through: int) -> None:
+        lost = maintain_networks(self.food_web, through)
+        if lost is not None:
+            self._observe_digital_network(lost)
 
     def _observe_digital_network(self, year: int) -> None:
         web = self.food_web
@@ -308,7 +326,7 @@ class PlanetsEcology:
             if self.disasters.active or self._conflicts.active:
                 boundary = self.age_years + 1
             else:
-                boundary = self._production_boundary()
+                boundary = min(self._production_boundary(), self._conflicts.territory.next_review)
                 if self._census_years:
                     boundary = min(boundary, self._census_years[0])
             since = len(self._conflicts.history)
@@ -374,6 +392,144 @@ class PlanetsEcology:
                 sample = clears
         return self.disasters.defer_tick(sample)
 
+    @property
+    def next_civilization_year(self) -> int:
+        """Next scheduled workshop opportunity in planet years, or 2**63 - 1 if idle."""
+        return min((clock.due for clock in self._workshops.values()), default=_NO_WORKSHOP)
+
+    @property
+    def next_civilization_review_year(self) -> int | None:
+        """First farm lapse or restart while idle, or None during work or with no review pending."""
+        if any(not clock.rebuilding or clock.rounds for clock in self._workshops.values()):
+            return None
+        web = self.food_web
+        if web is None or web.societies is None or web.first_working_digital_site() is not None:
+            return None
+        next_year = self.next_civilization_year
+        for site in web.societies.settlements:
+            if site.current_level < 3 or site._farm_lapse is None:
+                continue
+            due = max(site._farm_lapse, (site.industry._last_exchange_year or 0) + 1)
+            if due > self.age_years:
+                next_year = min(next_year, due)
+        return None if next_year == _NO_WORKSHOP else next_year
+
+    @staticmethod
+    def _workshop_progress(site: PlanetsSettlement, year: int) -> bool:
+        school = site.industry.school
+        port = site.industry.regional_port
+        if port is not None and (
+            port.first_terminal_year == year or port.first_operator_year == year
+        ):
+            return True
+        return site.new_workshop_peak or (
+            school is not None
+            and (
+                school.first_graduation_year == year
+                or school.first_sample_year == year
+                or school.first_joint_year == year
+            )
+        )
+
+    def _schedule_workshops(self, year: int) -> None:
+        self._workshops.clear()
+        web = self.food_web
+        if web is None or web.societies is None:
+            return
+        for site in web.societies.settlements:
+            # A town still seeking science can reopen work from a fresh harvest.
+            eligible = (site.current_level >= 4 and site.peak_level < 6) or site.repeat_tool_due
+            if (
+                eligible or self._workshop_progress(site, year)
+            ) and site.civilization_id not in self._workshops:
+                self._schedule_civilization(year, site.civilization_id, 0, 0)
+
+        for site in web.societies.settlements:
+            if site.civilization_id in self._workshops:
+                continue
+            if site.current_level == 3 and site.can_replant() and site.labor > 0:
+                self._schedule_civilization(year, site.civilization_id, 1, 0, True)
+            elif site.renewal_surplus > 0:
+                self._schedule_replanting(year, site.civilization_id, True)
+
+    def _schedule_civilization(
+        self, year: int, civ_id: int, rounds: int, quiet: int, rebuilding: bool = False
+    ) -> None:
+        assert self.food_web is not None and self.food_web.societies is not None
+        if rebuilding and rounds >= 8:
+            active = [
+                site.current_level
+                for site in self.food_web.societies.settlements
+                if site.civilization_id == civ_id and site.renewal_surplus > 0
+            ]
+            if rounds >= 24 or not 6 <= max(active, default=0) < 9:
+                self._schedule_replanting(year, civ_id, True)
+                return
+        delay = self.food_web.workshop_delay(civ_id, planning=True)
+        if (
+            delay is not None
+            and rounds < _MAX_ROUNDS
+            and quiet < _QUIET_ROUNDS
+            and (quiet < _SERVICE_ROUNDS or delay != 1)
+        ):
+            if year + delay < self._production_boundary():
+                self._workshops[civ_id] = _WorkshopClock(year + delay, rounds, quiet, rebuilding)
+            return
+        self._schedule_replanting(year, civ_id, rebuilding or not rounds)
+
+    def _schedule_replanting(self, year: int, civ_id: int, require_surplus: bool) -> None:
+        assert self.food_web is not None and self.food_web.societies is not None
+        last, ready = year, False
+        for site in self.food_web.societies.settlements:
+            if site.civilization_id == civ_id and site.current_level >= 3:
+                last = max(last, site._farm_lapse or year)
+                ready |= site.can_replant() and (not require_surplus or site.renewal_surplus > 0)
+        if ready and last + 100 < self._production_boundary():
+            self._workshops[civ_id] = _WorkshopClock(last + 100, 0, 0, True)
+
+    def _advance_workshops(self, year: int) -> None:
+        self.disasters.advance(self, year, workshop=True)
+        # Emergencies already have their own operators and maintenance budgets.
+        if (
+            self.disasters.active
+            or self._conflicts.active
+            or self.disasters._service_recovery is not None
+            or self.impacts.transmission(year) < 1
+        ):
+            self._workshops.clear()
+            return
+
+        web = self.food_web
+        assert web is not None and web.societies is not None
+        # Recheck the surplus after projecting household needs. All civilizations due
+        # this year trade together, in the same order as at the harvest.
+        due = {}
+        for civ_id, clock in tuple(self._workshops.items()):
+            if clock.due == year:
+                del self._workshops[civ_id]
+                if clock.rebuilding and not clock.rounds:
+                    sites = [s for s in web.societies.settlements if s.civilization_id == civ_id]
+                    if any(s.current_level >= 3 for s in sites) or not any(
+                        s.current_level == 2 and s.can_replant() for s in sites
+                    ):
+                        continue
+                if web.workshop_delay(civ_id, planning=True) is not None:
+                    due[civ_id] = clock
+        working = [site for site in web.societies.settlements if site.civilization_id in due]
+        if not working:
+            self._maintain_networks(year)
+            return
+        web.work_between_harvests(year, self.oxidant, working)
+        self.livelihood.reset_projection(year)
+        self._maintain_networks(year)
+        self._record_biosphere(year)
+        progressed = {
+            site.civilization_id for site in working if self._workshop_progress(site, year)
+        }
+        for civ_id, clock in due.items():
+            quiet = 0 if civ_id in progressed else clock.quiet + 1
+            self._schedule_civilization(year, civ_id, clock.rounds + 1, quiet, clock.rebuilding)
+
     def _advance_to(self, age_years: int) -> None:
         while True:
             census = self._census_years[0] if self._census_years else MAX_AGE + 1
@@ -406,8 +562,12 @@ class PlanetsEcology:
             self._biosphere_samples.pop()
             self._temporary_census = False
         target = age_years // MILLION
-        while self.last_tick < target:
+        while self.last_tick < target or self.next_civilization_year <= age_years:
             sample = self._production_boundary()
+            due = self.next_civilization_year
+            if due < sample and due <= age_years:
+                self._advance_workshops(due)
+                continue
             if sample > age_years:
                 break
             self.disasters.advance(self, sample, production_year=sample)
@@ -424,6 +584,7 @@ class PlanetsEcology:
             self._assess_migration(sample)
             self.livelihood.reset(sample)
             self._conflicts.discover(self, sample)
+            self._schedule_workshops(sample)
         self.disasters.advance(self, age_years)
         self.age_years = age_years
         if (

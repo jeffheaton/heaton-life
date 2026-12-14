@@ -89,8 +89,8 @@ def test_food_gift_feeds_households_without_changing_factory_stocks():
     session = PlanetsSession.create("earth-modern", 58104)
     region, species = 6186, 3000021
     site = next(s for s in session.world.food_web.societies.settlements if s.region == region)
-    stock = site.industry.food_inventory
     session.advance_to(session.opening_year + 3)
+    stock = site.industry.food_inventory
     before = session.snapshot().intelligent_population
     gift = session.give_settlement_supplies(species, region, "food", 7)
     assert gift.after == pytest.approx(gift.before + 0.07)

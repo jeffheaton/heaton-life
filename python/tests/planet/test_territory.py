@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from solar_fixture import solar_config
 
 from heaton_life.planet import PlanetsSession
 from heaton_life.planet.simulator.conflicts import CivilizationConflicts
@@ -241,13 +242,82 @@ def test_territorial_politics_matches_shared_world_vector():
         ] == case["populations"], case["name"]
 
 
+def test_independently_evolved_settlements_fight_over_the_same_harvest():
+    config = solar_config()
+    config.bands, config.sectors = 12, 24
+    session = PlanetsSession.create(config, 20036)
+    outbreak = session.advance_to_next_war(4_540_000_000)
+    assert outbreak is not None
+    assert outbreak.cause == "territory"
+    assert outbreak.public_signal == "unequal_services"
+    assert outbreak.phase == "war"
+    assert session.age_years == 2_526_000_005
+    assert outbreak.first_region == outbreak.second_region == 139
+    sites = session.world.food_web.societies.settlements
+    pair = (outbreak.first_civilization_id, outbreak.second_civilization_id)
+    first, second = (
+        next(s for s in sites if s.region == outbreak.first_region and s.civilization_id == civ)
+        for civ in pair
+    )
+    assert first.civilization_id != second.civilization_id
+    assert (first.current_level, second.current_level) == (6, 3)
+    assert first.managed_crop == second.managed_crop
+    a = (first.managed_harvest + first.cooperative_catch) / first.stock
+    b = (second.managed_harvest + second.cooperative_catch) / second.stock
+    assert min(a, b) > 0 and max(a, b) > 2 * min(a, b)
+    session.advance_to(session.age_years + 20)
+    (end,) = (
+        e
+        for e in session.world.conflict_history
+        if e.started_year == outbreak.started_year
+        and (e.first_civilization_id, e.second_civilization_id) == pair
+        and e.phase == "ceasefire"
+    )
+    assert end.year == outbreak.year + 2
+    assert (end.reason, end.territory_term) == ("supplies_restored", "charter")
+    assert end.withdrawing_civilization_id == 0
+    assert (end.first_deaths, end.second_deaths) == (929, 232)
+    assert any(
+        e.year == end.year + 3
+        and e.started_year == outbreak.started_year
+        and (e.first_civilization_id, e.second_civilization_id) == pair
+        and (e.phase, e.reason, e.territory_term) == ("peace", "truce_held", "charter")
+        for e in session.world.conflict_history
+    )
+    assert end.first_food_lost > 0 and end.second_food_lost > 0
+    assert end.first_deaths > 0 and end.second_deaths > 0
+    assert not session.world.action_history
+
+
 def test_generated_territory_loses_and_regains_joint_government():
     case = json.loads(
         (
             Path(__file__).resolve().parents[3] / "vectors/planets/territorial-politics/params.json"
         ).read_text()
     )["generated"]
-    session = PlanetsSession.create(case["starter"], case["seed"])
+    config = solar_config(case["starter"])
+    config.bands, config.sectors = case["bands"], case["sectors"]
+    session = PlanetsSession.create(config, case["seed"])
+    shift = case["harvest_shift"]
+    session.advance_to(shift["year"])
+    # Both settlements and their charter arose unaided. For one dim year, give the
+    # community with depleted stores a greater share of the same total harvest.
+    (right,) = (r for r in session.world.territories if r.region == case["region"])
+    assert right.term == "charter" and right.controller_civilization_id == 0
+    sites = session.world.food_web.societies.settlements
+    first, second = (
+        next(s for s in sites if s.region == case["region"] and s.civilization_id == civ)
+        for civ in (case["first"], case["second"])
+    )
+    first_harvest, second_harvest = first.managed_harvest, second.managed_harvest
+    assert first_harvest > 0 and second_harvest > 0
+    first.household_food = shift["first_food"]
+    moved = second_harvest * shift["second_to_first"]
+    first.managed_harvest += moved
+    second.managed_harvest -= moved
+    session.adjust_sunlight(shift["sunlight_percent"], 1)
+    session.advance_to(shift["year"] + 1)
+    first.managed_harvest, second.managed_harvest = first_harvest, second_harvest
     session.advance_to(case["end"])
     events = [
         {
@@ -264,6 +334,30 @@ def test_generated_territory_loses_and_regains_joint_government():
         and (e.first_civilization_id, e.second_civilization_id) == (case["first"], case["second"])
     ]
     assert events == case["events"]
+    assert any(event["reason"] == "charter_breached" for event in events)
+    assert any(event["phase"] == "war" for event in events)
+    assert any(event["term"] == "exclusive" for event in events)
+    title, challenge, hearing = (
+        next(
+            e
+            for e in session.world.conflict_history
+            if e.territory_region == case["region"]
+            and (e.first_civilization_id, e.second_civilization_id)
+            == (case["first"], case["second"])
+            and e.year >= events[0]["year"]
+            and e.reason == reason
+        )
+        for reason in ("jurisdiction_conceded", "levy_challenged", "joint_control_restored")
+    )
+    assert challenge.year - title.year == 20
+    assert hearing.year - challenge.year == 5
+    assert challenge.public_signal == "sustained_levy"
+    assert hearing.tribute > title.tribute
+    assert hearing.administration_cost > title.administration_cost > 0
+    assert hearing.public_signal == "sustained_levy"
+    (right,) = (r for r in session.world.territories if r.region == case["region"])
+    assert right.term == "charter"
+    assert right.controller_civilization_id == 0
 
 
 def test_charter_can_break_after_a_witnessed_harvest_shift():

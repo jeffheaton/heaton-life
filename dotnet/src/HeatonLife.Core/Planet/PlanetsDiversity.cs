@@ -92,9 +92,9 @@ namespace HeatonLife.Planet
         public IReadOnlyList<PlanetsAnimal> Animals => animals;
         internal readonly double[] Moisture, Warmth, PlantProduction, ShoreReproduction, FishReproduction;
         internal int FirstFeeder;
-        internal PlanetsDiversity(int n, int seed)
+        internal PlanetsDiversity(int n, int seed, double[]? plantProduction = null)
         {
-            Moisture = new double[n]; Warmth = new double[n]; PlantProduction = new double[n]; ShoreReproduction = new double[n]; FishReproduction = new double[n];
+            Moisture = new double[n]; Warmth = new double[n]; PlantProduction = plantProduction ?? new double[n]; ShoreReproduction = new double[n]; FishReproduction = new double[n];
             // Ancestry follows related structures, including two independent reproductive solutions
             // from a moisture-dependent tetrapod. Names stand for analogues on other planets.
             animals = new[] {
@@ -129,7 +129,7 @@ namespace HeatonLife.Planet
         public PlanetsDiversity EnableDiversity()
         {
             if (Shore == null || hunters.Length == 0) throw new InvalidOperationException("Terrestrial branches require living aquatic ancestry and a shore food web.");
-            return diversity ??= new PlanetsDiversity(RegionCount, historySeed);
+            return diversity ??= new PlanetsDiversity(RegionCount, historySeed, Shore.PlantProduction);
         }
 
         internal static double LandHabitat(PlanetsAnimal animal, double moisture, double warmth)

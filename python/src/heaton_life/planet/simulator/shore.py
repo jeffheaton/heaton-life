@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import math
 from enum import Enum
 
 import numpy as np
 
+from heaton_life.core import detmath
+
+from ..random import Pcg32
 from .food_types import FoodWebPopulation
 
 
@@ -32,6 +36,8 @@ class ShoreSpecies:
 class ShoreFoodWeb:
     def __init__(self, count, seed):
         self.plant_growth = 0.0
+        self.seed_wind = Pcg32(seed, 483)
+        self.plant_production = np.zeros(count)
         self.plants_eaten = 0.0
         self.encounter_limited_grazing = True
         self.plants = ShoreSpecies(count, "Plants", seed, 481)
@@ -55,6 +61,7 @@ class ShoreRules:
     ):
         plants = shore.plants
         grazers = shore.grazers
+        shore.plant_production.fill(0)
         for i in range(self.region_count):
             moisture = self.shore_moisture(i)
             band = self.region_band[i]
@@ -74,7 +81,7 @@ class ShoreRules:
                 )
                 moisture = max(moisture, rain)
                 self.diversity.warmth[i] = min(1, self.light[i] * flux)
-                self.diversity.plant_production[i] = self.diversity.shore_reproduction[i] = 0
+                self.diversity.shore_reproduction[i] = 0
             if self.diverted_water and i in self.diverted_water:
                 moisture = min(1.0, max(0.0, moisture + self.diverted_water[i]))
             if self.diversity is not None:
@@ -110,7 +117,7 @@ class ShoreRules:
                 self.diversity.shore_reproduction[i] = self.reproductive_output(
                     grazer_gain, g * self.grazer_upkeep
                 )
-                self.diversity.plant_production[i] = max(0, plant_gain)
+            shore.plant_production[i] = max(0, plant_gain)
             plants.population.local_growth[i] = max(
                 0, plants.population.local_growth[i] + plant_gain
             )
@@ -144,8 +151,52 @@ class ShoreRules:
             self.advance_land(shore, self.diversity)
             if self.societies is not None:
                 self.advance_inheritance(self.diversity)
+        self.disperse_seeds(shore)
         self.commit(plants.population, plants.loss)
         self.commit(grazers.population, grazers.loss)
+
+    def disperse_seeds(self, shore):
+        """Transport surplus seeds or spores after all local meals. See spec/planets.md."""
+        plants = shore.plants
+        pop = plants.population
+        if not pop.count:
+            return
+        rng = shore.seed_wind
+        rows = self.region_count // self.sectors
+        donors = np.flatnonzero(pop.established & plants.suitable & (shore.plant_production > 0))
+        for source in donors.tolist():
+            offer = min(
+                0.04 * shore.plant_production[source],
+                self.founder_stock,
+                pop.stock[source] - self.founder_stock,
+            )
+            if offer < self.viable_stock or rng.uniform() >= 1 / 16:
+                continue
+            target = int(rng.uniform() * self.region_count)
+            if (
+                not plants.suitable[target]
+                or pop.stock[target] > 0
+                or target in self.neighbors[source]
+            ):
+                continue
+            # Equal-area rows are uniform in sine of latitude. Cosine wraps the seam.
+            y1 = (2 * (source // self.sectors) + 1) / rows - 1
+            y2 = (2 * (target // self.sectors) + 1) / rows - 1
+            longitude = 2 * math.pi * abs(source % self.sectors - target % self.sectors) / self.sectors
+            radial = math.sqrt(1 - y1 * y1) * math.sqrt(1 - y2 * y2)
+            chord_sq = max(0, 2 - 2 * (y1 * y2 + radial * detmath.cos(longitude)))
+            arrival = offer / (1 + 4 * chord_sq)
+            if arrival < self.viable_stock:
+                continue
+            pop.stock[source] -= offer
+            shore.plant_production[source] -= offer
+            pop.local_growth[source] = max(0, pop.local_growth[source] - offer)
+            # An airborne arrival cannot establish that migrants used a land bridge.
+            if self.earthworks:
+                self.observe_crossing_transfer(pop, source, target)
+            pop.stock[target] = arrival
+            for observe in self.plant_dispersed:
+                observe(self.year, source, target, offer, arrival)
 
     def shore_moisture(self, region):
         if self.elevation[region] < max(self.last_waterline, self.waterline):

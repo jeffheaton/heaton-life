@@ -49,17 +49,18 @@ namespace HeatonLife.Tests
         }
 
         [Theory]
-        [InlineData("land_bridge")]
-        [InlineData("sea_channel")]
-        public void MovementAndLocalEstablishmentMatchSharedHistories(string kind)
+        [InlineData("land_bridge", 874)]
+        [InlineData("land_bridge", 511)]
+        [InlineData("sea_channel", 325)]
+        public void MovementAndLocalEstablishmentMatchSharedHistories(string kind, int center)
         {
             var fixture = JsonNode.Parse(File.ReadAllText(Path.Combine(TestPaths.VectorRoot(),
                 "planets", "coastal-crossings", "params.json")))!;
-            var example = fixture["cases"]!.AsArray().Single(c => (string)c!["kind"]! == kind)!;
-            var planet = PlanetsSession.Create((string)fixture["starter"]!, (int)fixture["seed"]!);
-            long year = (long)fixture["year"]!, through = (long)fixture["through"]!;
+            var example = fixture["cases"]!.AsArray().Single(c => (int)c!["region"]! == center)!;
+            Assert.Equal(kind, (string)example["kind"]!);
+            var planet = SolarFixture.Create((int)fixture["seed"]!, starter: (string)fixture["starter"]!);
+            long year = (long)example["year"]!, through = (long)example["through"]!;
             planet.AdvanceTo(year);
-            int center = (int)example["region"]!;
             var natural = planet.NaturalElevationKm(center);
             var preview = planet.PreviewCrossing(kind, center);
             Assert.Equal((int)example["bank_a"]!, preview.BankA);
@@ -68,9 +69,18 @@ namespace HeatonLife.Tests
             Assert.Equal(natural, planet.NaturalElevationKm(center));
             Assert.Empty(Assert.Single(planet.Crossings).Entries);
             var observations = example["arrivals"]!.AsArray();
+            if (center == 511)
+            {
+                // Both banks already have plants. Building the bridge cannot earn first-arrival credit.
+                var plants = planet.World.FoodWeb!.Shore!.Plants.Population;
+                Assert.True(plants.BiomassAt(preview.BankA) > 0 && plants.BiomassAt(preview.BankB) > 0);
+                Assert.Empty(observations);
+            }
+            else Assert.NotEmpty(observations);
             // Look just before, at, and after each crossing; reading the watch cannot advance it.
             var moments = observations.SelectMany(e => new[] { (long)e!["year"]! - 1, (long)e["year"]!,
-                (long)e["established_year"]! - 1, (long)e["established_year"]! }).Append(through).Distinct().OrderBy(t => t);
+                (long)e["established_year"]! - 1, (long)e["established_year"]! })
+                .Where(t => t >= year).Append(through).Distinct().OrderBy(t => t);
             foreach (long moment in moments)
             {
                 planet.AdvanceTo(moment);
@@ -102,22 +112,24 @@ namespace HeatonLife.Tests
         }
 
         [Theory]
-        [InlineData(true, 25, 38)]
-        [InlineData(false, 30, 33)]
+        [InlineData(true, 27, 28)]
+        [InlineData(false, 25, 29)]
         public void AnArrivedPopulationCanEstablishAfterItsRouteCloses(bool replace, int closeAt, int establishAt)
         {
             const long start = 1_750_000_000, million = 1_000_000;
-            var world = PlanetsSession.Create("solar-earth", 20005);
+            var world = SolarFixture.Create(20005);
             world.AdvanceTo(start);
-            world.ApplyCrossing("sea_channel", 373);
+            world.ApplyCrossing("sea_channel", 325);
             world.AdvanceTo(start + closeAt * million);
-            if (replace) world.ApplyCrossing("land_bridge", 373);
-            else world.AdjustWater(-25);
+            Assert.True(world.Crossings[0].Open);
+            if (replace) world.ApplyCrossing("land_bridge", 325);
+            else world.AdjustWater(-18);
 
             var original = world.Crossings[0];
             Assert.False(original.Open);
             var crossing = Assert.Single(original.Entries);
-            Assert.Equal(start + 20 * million, crossing.Year);
+            Assert.Equal(start + 16 * million, crossing.Year);
+            Assert.Equal(1, crossing.SpeciesId);
             Assert.Equal(-1, crossing.EstablishedYear);
             using var save = new MemoryStream();
             world.Save(save);
@@ -136,30 +148,31 @@ namespace HeatonLife.Tests
 
         [Theory]
         [InlineData(0)]
-        [InlineData(7)]
+        [InlineData(1)]
         public void OverlappingImmigrationCannotBeCreditedToEitherRoute(int secondDelay)
         {
-            const long start = 1_750_000_000, million = 1_000_000;
-            var world = PlanetsSession.Create("solar-earth", 20005);
+            const long start = 1_098_000_000, million = 1_000_000;
+            var world = SolarFixture.Create(20005);
             world.AdvanceTo(start);
-            world.ApplyCrossing("land_bridge", 458);
+            world.ApplyCrossing("land_bridge", 675);
             world.AdvanceTo(start + secondDelay * million);
-            world.ApplyCrossing("land_bridge", 505);
+            world.ApplyCrossing("land_bridge", 722);
             world.AdvanceTo(start + 45 * million);
             var plants = world.Crossings.SelectMany(w => w.Entries).Where(e => e.Group == "Plants" &&
-                e.ToRegion == 506).OrderBy(e => e.FromRegion).ToArray();
+                e.ToRegion == 674).OrderBy(e => e.FromRegion).ToArray();
+            // The colony succeeded, but immigrants from both routes contributed before establishment.
+            Assert.True(world.World.FoodWeb!.Shore!.Plants.Population.IsEstablished(674));
             Assert.All(plants, e => Assert.Equal(-1, e.EstablishedYear));
-            if (secondDelay == 0)
+            if (secondDelay == 1)
             {
                 var first = Assert.Single(plants);
-                Assert.Equal(504, first.FromRegion);
-                Assert.Equal(start + 9 * million, first.Year);
-                Assert.True(world.World.FoodWeb.Shore.Plants.Population.IsEstablished(506));
+                Assert.Equal(676, first.FromRegion);
+                Assert.Equal(start + 4 * million, first.Year);
             }
             else
             {
-                Assert.Equal(new[] { 410, 504 }, plants.Select(e => e.FromRegion));
-                Assert.All(plants, e => Assert.Equal(start + 17 * million, e.Year));
+                Assert.Equal(new[] { 676, 770 }, plants.Select(e => e.FromRegion));
+                Assert.All(plants, e => Assert.Equal(start + 4 * million, e.Year));
             }
         }
 

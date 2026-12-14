@@ -517,21 +517,30 @@ def main() -> None:
         write_planets_adjustments,
         write_planets_caldera,
         write_planets_case,
+        write_planets_civilization_clock,
         write_planets_climate_case,
         write_planets_crater,
         write_planets_crossings,
+        write_planets_demographics,
         write_planets_disaster_settings,
         write_planets_megadrought,
         write_planets_population_census,
+        write_planets_seed_dispersal,
         write_planets_settlement_migration,
         write_planets_snowball_climate,
         write_planets_solar_storm,
         write_planets_surface_light,
+        write_planets_territory,
         write_planets_tsunami,
         write_planets_wartime_services,
+        write_planets_water_delivery,
     )
 
     write_planets_case(VECTOR_ROOT)
+    write_planets_civilization_clock(VECTOR_ROOT)
+    write_planets_water_delivery(VECTOR_ROOT)
+    write_planets_seed_dispersal(VECTOR_ROOT)
+    write_planets_demographics(VECTOR_ROOT)
     write_planets_population_census(VECTOR_ROOT)
     write_planets_climate_case(VECTOR_ROOT)
     write_planets_snowball_climate(VECTOR_ROOT)
@@ -545,6 +554,7 @@ def main() -> None:
     write_planets_disaster_settings(VECTOR_ROOT)
     write_planets_adjustments(VECTOR_ROOT)
     write_planets_crossings(VECTOR_ROOT)
+    write_planets_territory(VECTOR_ROOT)
     write_planets_settlement_migration(VECTOR_ROOT)
 
     # -- lifelike ------------------------------------------------------------------

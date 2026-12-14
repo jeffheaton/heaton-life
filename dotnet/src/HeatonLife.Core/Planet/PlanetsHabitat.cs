@@ -152,7 +152,7 @@ namespace HeatonLife.Planet
             if (!(massEarth > 0) || double.IsInfinity(massEarth)) throw new ArgumentOutOfRangeException(nameof(massEarth));
             var rng = new Pcg32(unchecked((ulong)seed), 83);
             // Each mark describes an uncertain physical property, in the same order on every world.
-            double volatileDelivery = DetMath.Exp(1.55 * (2 * rng.Uniform() - 1));
+            double volatileDelivery = DetMath.Exp(config.water_delivery_spread * (2 * rng.Uniform() - 1));
             double gasDelivery = DetMath.Exp(2.40 * (2 * rng.Uniform() - 1));
             double heatSupply = DetMath.Exp(1.30 * (2 * rng.Uniform() - 1));
             cloudAlbedo = .18 + .36 * rng.Uniform();

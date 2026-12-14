@@ -6,6 +6,7 @@ from dataclasses import asdict, replace
 from pathlib import Path
 
 import pytest
+from solar_fixture import solar_session
 
 from heaton_life.planet import (
     PlanetConfig,
@@ -21,8 +22,8 @@ CASES = Path(__file__).resolve().parents[3] / "vectors" / "planets" / "climate-h
 
 def test_climate_history_uses_internal_updates_across_saves_and_large_turns():
     case = json.loads((CASES / "params.json").read_text(encoding="utf-8"))
-    fast = PlanetsSession.create(case["starter"], case["seed"])
-    slow = PlanetsSession.create(case["starter"], case["seed"])
+    fast = solar_session(case["seed"], starter=case["starter"])
+    slow = solar_session(case["seed"], starter=case["starter"])
     end = case["samples"][-1]["year"]
     fast.advance_to(end)
     for year in range(1_000_000, end + 1, 1_000_000):
@@ -62,7 +63,7 @@ def test_climate_history_uses_internal_updates_across_saves_and_large_turns():
 
 
 @pytest.mark.parametrize("starter", ["earth-modern", "earth-snowball"])
-def test_survey_climate_starts_on_the_observed_date(starter):
+def test_survey_climate_starts_on_the_observed_date(starter, monkeypatch):
     session = load_starter(starter)
     year = session.opening_year
     (s,) = session.world.climate_history
@@ -77,17 +78,23 @@ def test_survey_climate_starts_on_the_observed_date(starter):
         sum(surface.temperature_k) / len(surface.temperature_k)
     )
     assert not session.world.climate_events
+    # A real workshop shift now records a census between the scheduled survey dates.
+    shifts = []
+    web = session.world.food_web
+    work = web.work_between_harvests
+
+    def observe(when, oxidant, working):
+        assert working
+        shifts.append(when - year)
+        return work(when, oxidant, working)
+
+    monkeypatch.setattr(web, "work_between_harvests", observe)
     session.advance_to(year + 200_000)
     assert session.world.climate_history == (s,)
     if starter == "earth-modern":
-        assert [r.year - year for r in session.world.biosphere_history] == [
-            0,
-            1,
-            10,
-            100,
-            1000,
-            200_000,
-        ]
+        assert shifts
+        expected = sorted({0, 1, 10, 100, 1000, 200_000, *shifts})
+        assert [r.year - year for r in session.world.biosphere_history] == expected
         _assert_current_biosphere(session)
     else:
         assert session.world.biosphere_history == (opening_life,)
@@ -159,7 +166,7 @@ def test_biosphere_history_follows_blast_and_winter_even_between_regular_updates
 
 
 def test_first_unnamed_microbes_contribute_carbon_before_species_are_identified():
-    config = PlanetsSession.create("solar-earth", 20005).initial_conditions
+    config = solar_session(20005).initial_conditions
     world = PlanetsEcology(config, 20005)
     world.advance_to(47_000_000)
     sample = world.biosphere_history[-1]

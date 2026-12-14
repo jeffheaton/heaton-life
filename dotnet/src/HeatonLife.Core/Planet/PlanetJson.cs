@@ -20,6 +20,95 @@ namespace HeatonLife.Planet
             text = reader.ReadToEnd();
         }
 
+        private PlanetJsonReader(string json) => text = json;
+
+        // Only portable recipes have this bound. Catalogs and full research snapshots
+        // use the original stream constructor. The caller supplies decompressed bytes.
+        internal static PlanetJsonReader ForReplay(Stream input)
+        {
+            if (input == null) throw new ArgumentNullException(nameof(input));
+            const int limit = PlanetsSession.MaxReplayBytes;
+            using var buffer = new MemoryStream();
+            var block = new byte[8192];
+            int depth = 0;
+            bool quoted = false, escaped = false;
+            while (true)
+            {
+                int remaining = limit - (int)buffer.Length;
+                int count = input.Read(block, 0, Math.Min(block.Length, remaining + 1));
+                if (count == 0) break;
+                if (count > remaining) throw new InvalidDataException(PlanetsSession.ReplayTooLarge);
+                // JSON delimiters are single bytes in UTF-8. Ignore escaped quotes and
+                // delimiters in strings, even when an escape spans two reads.
+                for (int i = 0; i < count; i++)
+                {
+                    byte c = block[i];
+                    if (escaped) escaped = false;
+                    else if (quoted && c == '\\') escaped = true;
+                    else if (c == '"') quoted = !quoted;
+                    else if (!quoted && (c == '{' || c == '['))
+                    {
+                        if (++depth > PlanetsSession.MaxReplayDepth)
+                            throw new InvalidDataException("The planet replay exceeds 64 levels of JSON nesting.");
+                    }
+                    else if (!quoted && (c == '}' || c == ']') && --depth < 0)
+                        throw new InvalidDataException("Unexpected closing delimiter in planet replay.");
+                }
+                buffer.Write(block, 0, count);
+            }
+            byte[] bytes = buffer.GetBuffer();
+            int length = (int)buffer.Length;
+            int start = length >= 3 && bytes[0] == 0xef && bytes[1] == 0xbb && bytes[2] == 0xbf ? 3 : 0;
+            try
+            {
+                return new PlanetJsonReader(new UTF8Encoding(false, true).GetString(bytes, start, length - start));
+            }
+            catch (DecoderFallbackException ex)
+            {
+                throw new InvalidDataException("The planet replay must be UTF-8 JSON.", ex);
+            }
+        }
+
+        // For catalog import, recognize a reordered top-level tag without constructing
+        // a dictionary, an array or a boxed number for each surveyed region.
+        internal bool HasReplayTag(bool includeRetired)
+        {
+            bool found = false;
+            Object(key =>
+            {
+                if ((key == "format" || (includeRetired && key == "schema")) && Peek() == '"')
+                {
+                    string tag = String();
+                    found |= key == "format"
+                        ? tag.StartsWith("heaton-planets-", StringComparison.Ordinal) ||
+                          tag.StartsWith("heaton-formation-", StringComparison.Ordinal)
+                        : tag.StartsWith("heaton-planet/", StringComparison.Ordinal);
+                }
+                else SkipValue();
+            });
+            End();
+            return found;
+        }
+
+        private void SkipValue()
+        {
+            switch (Peek())
+            {
+                case '{': Object(_ => SkipValue()); break;
+                case '[':
+                    Expect('[');
+                    if (Take(']')) break;
+                    do { SkipValue(); } while (Take(','));
+                    Expect(']');
+                    break;
+                case '"': String(); break;
+                case 'n': Null(); break;
+                case 't':
+                case 'f': Boolean(); break;
+                default: Number(); break;
+            }
+        }
+
         private FormatException Invalid(string expected) =>
             new FormatException($"Planet JSON at character {offset}: expected {expected}.");
 
@@ -185,6 +274,7 @@ namespace HeatonLife.Planet
         private readonly Stream output;
         private readonly byte[] buffer = new byte[16 * 1024];
         private int used;
+        private int? remaining;
 
         // Some older runtimes use 15 significant digits for unqualified general format.
         // Fall back to explicit 17-digit binary64 precision on those targets.
@@ -199,14 +289,22 @@ namespace HeatonLife.Planet
                 && read == count && actual == nextAfterOne;
         }
 
-        internal PlanetJsonWriter(Stream output) =>
+        internal PlanetJsonWriter(Stream output, int? maxBytes = null)
+        {
             this.output = output ?? throw new ArgumentNullException(nameof(output));
+            remaining = maxBytes;
+        }
 
         public void Dispose() => Flush();
 
         private void Flush()
         {
             if (used == 0) return;
+            if (remaining.HasValue)
+            {
+                if (used > remaining.Value) throw new InvalidDataException(PlanetsSession.ReplayTooLarge);
+                remaining -= used;
+            }
             output.Write(buffer, 0, used);
             used = 0;
         }

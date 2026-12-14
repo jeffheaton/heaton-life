@@ -157,11 +157,11 @@ class PlanetsLandEvent:
 
 
 class PlanetsDiversity:
-    def __init__(self, n, seed):
+    def __init__(self, n, seed, plant_production):
         self.first_feeder = 0
         self.moisture = np.zeros(n)
         self.warmth = np.zeros(n)
-        self.plant_production = np.zeros(n)
+        self.plant_production = plant_production
         self.shore_reproduction = np.zeros(n)
         self.fish_reproduction = np.zeros(n)
         # Ancestry follows related structures, including two independent reproductive solutions
@@ -296,7 +296,9 @@ class AnimalRules:
                 "Terrestrial branches require living aquatic ancestry and a shore food web."
             )
         if self.diversity is None:
-            self.diversity = PlanetsDiversity(self.region_count, self.history_seed)
+            self.diversity = PlanetsDiversity(
+                self.region_count, self.history_seed, self.shore.plant_production
+            )
         return self.diversity
 
     @staticmethod

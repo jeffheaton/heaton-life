@@ -18,14 +18,121 @@ from heaton_life.planet import (
     PlanetsMegadrought,
     PlanetsSession,
     PlanetsTsunami,
+    config_from_dict,
     load_starter,
 )
+
+
+def _original_earth() -> PlanetConfig:
+    """Replay historical cases from the input that originally produced their observations."""
+    root = Path(__file__).resolve().parents[2] / "vectors" / "planets"
+    return config_from_dict(json.loads((root / "water-delivery/earth-original.json").read_text()))
+
+
+def write_planets_water_delivery(vector_root: Path) -> None:
+    """Pin water and moving crust together using the current catalog and prior input."""
+    starter, seed = "solar-earth", 20005
+    original = PlanetsSession.create(_original_earth(), seed)
+    current = PlanetsSession.create(starter, seed)
+    samples = []
+    regions = [730, 849, 297]
+    for year in (0, 50_000_000, 218_000_000):
+        original.advance_to(year)
+        current.advance_to(year)
+        before = original.observe_surface()
+        after = current.observe_surface()
+        if list(before.elevation_km) != list(after.elevation_km):
+            raise ValueError("Water delivery changed the reference plate paths")
+        samples.append(
+            {
+                "year": year,
+                "retained_km": current.surface_water_inventory,
+                "exposed_regions": sum(1 for depth in after.water_depth_km if depth == 0),
+                "original_retained_km": original.surface_water_inventory,
+                "original_exposed_regions": sum(1 for depth in before.water_depth_km if depth == 0),
+                "heights_km": [after.elevation_km[i] for i in regions],
+            }
+        )
+    case = {
+        "starter": starter,
+        "seed": seed,
+        "regions": regions,
+        "absolute_tolerance_km": 1e-11,
+        "samples": samples,
+    }
+    path = vector_root / "planets" / "water-delivery" / "params.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(case, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def write_planets_seed_dispersal(vector_root: Path) -> None:
+    """Pin two airborne arrivals and the first establishment on the isolated landmass."""
+    case = {
+        "starter": "solar-earth",
+        "seed": 20005,
+        "save_year": 840_000_000,
+        "target": 693,
+        "established_year": 927_000_000,
+    }
+    session = PlanetsSession.create(case["starter"], case["seed"])
+    web = session.world.food_web
+    flights = []
+    web.plant_dispersed.append(
+        lambda year, source, target, spent, received: flights.append(
+            {"year": year, "source": source, "target": target, "spent": spent, "received": received}
+        )
+    )
+    plants = web.shore.plants.population
+    session.advance_to(case["established_year"] - 1_000_000)
+    assert plants.biomass_at(case["target"]) > 0 and not plants.is_established(case["target"])
+    session.advance_to(case["established_year"])
+    assert plants.is_established(case["target"])
+    case["flights"] = flights
+    path = vector_root / "planets" / "seed-dispersal" / "params.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(case, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def write_planets_demographics(vector_root: Path) -> None:
+    """Check Modern Earth before and after services and organized farming lapse."""
+    starter, seed = "earth-modern", 58104
+    session = PlanetsSession.create(starter, seed)
+    opening = session.world.biosphere_history[-1]
+    observations = []
+    for elapsed in (0, 100, 1_000, 10_000, 1_000_000):
+        session.advance_to(session.opening_year + elapsed)
+        view = session.snapshot()
+        humans = next(p for p in view.populations if p.name == "Humans")
+        observations.append(
+            {
+                "elapsed_years": elapsed,
+                "animal_population": view.animal_population,
+                "intelligent_population": view.intelligent_population,
+                "human_population": humans.individuals,
+                "living_species": sum(group.living_species for group in view.groups),
+                "settlements": len(view.settlements),
+                "current_level": view.current_level,
+                "working_digital_links": view.working_digital_links,
+            }
+        )
+    case = {
+        "starter": starter,
+        "seed": seed,
+        "opening_year": session.opening_year,
+        "case": "Surveyed human census, live Digital service and ordinary forward update",
+        "first_intelligent_group": opening.first_intelligent_group,
+        "first_intelligent_year": opening.first_intelligent_year,
+        "observations": observations,
+    }
+    path = vector_root / "planets" / "demographics" / "params.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(case, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def write_planets_population_census(vector_root: Path) -> None:
     """Record the complete generated-world census and its response to a regional impact."""
     starter, seed, year, target = "solar-earth", 20005, 4_540_000_000, 635
-    session = PlanetsSession.create(starter, seed)
+    session = PlanetsSession.create(_original_earth(), seed)
     session.advance_to(year)
     world = session.snapshot()
     before = session.inspect_region(target).intelligent_population
@@ -56,10 +163,148 @@ def write_planets_population_census(vector_root: Path) -> None:
     path.write_text(json.dumps(case, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
+def write_planets_civilization_clock(vector_root: Path) -> None:
+    """Trace the same farming community from its first teams to its first network outage."""
+    case = {
+        "starter": "solar-earth",
+        "spec_version": PlanetsSession.MODEL,
+        "seed": 20005,
+        "species": 1_000_020,
+        "region": 612,
+        "first_online": 1_389_009_566,
+        "steps": [],
+    }
+    session = PlanetsSession.create(case["starter"], case["seed"])
+    first = case["first_online"]
+    for year in (
+        # The first trial, staffed teams, planting and the second harvest.
+        1_389_000_000,
+        1_389_001_000,
+        1_389_002_000,
+        1_389_003_000,
+        1_389_003_100,
+        1_389_003_500,
+        1_389_003_600,
+        # Surplus, public works, experiments and a trained research team.
+        1_389_005_578,
+        1_389_007_553,
+        1_389_007_753,
+        1_389_008_238,
+        1_389_008_717,
+        1_389_008_817,
+        1_389_008_998,
+        1_389_009_221,
+        1_389_009_421,
+        1_389_009_471,
+        1_389_009_546,
+        # Two-way operation, then paid maintenance beyond the detailed shifts.
+        *range(first, first + 11),
+        first + 23,
+        first + 100,
+        first + 164,
+        first + 165,
+        first + 200,
+        first + 227,
+        first + 228,
+        first + 300,
+        first + 1_000,
+    ):
+        session.advance_to(year)
+        view = session.snapshot()
+        due = session.world.next_civilization_year
+        web = session.world.food_web
+        home = next(
+            site
+            for site in web.societies.settlements
+            if site.region == case["region"] and site.species_id == case["species"]
+        )
+        workshop = home.industry
+        granary = home if workshop.records else None
+        laboratory = workshop.school
+        case["steps"].append(
+            {
+                "year": year,
+                "next": due if due < 2**63 - 1 else None,
+                "level": view.current_level,
+                "knowledge": view.knowledge_level,
+                "peak": view.peak_level,
+                "people": view.intelligent_population,
+                "pairs": list(web.working_digital_pairs()),
+                "communities": [
+                    {
+                        "region": site.region,
+                        "civilization": site.civilization_id,
+                        "level": site.current_level,
+                        "tools": site.working_tool_uses,
+                        "teams": site.successful_teams,
+                        "harvests": site.productive_harvests,
+                        "helpers": site.trained_helpers,
+                        "catch": site.cooperative_catch,
+                        "cost": site.cooperative_cost,
+                        "nursery": site.nursery,
+                    }
+                    for site in web.societies.settlements
+                    if site.species_id == case["species"]
+                    and site.civilization_id == home.civilization_id
+                ],
+                "granary": None
+                if granary is None
+                else {
+                    "level": granary.current_level,
+                    "knowledge": granary.knowledge_level,
+                    "lessons": granary.industry.records.granary_lessons,
+                    "stored": granary.industry.records.stored_rations,
+                    "issued": granary.industry.records.issued_rations,
+                    "operating": bool(granary.industry.records.operating_granary),
+                    "trades": granary.industry.recorded_trades,
+                    "operating_accounts": bool(granary.industry.operating_accounts),
+                    "research_labor": granary.industry.research_labor,
+                    "confirmed_predictions": granary.industry.confirmed_predictions,
+                },
+                "terminals": [
+                    {
+                        "region": site.region,
+                        "species": site.species_id,
+                        "level": site.current_level,
+                        "knowledge": site.knowledge_level,
+                        "first_terminal_year": port.first_terminal_year,
+                        "first_operator_year": port.first_operator_year,
+                        "last_exchange_year": site.industry._last_exchange_year,
+                        "operating": bool(port.operating),
+                    }
+                    for site in web.societies.settlements
+                    if site.species_id == case["species"] and (port := site.industry.regional_port)
+                ],
+                "workshop": {
+                    "trades": workshop.recorded_trades,
+                    "operating_accounts": bool(workshop.operating_accounts),
+                    "research_labor": workshop.research_labor,
+                    "experiments": workshop.experiments,
+                    "confirmed_predictions": workshop.confirmed_predictions,
+                },
+                "laboratory": None
+                if laboratory is None
+                else {
+                    "funded": laboratory.classes_funded,
+                    "graduated": laboratory.classes_graduated,
+                    "local_experiments": laboratory.local_experiments,
+                    "specimens": laboratory.samples_received,
+                    "records": laboratory.records_received,
+                    "local_assays_of_imports": laboratory.imported_assays,
+                    "joint_tests": laboratory.remote_tests,
+                    "accepted_joints": laboratory.accepted_joints,
+                },
+            }
+        )
+    path = vector_root / "planets" / "civilization-clock" / "params.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(case, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
 def write_planets_case(vector_root: Path) -> None:
     seed = 20001
     starter = "solar-earth"
-    session = PlanetsSession.create(starter, seed, model=PlanetsSession.ORIGINAL_MODEL)
+    session = PlanetsSession.create(_original_earth(), seed, model=PlanetsSession.ORIGINAL_MODEL)
     steps = []
     for age, hits, reopen in (
         (0, [], False),
@@ -495,7 +740,7 @@ def write_planets_solar_storm(vector_root: Path) -> None:
 
 def write_planets_climate_case(vector_root: Path) -> None:
     """Record the engine's own climate and biosphere samples around two volcanic releases."""
-    session = PlanetsSession.create("solar-earth", 20005)
+    session = PlanetsSession.create(_original_earth(), 20005)
     session.advance_to(218_000_000)
     climate = {s.year: s for s in session.world.climate_history}
     life = {s.year: s for s in session.world.biosphere_history}
@@ -713,26 +958,88 @@ def write_planets_adjustments(vector_root: Path) -> None:
     )
 
 
+def write_planets_territory(vector_root: Path) -> None:
+    """Refresh the generated history without changing the independently surveyed cases."""
+    relative = Path("planets/territorial-politics/params.json")
+    source = Path(__file__).resolve().parents[2] / "vectors" / relative
+    fixture = json.loads(source.read_text(encoding="utf-8"))
+    sample = fixture["generated"]
+    config = _original_earth()
+    config.bands, config.sectors = sample["bands"], sample["sectors"]
+    session = PlanetsSession.create(config, sample["seed"])
+    shift = sample["harvest_shift"]
+    session.advance_to(shift["year"])
+    # Both settlements and their charter arose unaided. For one dim year, give the
+    # community with depleted stores a greater share of the same total harvest.
+    sites = session.world.food_web.societies.settlements
+    first, second = (
+        next(s for s in sites if s.region == sample["region"] and s.civilization_id == civ)
+        for civ in (sample["first"], sample["second"])
+    )
+    first_harvest, second_harvest = first.managed_harvest, second.managed_harvest
+    first.household_food = shift["first_food"]
+    moved = second_harvest * shift["second_to_first"]
+    first.managed_harvest += moved
+    second.managed_harvest -= moved
+    session.adjust_sunlight(shift["sunlight_percent"], 1)
+    session.advance_to(shift["year"] + 1)
+    first.managed_harvest, second.managed_harvest = first_harvest, second_harvest
+    session.advance_to(sample["end"])
+    sample["events"] = [
+        {
+            "year": e.year,
+            "phase": e.phase,
+            "reason": e.reason,
+            "term": e.territory_term,
+            "claimant": e.claimant_civilization_id,
+            "controller": e.controller_civilization_id,
+        }
+        for e in session.world.conflict_history
+        if e.cause == "territory"
+        and e.territory_region == sample["region"]
+        and (e.first_civilization_id, e.second_civilization_id)
+        == (sample["first"], sample["second"])
+    ]
+    reasons = {e["reason"] for e in sample["events"]}
+    required = {
+        "charter_breached",
+        "jurisdiction_conceded",
+        "levy_challenged",
+        "joint_control_restored",
+    }
+    if not required <= reasons or not any(e["phase"] == "war" for e in sample["events"]):
+        raise ValueError("The territory case needs an actual takeover and return to joint rule")
+    path = vector_root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(fixture, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
 def write_planets_crossings(vector_root: Path) -> None:
-    """Run both interventions from the same state and capture observed passages."""
-    starter, seed, year, through = "solar-earth", 20005, 1_750_000_000, 1_800_000_000
-    base = PlanetsSession.create(starter, seed)
-    base.advance_to(year)
+    """Observe two bridge arrivals, an occupied bank, and a sea channel colony."""
+    starter, seed = "solar-earth", 20005
+    base = PlanetsSession.create(_original_earth(), seed)
     cases = []
-    for kind, region in (("land_bridge", 505), ("sea_channel", 373)):
+    for year, kind, region in (
+        (1_240_000_000, "land_bridge", 874),
+        (1_750_000_000, "land_bridge", 511),
+        (1_750_000_000, "sea_channel", 325),
+    ):
+        base.advance_to(year)
         session = deepcopy(base)
+        through = year + 50_000_000
         session.apply_crossing(kind, region)
         session.advance_to(through)
         watch, = session.crossings
         keys = ("group", "species_id", "from_region", "to_region", "year", "established_year")
         cases.append({
+            "year": year, "through": through,
             "kind": kind, "region": region, "bank_a": watch.bank_a, "bank_b": watch.bank_b,
             "arrivals": [{k: getattr(entry, k) for k in keys} for entry in watch.entries],
         })
     path = vector_root / "planets" / "coastal-crossings" / "params.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({
-        "starter": starter, "seed": seed, "year": year, "through": through, "cases": cases
+        "starter": starter, "seed": seed, "cases": cases
     }, indent=2) + "\n", encoding="utf-8")
 
 

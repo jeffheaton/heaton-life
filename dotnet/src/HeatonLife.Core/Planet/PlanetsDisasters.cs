@@ -381,17 +381,21 @@ namespace HeatonLife.Planet
             return year;
         }
 
-        private void AdvanceDisturbances(long through)
+        private void AdvanceDisturbances(long through, bool production = false)
         {
-            while (activeDisasters != null || activeConflicts.Count > 0 || serviceRecovery != null)
+            while (activeDisasters != null || activeConflicts.Count > 0 || serviceRecovery != null || nextTitleReview <= through)
             {
                 long year = activeDisasters != null ? lastDisasterYear + 1 :
                     activeConflicts.Count > 0 ? lastConflictYear + 1 : long.MaxValue;
                 if (serviceRecovery != null) year = Math.Min(year, nextServiceCheck);
+                year = Math.Min(year, nextTitleReview);
                 if (year > through) break;
+                AdvanceImpactWinter(year);
+                bool scheduled = serviceRecovery != null && year == nextServiceCheck ||
+                    activeDisasters?.Exists(d => d.Kind == "nuclear_war") == true;
+                MaintainNetworks(scheduled || year == NextProductionBoundary() ? year - 1 : year);
                 if (activeDisasters == null)
                 {
-                    AdvanceImpactWinter(year);
                     FoodWeb!.ProjectPlantRecovery(year, habitat);
                     FoodWeb.ProjectSettlementFood(year);
                     CheckCivilianServices(year, false);
@@ -401,10 +405,10 @@ namespace HeatonLife.Planet
                             FoodWeb.ResetSettlementFood(year, (impacts?.TransmissionAt(year) ?? 1) * DisasterLightAt(year));
                         RecordBiosphere(year);
                     }
+                    ReviewTitles(year);
                     continue;
                 }
                 lastDisasterYear = year;
-                AdvanceImpactWinter(year);
                 FoodWeb?.ProjectPlantRecovery(year, habitat);
                 FoodWeb?.ProjectSettlementFood(year);
                 bool ending = false;
@@ -456,6 +460,7 @@ namespace HeatonLife.Planet
                 if (StepConflicts(year))
                     FoodWeb!.ResetSettlementFood(year, (impacts?.TransmissionAt(year) ?? 1) * DisasterLightAt(year));
                 if (droughtRegions != null) DiscoverConflicts(year, droughtRegions);
+                ReviewTitles(year);
                 RecordDisasterClimate(year);
                 war?.Outages!.Observe(year, FoodWeb?.Societies);
                 if (war != null) ObserveSolarPower(year);
@@ -481,6 +486,7 @@ namespace HeatonLife.Planet
                 }
             }
             AdvanceImpactWinter(through);
+            MaintainNetworks(production ? through - 1 : through);
             FoodWeb?.ProjectPlantRecovery(through, habitat);
             FoodWeb?.ProjectSettlementFood(through);
         }

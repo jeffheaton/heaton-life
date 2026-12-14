@@ -27,7 +27,7 @@ from .population import PlanetsDemography
 from .seasonal import SeasonalRules
 from .seaway import open_seaway
 from .shore import ShoreRules
-from .societies import SocietyRules
+from .societies import PlanetsSettlement, SocietyRules
 from .terrain import PlanetsTerrain
 from .tools import ToolRules
 
@@ -73,8 +73,11 @@ class PlanetsFoodWeb(
         self.terrain = PlanetsTerrain(config)
         self.crater_terrain = CraterTerrain(config)
         self.transport_local_routes = config.terrain_profile == DRIFT_PROFILE
+        reference = config.plate_reference_water_km
+        if reference is None:
+            reference = config.water_inventory
         self.drift = (
-            PlateDrift(config, self.terrain.elevation, self.terrain.waterline(config.water_inventory))
+            PlateDrift(config, self.terrain.elevation, self.terrain.waterline(reference))
             if config.terrain_profile in DRIFT_PROFILES else None
         )
         self.isolations: list[PlateIsolation] = []
@@ -115,6 +118,7 @@ class PlanetsFoodWeb(
             "species_changed",
             "land_species_changed",
             "land_dispersed",
+            "plant_dispersed",
             "fish_coast_observed",
             "fish_founding_decision",
             "spawning_trip",
@@ -155,7 +159,7 @@ class PlanetsFoodWeb(
 
     def current_outage_power(self, outage) -> bool | None:
         """Read current metered service while this original settlement is monitored."""
-        site = outage._original_site
+        site: PlanetsSettlement | None = outage._original_site
         if site is None:
             return None
         return bool(

@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import TYPE_CHECKING, BinaryIO
 
-from ..checkpoints import _finite_float, _reject_nonfinite, _unique_fields
+from .. import checkpoints
 from ..demography import GROUPS
 from ..engine import _config_record, config_from_dict
 from ..physics import MAX_AGE, Environment, PlanetConfig, _sample_orbit, _surface_film_km, validate
@@ -43,7 +43,7 @@ from .impact import PlanetsImpactReport, census
 from .migration import short_of_drinking_water, short_of_food
 from .population import PlanetsPopulationSnapshot
 from .power_outages import PlanetsRecoveryLink
-from .societies import PlanetsCivilization, PlanetsCivilizationResidents
+from .societies import PlanetsCivilization, PlanetsCivilizationLevels, PlanetsCivilizationResidents
 from .survey import open_survey
 
 if TYPE_CHECKING:
@@ -80,6 +80,7 @@ class PlanetsSettlementSnapshot:
     civilization_id: int = 0
     civilization_name: str = ""
     civic_population: tuple[PlanetsCivilizationResidents, ...] = ()
+    knowledge_level: int = 0
 
     @property
     def food_short(self) -> bool:
@@ -102,6 +103,11 @@ class PlanetsSnapshot:
     populations: tuple[PlanetsPopulationSnapshot, ...]
     civilizations: tuple[PlanetsCivilization, ...] = ()
     recovery_links: tuple[PlanetsRecoveryLink, ...] = ()
+    civilization_levels: tuple[PlanetsCivilizationLevels, ...] = ()
+
+    @property
+    def knowledge_level(self) -> int:
+        return max((row.knowledge_level for row in self.civilization_levels), default=0)
 
     @property
     def animal_population(self) -> int:
@@ -157,7 +163,7 @@ def _groups(
 
 
 def _settlements(
-    web: PlanetsFoodWeb, region: int | None = None
+    web: PlanetsFoodWeb, year: int, region: int | None = None
 ) -> tuple[PlanetsSettlementSnapshot, ...]:
     return tuple(
         PlanetsSettlementSnapshot(
@@ -177,6 +183,7 @@ def _settlements(
             site.civilization_id,
             site.civilization_name,
             site.civic_population_at(residents),
+            site.knowledge_at(year) if residents > 0 else 0,
         )
         for site in web.societies.settlements
         if region is None or site.region == region
@@ -192,8 +199,34 @@ def _integer(value: object, low: int, high: int, name: str) -> int:
 class PlanetsSession:
     """A generated or surveyed world with its own initial conditions and random streams."""
 
-    MODEL = "planets-coastal/29"
-    ORIGINAL_MODEL = "planets-coastal/29-original-weathering"
+    MODEL = "planets-coastal/42"
+    ORIGINAL_MODEL = "planets-coastal/42-original-weathering"
+    _BEFORE_RENEWAL = "planets-coastal/41"
+    _BEFORE_RENEWAL_ORIGINAL = "planets-coastal/41-original-weathering"
+    _BEFORE_SUCCESSION = "planets-coastal/40"
+    _BEFORE_SUCCESSION_ORIGINAL = "planets-coastal/40-original-weathering"
+    _BEFORE_UPKEEP = "planets-coastal/39"
+    _BEFORE_UPKEEP_ORIGINAL = "planets-coastal/39-original-weathering"
+    _BEFORE_PROSPECTING = "planets-coastal/38"
+    _BEFORE_PROSPECTING_ORIGINAL = "planets-coastal/38-original-weathering"
+    _BEFORE_SCIENCE_INVESTMENT = "planets-coastal/37"
+    _BEFORE_SCIENCE_INVESTMENT_ORIGINAL = "planets-coastal/37-original-weathering"
+    _BEFORE_RECEIPTS = "planets-coastal/36"
+    _BEFORE_RECEIPTS_ORIGINAL = "planets-coastal/36-original-weathering"
+    _BEFORE_KNOWLEDGE = "planets-coastal/35"
+    _BEFORE_WORKSHOP_TIMING = "planets-coastal/34"
+    _BEFORE_KNOWLEDGE_ORIGINAL = "planets-coastal/35-original-weathering"
+    _BEFORE_WORKSHOP_TIMING_ORIGINAL = "planets-coastal/34-original-weathering"
+    _BEFORE_SCIENTIFIC_EXCHANGE = "planets-coastal/33"
+    _BEFORE_SCIENTIFIC_EXCHANGE_ORIGINAL = "planets-coastal/33-original-weathering"
+    _BEFORE_EDUCATION = "planets-coastal/32"
+    _BEFORE_EDUCATION_ORIGINAL = "planets-coastal/32-original-weathering"
+    _BEFORE_CIVILIZATION_CLOCK = "planets-coastal/31"
+    _BEFORE_CIVILIZATION_CLOCK_ORIGINAL = "planets-coastal/31-original-weathering"
+    _BEFORE_PLANT_DISPERSAL = "planets-coastal/30"
+    _BEFORE_PLANT_DISPERSAL_ORIGINAL = "planets-coastal/30-original-weathering"
+    _BEFORE_SURVEY_HABITATS = "planets-coastal/29"
+    _BEFORE_SURVEY_HABITATS_ORIGINAL = "planets-coastal/29-original-weathering"
     _BEFORE_DETERMINISTIC_MATH = "planets-coastal/28"
     _BEFORE_DETERMINISTIC_MATH_ORIGINAL = "planets-coastal/28-original-weathering"
     _BEFORE_REGIONAL_BUDGETS = "planets-coastal/27"
@@ -249,6 +282,8 @@ class PlanetsSession:
     _UNAVAILABLE = "Recipient or intervention unavailable under updated rules."
     _PREVIOUS_MODEL = "planets-coastal/2"
     _PREVIOUS_ORIGINAL_MODEL = "planets-coastal/1"
+    MAX_REPLAY_BYTES = checkpoints.MAX_REPLAY_BYTES
+    MAX_REPLAY_DEPTH = checkpoints.MAX_REPLAY_DEPTH
     SAVE_FORMAT = "heaton-planets-replay/1"
     ACTION_SAVE_FORMAT = "heaton-planets-replay/2"
     CONFIGURED_SAVE_FORMAT = "heaton-planets-replay/3"
@@ -581,20 +616,23 @@ class PlanetsSession:
         web = self._web
         web.demography.count_species(receipt)
         populations = web.demography.populations()
+        settlements = _settlements(web, self.age_years)
+        levels = web.societies.observe_levels(settlements)
         return PlanetsSnapshot(
             self.age_years,
             web.region_count // web.sectors,
             web.sectors,
-            web.societies.current_level,
+            max((row.current_level for row in levels), default=0),
             web.societies.peak_level,
             receipt.working_links_before,
             len(self.world.impacts.history),
             receipt.biomass_before,
             _groups(receipt, populations),
-            _settlements(web),
+            settlements,
             populations,
             web.societies.civilizations,
             self.world.disasters.recovery_links(),
+            levels,
         )
 
     def observe_surface(self) -> Environment:
@@ -655,14 +693,16 @@ class PlanetsSession:
         """Capture populations resolved to this simulation cell, its habitat and settlements."""
         web = self._web
         _integer(region, 0, web.region_count - 1, "region")
-        return self._inspect_region(region, web.impact_populations(), _settlements(web, region))
+        return self._inspect_region(
+            region, web.impact_populations(), _settlements(web, self.age_years, region)
+        )
 
     def inspect_regions(self) -> tuple[PlanetsRegionSnapshot, ...]:
         """Capture all regional observations at the current age in grid order."""
         web = self._web
         bodies = tuple(web.impact_populations())
         by_region: dict[int, list[PlanetsSettlementSnapshot]] = {}
-        for site in _settlements(web):
+        for site in _settlements(web, self.age_years):
             by_region.setdefault(site.region, []).append(site)
         return tuple(
             self._inspect_region(region, bodies, tuple(by_region.get(region, ())))
@@ -746,6 +786,8 @@ class PlanetsSession:
         data = json.dumps(
             recipe, ensure_ascii=False, separators=(",", ":"), allow_nan=False
         ).encode()
+        if len(data) > self.MAX_REPLAY_BYTES:
+            raise ValueError(checkpoints._REPLAY_TOO_LARGE)
         if isinstance(destination, (Path, str)):
             target = Path(destination)
             if target.suffix.lower() == ".gz":
@@ -765,16 +807,12 @@ class PlanetsSession:
     @classmethod
     def load(cls, source: BinaryIO | Path | str) -> PlanetsSession:
         """Reconstruct a session by replaying its seed and interventions to the saved age."""
-        data = Path(source).read_bytes() if isinstance(source, (Path, str)) else source.read()
-        if data.startswith(b"\x1f\x8b"):
-            data = gzip.decompress(data)
-        record = json.loads(
-            data,
-            object_pairs_hook=_unique_fields,
-            parse_constant=_reject_nonfinite,
-            parse_float=_finite_float,
-        )
-        return cls._from_recipe(record)
+        if isinstance(source, (Path, str)):
+            with Path(source).open("rb") as stream:
+                data = checkpoints._read_replay(stream)
+        else:
+            data = checkpoints._read_replay(source)
+        return cls._from_recipe(checkpoints._replay_record(data))
 
     @classmethod
     def _from_recipe(cls, record: object) -> PlanetsSession:
@@ -803,6 +841,32 @@ class PlanetsSession:
         source_model = record["model"]
         current_models = (cls.MODEL, cls.ORIGINAL_MODEL)
         previous_models = (
+            cls._BEFORE_RENEWAL,
+            cls._BEFORE_RENEWAL_ORIGINAL,
+            cls._BEFORE_SUCCESSION,
+            cls._BEFORE_SUCCESSION_ORIGINAL,
+            cls._BEFORE_UPKEEP,
+            cls._BEFORE_UPKEEP_ORIGINAL,
+            cls._BEFORE_PROSPECTING,
+            cls._BEFORE_PROSPECTING_ORIGINAL,
+            cls._BEFORE_SCIENCE_INVESTMENT,
+            cls._BEFORE_SCIENCE_INVESTMENT_ORIGINAL,
+            cls._BEFORE_RECEIPTS,
+            cls._BEFORE_RECEIPTS_ORIGINAL,
+            cls._BEFORE_KNOWLEDGE,
+            cls._BEFORE_WORKSHOP_TIMING,
+            cls._BEFORE_KNOWLEDGE_ORIGINAL,
+            cls._BEFORE_WORKSHOP_TIMING_ORIGINAL,
+            cls._BEFORE_SCIENTIFIC_EXCHANGE,
+            cls._BEFORE_SCIENTIFIC_EXCHANGE_ORIGINAL,
+            cls._BEFORE_EDUCATION,
+            cls._BEFORE_EDUCATION_ORIGINAL,
+            cls._BEFORE_CIVILIZATION_CLOCK,
+            cls._BEFORE_CIVILIZATION_CLOCK_ORIGINAL,
+            cls._BEFORE_PLANT_DISPERSAL,
+            cls._BEFORE_PLANT_DISPERSAL_ORIGINAL,
+            cls._BEFORE_SURVEY_HABITATS,
+            cls._BEFORE_SURVEY_HABITATS_ORIGINAL,
             cls._BEFORE_DETERMINISTIC_MATH,
             cls._BEFORE_DETERMINISTIC_MATH_ORIGINAL,
             cls._BEFORE_REGIONAL_BUDGETS,
@@ -1031,41 +1095,12 @@ class PlanetsSession:
             raise ValueError("Intervention replay requires a planetary change or settlement gift")
         if configured and not adjusted and not any(len(action) == 4 for action in actions):
             raise ValueError("Configured Planets replay requires a nondefault disaster setting")
-        model = (
-            cls.MODEL
-            if source_model
-            in (
-                cls.MODEL,
-                cls._BEFORE_DETERMINISTIC_MATH,
-                cls._BEFORE_REGIONAL_BUDGETS,
-                cls._BEFORE_PLANT_RECOVERY,
-                cls._BEFORE_SOLAR_REPAIR,
-                cls._BEFORE_NEIGHBOR_RECHECK,
-                cls._BEFORE_TERMINAL_RESERVE,
-                cls._BEFORE_LONGER_CONTACT_TRADE,
-                cls._BEFORE_CONTACT_PRODUCTION,
-                cls._BEFORE_GRID_RECOVERY,
-                cls._PREVIOUS_CALDERA,
-                cls._PREVIOUS_UNEVEN_RIM,
-                cls._PREVIOUS_CRATER,
-                cls._PREVIOUS_TERRITORY,
-                cls._PREVIOUS_CONFLICT,
-                cls._PREVIOUS_RESERVES,
-                cls._PREVIOUS_STANDING,
-                cls._PREVIOUS_OUTSIDE,
-                cls._PREVIOUS_REQUESTS,
-                cls._PREVIOUS_DISPUTES,
-                cls._PREVIOUS_MIGRATION,
-                cls._PREVIOUS_DISTANT_FOOD,
-                cls._PREVIOUS_DRINKING,
-                cls._PREVIOUS_CIVIL_WATER,
-                cls._PREVIOUS_DROUGHT,
-                cls._PREVIOUS_RELIEF,
-                cls._PREVIOUS_CENSUS,
-                cls._PREVIOUS_MODEL,
-            )
-            else cls.ORIGINAL_MODEL
-        )
+        # Both version 1 IDs use original weathering without the suffix.
+        original_weathering = source_model in (
+            cls._PREVIOUS_ORIGINAL_MODEL,
+            "formation-coastal/1",
+        ) or source_model.endswith("-original-weathering")
+        model = cls.ORIGINAL_MODEL if original_weathering else cls.MODEL
         session = cls(config, seed, model=model, _starter_id=starter_id)
         if model != source_model:
             session.upgraded_from_model = source_model

@@ -62,6 +62,14 @@ namespace HeatonLife.Planet
             return peer?.Industry.PacketsReceived > 0 && peer.Industry.LastPacketPeer == site.Region;
         }
 
+        /// <summary>Live two-way connections in settlement order. Each pair appears once, lower region first.</summary>
+        public IEnumerable<(int From, int To)> WorkingDigitalPairs()
+        {
+            if (societies == null) yield break;
+            foreach (var site in societies.Settlements)
+                if (IsWorkingDigitalLink(site)) yield return (site.Region, site.Industry.LastPacketPeer);
+        }
+
         /// <summary>One endpoint of an operating link, using the same reciprocal exchanges as the world census.</summary>
         public PlanetsSettlement? FirstWorkingDigitalSite()
         {
@@ -109,14 +117,14 @@ namespace HeatonLife.Planet
                         site.HouseholdFood *= 1 - .82 * localShock[i];
                         site.Reserve *= 1 - .82 * localShock[i];
                         site.Nursery *= 1 - localShock[i] * (site.ManagedCrop ? 1 : .85);
-                        site.ManagedHarvest *= 1 - localShock[i];
+                        site.ReduceManagedHarvest(1 - localShock[i]);
                         if (localShock[i] > .5) interrupted.Add(site);
                     }
                     else
                     {
                         double loss = 1 - DetMath.Exp(-exposure * (site.ManagedCrop ? .68 : .34));
                         site.Nursery *= 1 - loss;
-                        site.ManagedHarvest *= 1 - loss;
+                        site.ReduceManagedHarvest(1 - loss);
                         double need = pop.Stock[i] * .08 * exposure;
                         double householdFood = site.HouseholdFood;
                         double meal = Math.Min(site.Reserve, need);

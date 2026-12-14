@@ -15,7 +15,13 @@ from .summation import ordered_sum
 from .types import InhabitantDifference
 
 
-def populate(cfg: PlanetConfig, bio: dynamics.SpeciesBiosphere, env: Environment) -> None:
+def populate(
+    cfg: PlanetConfig,
+    bio: dynamics.SpeciesBiosphere,
+    env: Environment,
+    *,
+    land_growth: list[float | None] | None = None,
+) -> None:
     from .societies import opening_society
 
     opening = cfg.opening
@@ -47,14 +53,35 @@ def populate(cfg: PlanetConfig, bio: dynamics.SpeciesBiosphere, env: Environment
     bio.lineages.clear()
     n = len(bio.resource)
     habitat = demography.habitats(cfg, env)
+    coast = demography.adjacency(cfg.bands, cfg.sectors)
+
     def opening_weight(t: SpeciesTemplate, i: int) -> float:
-        if (t.stock == "settlement" and t.habit == "land" and t.regional_individuals
-                and t.regional_individuals[i] > 0
-                and env.water_depth_km[i] <= min(.005, .1 * cfg.water_inventory) + .0001):
+        if (
+            t.stock == "settlement"
+            and t.habit == "land"
+            and t.regional_individuals
+            and t.regional_individuals[i] > 0
+            and env.water_depth_km[i] <= min(0.005, 0.1 * cfg.water_inventory) + 0.0001
+        ):
             return t.weight
-        if t.opening_distribution == "settled_land" and not (opening.settlement_density and opening.settlement_density[i] > 0):
+        if t.opening_distribution == "settled_land" and not (
+            opening.settlement_density and opening.settlement_density[i] > 0
+        ):
             return 0.0
-        return t.weight * habitat[t.habit][i]
+        weight = habitat[t.habit][i]
+        # The provisional water film may be frozen even when the surveyed land is warm.
+        if (
+            land_growth is not None
+            and not weight
+            and land_growth[i]
+            and (t.group == "Plants" or t.group in ANIMAL_SCALE)
+            and (
+                t.habit in ("any", "land")
+                or (t.habit == "shore" and any(land_growth[j] is None for j in coast[i]))
+            )
+        ):
+            return t.weight
+        return t.weight * weight
 
     for key, source in stocks.items():
         entries = [t for t in templates if t.stock == key]
@@ -78,6 +105,16 @@ def populate(cfg: PlanetConfig, bio: dynamics.SpeciesBiosphere, env: Environment
             lin.id = len(bio.lineages) + 1
             for i in range(n):
                 share = opening_weight(t, i) / weights[i] if weights[i] > 0 else 0.0
+                # Leave other species' allocations alone when this share cannot grow.
+                if (
+                    land_growth is not None
+                    and land_growth[i] == 0
+                    and (t.group == "Plants" or t.group in ANIMAL_SCALE)
+                    and not (t.regional_individuals and t.regional_individuals[i] > 0)
+                ):
+                    bio.resource[i] += (lin.biomass[i] + lin.standing_built[i]) * share
+                    bio.infrastructure[i] -= lin.standing_built[i] * share
+                    share = 0.0
                 lin.biomass[i] *= share
                 lin.standing_built[i] *= share
             site = max(range(n), key=lin.biomass.__getitem__)
@@ -85,7 +122,9 @@ def populate(cfg: PlanetConfig, bio: dynamics.SpeciesBiosphere, env: Environment
                 continue
             lin.birth_cell = site
             bio.lineages.append(lin)
-            demography.initialize_population(lin, env, habitat[t.habit], t.individuals, t.regional_individuals)
+            demography.initialize_population(
+                lin, env, habitat[t.habit], t.individuals, t.regional_individuals
+            )
             if bio.prey_composition is not None:
                 city_nutrition.initialize_animal(lin)
             if t.intelligent:

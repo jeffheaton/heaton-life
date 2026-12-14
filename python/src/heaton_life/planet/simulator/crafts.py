@@ -5,7 +5,8 @@ from __future__ import annotations
 import copy
 import math
 from enum import IntEnum
-from typing import TYPE_CHECKING
+from functools import lru_cache
+from typing import TYPE_CHECKING, ClassVar, NamedTuple
 
 from heaton_life.core import detmath
 
@@ -18,6 +19,13 @@ if TYPE_CHECKING:
 
 def _sign(value: float) -> int:
     return 1 if value > 0 else -1 if value < 0 else 0
+
+
+@lru_cache(maxsize=64, typed=True)
+def _force_scale(body_size: float) -> float:
+    # Each body plan has one size across all its settlements. The local
+    # learners and manipulators still contribute separately on every shift.
+    return detmath.pow(body_size, 2.0 / 3.0)
 
 
 class PlanetsWorkshopCrew:
@@ -33,13 +41,6 @@ class PlanetsWorkshopCrew:
         has_tools: bool,
         sequence_capacity: int = 0,
     ) -> None:
-        self.body_size = 0.0
-        self.manipulation = 0.0
-        self.learning = 0.0
-        self.helpers = 0.0
-        self.apprentices = 0.0
-        self.has_tools = False
-        self.sequence_capacity = 0
         self.body_size = max(0, body_size)
         self.manipulation = PlanetsWorkshopCrew._fraction(manipulation)
         self.learning = PlanetsWorkshopCrew._fraction(learning)
@@ -54,11 +55,7 @@ class PlanetsWorkshopCrew:
 
     @property
     def unaided_force(self) -> float:
-        return (
-            detmath.pow(self.body_size, 2.0 / 3.0)
-            * self.manipulation
-            * (1 + min(2, 6 * self.helpers))
-        )
+        return _force_scale(self.body_size) * self.manipulation * (1 + min(2, 6 * self.helpers))
 
     @staticmethod
     def ancestral_capacity(body_size: float, learning: float) -> int:
@@ -83,6 +80,7 @@ class PlanetsMachineDesign:
     """Millwrights must teach, reproduce and physically assemble a design to operate machinery."""
 
     _maximum_ratio = 16
+    _purchase_stages: ClassVar = {16: 4, 8: 3, 4: 2, 2: 1}
 
     def __init__(self) -> None:
         self._candidate_ratio = 1
@@ -101,6 +99,7 @@ class PlanetsMachineDesign:
         self.times_reproduced = 0
         self.handling_failures = 0
         self.assemblies = 0
+        self.retained_ratio = 0
         self.plan_ratio = 0
         self.taught_ratio = 0
         self.last_learned_year = -1
@@ -201,10 +200,10 @@ class PlanetsMachineDesign:
 
     def begin(self, age: int) -> None:
         self._year = age if age >= 0 else self._year + 1000000
-        self._opening = copy.copy(self._installed)
+        self._opening = self._installed
         self._operating = _Installation()
-        self._instructor = copy.copy(self._next_instructor)
-        self._apprentice = copy.copy(self._next_apprentice)
+        self._instructor = self._next_instructor
+        self._apprentice = self._next_apprentice
         self._next_apprentice = _Pattern()
         self._next_instructor = self._next_apprentice
         self._reproduced = self._next_instructor
@@ -217,7 +216,7 @@ class PlanetsMachineDesign:
 
     @staticmethod
     def _stages(ratio: int) -> int:
-        return {16: 4, 8: 3, 4: 2, 2: 1}.get(ratio, 0)
+        return PlanetsMachineDesign._purchase_stages.get(ratio, 0)
 
     @staticmethod
     def _lift(unaided: float, ratio: int) -> float:
@@ -238,10 +237,10 @@ class PlanetsMachineDesign:
         if self._apprentice.ratio > 0 and self._apprentice.taught < self._year:
             if not self._test_pattern(site, crew, self._apprentice.ratio, unaided, proof):
                 return False
-            self._reproduced = copy.copy(self._apprentice)
+            self._reproduced = self._apprentice
             self.last_reproduced_year = self._year
             self.times_reproduced += 1
-            self._instructor = copy.copy(self._reproduced)
+            self._instructor = self._reproduced
             if PlanetsMachineDesign._lift(unaided, self._reproduced.ratio) < load:
                 self._record_failure(self._reproduced.ratio, unaided, load, False)
                 self._instructor = _Pattern()
@@ -258,18 +257,20 @@ class PlanetsMachineDesign:
             if min(crew.apprentices, crew.helpers) >= lesson and site.pay_design_work(
                 lesson, 0.12 * lesson
             ):
-                self._next_apprentice = copy.copy(self._instructor)
-                self._next_apprentice.taught = self._year
+                self._next_apprentice = _Pattern(
+                    self._instructor.ratio, self._instructor.learned, self._year
+                )
                 self.last_taught_year = self._year
                 self.taught_ratio = self._instructor.ratio
                 self.times_taught += 1
             return self.has_builders
-        if self._test_pattern(site, crew, self._candidate_ratio, unaided, proof):
-            # The setting that moved the weight is the instruction a demonstrator can pass on.
-            self.plan_ratio = self._candidate_ratio
+        # A remembered rig still needs a paid proof and a new generation of builders.
+        trial_ratio = max(self._candidate_ratio, self.retained_ratio)
+        if self._test_pattern(site, crew, trial_ratio, unaided, proof):
+            self.plan_ratio = trial_ratio
             self.last_learned_year = self._year
             self.times_learned += 1
-            self._next_instructor = _Pattern(ratio=self._candidate_ratio, learned=self._year)
+            self._next_instructor = _Pattern(ratio=trial_ratio, learned=self._year)
         return False
 
     def _test_pattern(
@@ -337,40 +338,28 @@ class PlanetsMachineDesign:
 
     def record_output(self) -> None:
         if self.has_opening_installation:
-            self._operating = copy.copy(self._opening)
+            self._operating = self._opening
 
 
-class _Pattern:
-    def __init__(self, ratio: int = 0, learned: int = 0, taught: int = 0) -> None:
-        self.ratio = ratio
-        self.learned = learned
-        self.taught = taught
+# A design or installation is an immutable receipt. The next shift can
+# refer to the receipt directly, just as the .NET port copies a value.
+class _Pattern(NamedTuple):
+    ratio: int = 0
+    learned: int = 0
+    taught: int = 0
 
 
-class _Installation:
-    def __init__(
-        self,
-        ratio: int = 0,
-        learned: int = 0,
-        taught: int = 0,
-        reproduced: int = 0,
-        assembled: int = 0,
-        unaided: float = 0.0,
-        force: float = 0.0,
-        load: float = 0.0,
-        material: float = 0.0,
-        labor: float = 0.0,
-    ) -> None:
-        self.ratio = ratio
-        self.learned = learned
-        self.taught = taught
-        self.reproduced = reproduced
-        self.assembled = assembled
-        self.unaided = unaided
-        self.force = force
-        self.load = load
-        self.material = material
-        self.labor = labor
+class _Installation(NamedTuple):
+    ratio: int = 0
+    learned: int = 0
+    taught: int = 0
+    reproduced: int = 0
+    assembled: int = 0
+    unaided: float = 0.0
+    force: float = 0.0
+    load: float = 0.0
+    material: float = 0.0
+    labor: float = 0.0
 
 
 class PlanetsWorkshopMaintenance:
@@ -603,6 +592,11 @@ class PlanetsWorkshopSchool:
         self._second_observation = 0.0
         self._reference_load = 0.0
         self._peer = -1
+        self._taught_experiment = False
+        self.first_sample_year: int | None = None
+        self.samples_received = 0
+        self.imported_assays = 0
+        self.records_received = 0
         self._trial_load = 0.0
         self._trial_error = 0.0
         self._correction = 0.0
@@ -619,11 +613,51 @@ class PlanetsWorkshopSchool:
         self._marking_year = -1
         self.trial_cards = 0
         self.checked_cards = 0
+        self._class_year = -1
+        self._class_load = 0.0
+        self._class_stock = 0.0
+        self.classes_funded = 0
+        self.classes_graduated = 0
+        self.first_graduation_year: int | None = None
+        self.first_joint_year: int | None = None
+
+    def train_researchers(
+        self, shop: PlanetsIndustry, crew: PlanetsWorkshopCrew, year: int, shortage: float
+    ) -> float:
+        """Reproduce the previous class's verified prediction under a different load."""
+        if (
+            shortage <= 0
+            or not crew.has_tools
+            or crew.learning <= 0
+            or crew.manipulation <= 0
+            or year <= self._class_year
+        ):
+            return 0.0
+        # Trained helpers already include the apprentices. Each pupil needs a separate teacher.
+        seats = min(shortage, crew.apprentices, crew.helpers - crew.apprentices)
+        if seats <= 0 or not shop.pay_design_work(seats / crew.learning, 0.1 * seats):
+            return 0.0
+        trained = 0.0
+        if (
+            self._class_year == shop.previous_round(year)
+            and self._class_stock > 0
+            and self._class_load != shop.test_load
+        ):
+            trained = min(seats, self._class_stock / shop.population)
+            self.classes_graduated += 1
+            if self.first_graduation_year is None:
+                self.first_graduation_year = year
+        self._class_stock = seats * shop.population
+        self._class_load = shop.test_load
+        self._class_year = year
+        self.classes_funded += 1
+        return trained
 
     def has_open_inquiry(self, mineral: float) -> bool:
         return (
             self._experiment_year < 0
             or abs(self._local_compliance - (0.018 + 0.12 * mineral)) > 0.0002
+            or (self._peer >= 0 and self._foreign_compliance <= 0)
             or (self._trial_year >= 0 and (not self._taught_correction) and (self._peer >= 0))
         )
 
@@ -637,6 +671,14 @@ class PlanetsWorkshopSchool:
         if self._experiment_year < 0 or abs(self._local_compliance - actual) > 0.0002:
             if not shop.pay_design_work(writing, 0.00055):
                 return False
+            # A replacement local material needs its own lessons and fit.
+            self._taught_experiment = self.transferred = self._taught_correction = False
+            self._trial_year = self._fitted_year = self._lesson_year = -1
+            if self._peer >= 0:
+                if abs(actual - self._foreign_material) < 0.0005:
+                    self._peer = -1
+                else:
+                    self._set_reference_load(actual)
             self._first_observation = PlanetsWorkshopSchool._offset + 0.25 * actual
             self._second_observation = PlanetsWorkshopSchool._offset + 0.75 * actual
             self._local_compliance = (self._second_observation - self._first_observation) / 0.5
@@ -654,9 +696,18 @@ class PlanetsWorkshopSchool:
             self._lesson_year = -1
             self.transferred = False
             return False
-        pupil = self._lesson_year == year - 1000000
+        pupil = self._lesson_year >= 0 and self._lesson_year == shop.previous_round(year)
         self._lesson_year = year
+        self._taught_experiment = True
         self.lessons += 1
+        # A quarry can supply a specimen even when it cannot provide a test record.
+        if self._peer >= 0 and self._foreign_compliance <= 0:
+            if shop.pay_design_work(writing, 0.00055):
+                first = self._offset + 0.25 * self._foreign_material
+                second = self._offset + 0.75 * self._foreign_material
+                self._foreign_compliance = (second - first) / 0.5
+                self.imported_assays += 1
+            return False
         if not pupil:
             self.transferred = False
             return False
@@ -699,37 +750,52 @@ class PlanetsWorkshopSchool:
         if self._fitted_year >= year or abs(error) > 0.00025:
             return False
         self.accepted_joints += 1
+        if self.first_joint_year is None:
+            self.first_joint_year = year
         self.transferred = True
         return self.transferred
 
-    def send_sample(
+    def _set_reference_load(self, local: float) -> None:
+        self._reference_load = 0.55 + 0.9 * min(1, abs(self._foreign_material - local) / 0.12)
+
+    def needs_sample(self, year: int) -> bool:
+        return self._lesson_year == year and not self.transferred and self._peer < 0
+
+    def receive_sample(
         self,
         sender: PlanetsIndustry,
         receiver: PlanetsIndustry,
-        other: PlanetsWorkshopSchool,
         region: int,
         year: int,
+        grade: float,
+        edges: int,
+        reserved: float,
     ) -> None:
+        if not self.needs_sample(year):
+            return
+        material = 0.018 + 0.12 * grade
+        if abs(material - self._local_compliance) < 0.0005:
+            return
+        mass = 0.00006 * min(sender.population, receiver.population)
+        if not sender.pay_school_cargo(mass, edges, reserved):
+            return
+        self._peer = region
+        self._foreign_material = material
+        self._foreign_compliance = 0.0
+        self._set_reference_load(self._local_compliance)
+        record = sender.school if sender is not receiver else None
         if (
-            self._experiment_year < 0
-            or self._experiment_year >= year
-            or self._lesson_year < year - 1000000
-            or other.transferred
-            or (other._peer >= 0)
-            or (other._experiment_year < 0)
-            or (abs(self._local_compliance - other._local_compliance) < 0.0005)
+            record is not None
+            and record._taught_experiment
+            and abs(record._local_compliance - material) <= 1e-12
         ):
-            return
-        # Reserve a sample and a marking tablet in addition to the ordinary paid shipment.
-        sample_mass = 6e-05 * min(sender.population, receiver.population)
-        if not sender.pay_school_cargo(sample_mass):
-            return
-        other._peer = region
-        other._foreign_compliance = (self._second_observation - self._first_observation) / 0.5
-        other._foreign_material = self._local_compliance
-        other._reference_load = 0.55 + 0.9 * min(
-            1, abs(self._local_compliance - other._local_compliance) / 0.12
-        )
+            self._foreign_compliance = (
+                record._second_observation - record._first_observation
+            ) / 0.5
+            self.records_received += 1
+        self.samples_received += 1
+        if self.first_sample_year is None:
+            self.first_sample_year = year
 
     def use_card(
         self,
@@ -777,6 +843,8 @@ class PlanetsWorkshopSchool:
         self.trial_cards += 1
 
     def close(self) -> None:
+        self._class_stock = 0.0
+        self._class_year = -1
         self._marking_year = -1
         self._lesson_year = self._marking_year
         self.transferred = False
@@ -793,7 +861,7 @@ class _Tally:
 
 
 class PlanetsRecordkeeping:
-    """Paid tally marks record trades and can help cover a subsequent shortage."""
+    """Paid clerks record payroll stores and trades that can fill a later shortage."""
 
     def move_with_crust(self, destination):
         if self._previous_peer >= 0:
@@ -814,6 +882,10 @@ class PlanetsRecordkeeping:
         self._previous_incoming = 0.0
         self._previous_peer = -1
         self._previous_food = False
+        self.granary_lessons = 0
+        self.stored_rations = 0.0
+        self.issued_rations = 0.0
+        self._previous_issue = 0.0
         self.has_notation = False
         self.has_readers = False
         self.inventions = 0
@@ -844,7 +916,29 @@ class PlanetsRecordkeeping:
     def has_tradition(self) -> bool:
         return self.has_readers and self._validated
 
+    @property
+    def operating_granary(self) -> bool:
+        return self.issued_rations > 0 and self._previous_issue > 0
+
+    @property
+    def available_rations(self) -> float:
+        return 0.8 * self.stored_rations
+
+    def issue_rations(self, payroll: float) -> float:
+        """Draw one surviving lot. The unused balance spoils before the next cohort."""
+        issued = min(payroll, self.available_rations)
+        self.stored_rations = 0.0
+        return issued
+
+    def record_granary(self, deposited: float, issued: float) -> None:
+        """Record actual food transfers in biomass, independent of population changes."""
+        self.stored_rations = deposited
+        self.issued_rations = issued
+        self.granary_lessons += 1
+
     def begin(self, age: int, food: float, ore: float) -> None:
+        self._previous_issue = self.issued_rations
+        self.stored_rations = self.issued_rations = 0.0
         self._trained_year = self._year
         self._year = age if age >= 0 else self._year + 1000000
         self.has_notation = self._trained_successors
@@ -920,6 +1014,36 @@ class PlanetsRecordkeeping:
         self.last_use_taught_year = self._trained_year
         self.last_use_year = self._year
 
+    def earlier_delivery(self, peer: int, food: bool, incoming: float) -> int:
+        """Check both lots before the new delivery overwrites the old receipt."""
+        minimum_lot = 0.003
+        if not self.has_readers or self._tallies is None or incoming < minimum_lot:
+            return -1
+        for i in range(self._tally_count):
+            old = self._tallies[i]
+            if (
+                old.peer == peer
+                and old.food == food
+                and old.quantity >= minimum_lot
+                and old.year <= self._trained_year
+                and old.year < self._year
+            ):
+                return old.year
+        return -1
+
+    def reconcile(
+        self, other: PlanetsRecordkeeping, labor: float, other_labor: float
+    ) -> tuple[bool, float, float]:
+        """Two clerks verify a shipment together or neither spends the extra labor."""
+        cost = 0.001
+        if (
+            not (self._trained_successors and other._trained_successors)
+            or min(labor, other_labor) < cost
+        ):
+            return False, labor, other_labor
+        self._validated = other._validated = True
+        return True, labor - cost, other_labor - cost
+
     def observe_trade(
         self, peer: int, received_food: bool, incoming: float, labor: float
     ) -> tuple[bool, float]:
@@ -939,10 +1063,14 @@ class PlanetsRecordkeeping:
         teaching_work = 0.003
         experiment_work = 0.002
         if not self.has_notation:
-            if not workload or labor < experiment_work + marking_work:
+            # A working payroll gives clerks practice even on a steady route.
+            clerk = self.operating_granary
+            if not (clerk or workload) or labor < experiment_work + marking_work:
                 return (False, labor)
             labor -= experiment_work
-            chance = variation * incoming / (0.02 + incoming)
+            chance = (
+                incoming / (0.01 + incoming) if clerk else variation * incoming / (0.02 + incoming)
+            )
             if self._random.uniform() >= chance:
                 return (False, labor)
             self.inventions += 1
@@ -1109,9 +1237,11 @@ class PlanetsPrecisionDesign:
         if not crew.has_tools or crew.learning <= 0 or crew.manipulation <= 0 or (specialists <= 0):
             self._result = 4
             return
-        received_lesson = self._pupil_year == self._year - 1000000 and self._pupil_year >= 0
+        received_lesson = (
+            self._pupil_year == shop.previous_round(self._year) and self._pupil_year >= 0
+        )
         if not received_lesson and (
-            self._instructor_year != self._year - 1000000 or self._instructor_year < 0
+            self._instructor_year != shop.previous_round(self._year) or self._instructor_year < 0
         ):
             # Cut a test blank to a known length; measure it cooled in the master gauge.
             if not self._spend(shop, 0.00022 / crew.manipulation, 0.00014, 2e-05):
@@ -1296,6 +1426,7 @@ class PlanetsFoodPress:
         self._taught = False
         self._profitable = False
         self._supplied = -1
+        self.local_batch = False
         self.harvested = 0.0
         self.paid_work = 0.0
         self.paid_power = 0.0
@@ -1317,23 +1448,32 @@ class PlanetsFoodPress:
         plants: float,
         prey: float,
         intake_yield: float,
+        local: bool = False,
     ) -> tuple[float, float]:
         accessible_plants = 0.24 * plant_diet * max(0, plants)
         accessible_prey = 0.22 * (1 - plant_diet) * max(0, prey)
         accessible = accessible_plants + accessible_prey
-        available = self._batch if self._supplied == year - 1000000 else 0
+        due = 0 < year - self._supplied < 1_000_000 if local else year - self._supplied == 1_000_000
+        available = self._batch if local == self.local_batch and due else 0
+        self.local_batch = False
         shelled_prey = 0.0
         ground_plants = shelled_prey
         self.last_prey_meal = 0
         self.last_plant_meal = self.last_prey_meal
         # Draw an actual shelter/ration shortfall, including headroom for the
         # pantry's existing maximum reserve. A prosperous full pantry needs no order.
-        demand = max(0, -gain) + max(0, 3 * upkeep - reserve - max(0, gain))
+        target = upkeep if local else 3 * upkeep
+        demand = max(0, -gain) + max(0, target - reserve - max(0, gain))
         if available > 0 and accessible > 0 and (demand > 0):
             best = (0.25 * accessible_plants + 0.75 * accessible_prey) / accessible
             accuracy = 1 / (1 + 8 * (self._aperture - best) * (self._aperture - best))
             harvest = min(accessible, min(demand / intake_yield, available * accuracy))
-            ground_plants = harvest * accessible_plants / accessible
+            # Rounding a plant-only order cannot create a grazer charge with no donor.
+            ground_plants = (
+                harvest
+                if not accessible_prey
+                else min(harvest, harvest * accessible_plants / accessible)
+            )
             shelled_prey = harvest - ground_plants
             self.harvested += harvest
             self.working_batches += 1
@@ -1361,8 +1501,16 @@ class PlanetsFoodPress:
         self._batch = 0
         return (ground_plants, shelled_prey)
 
-    def order(self, site: PlanetsSettlement, year: int, founding_cohort: float) -> None:
+    def order(
+        self,
+        site: PlanetsSettlement,
+        year: int,
+        founding_cohort: float,
+        local_request: float | None = None,
+    ) -> None:
         shop = site.industry
+        if local_request is not None:
+            self._requested = local_request
         if (
             site.stock <= 0
             or self._requested <= 0
@@ -1407,6 +1555,7 @@ class PlanetsFoodPress:
         if not shop.pay_precision_work(labor_paid, material_paid, power_paid):
             return
         self._supplied = year
+        self.local_batch = local_request is not None
         self._batch = size * site.stock
         self._batch_cost = labor_paid * 0.25 * site.stock
         self.paid_work += labor_paid * site.stock
@@ -1474,7 +1623,10 @@ class PlanetsRegionalPort:
 
     def __init__(self) -> None:
         self.supplier = -1
+        self.repair_peer = -1
         self.lesson_from = -1
+        self.first_terminal_year: int | None = None
+        self.first_operator_year: int | None = None
         self.supplier_fit_year = 0
         self.supplier_fit_error = 0.0
         self.supplier_tolerance = 0.0
@@ -1496,6 +1648,10 @@ class PlanetsRegionalPort:
         self.local_output = 0.0
         self.population = 0.0
         self.generation = 0.0
+
+    @property
+    def installed(self) -> bool:
+        return self.mounted >= 0.00035 and self.lesson_from >= 0
 
     def clear_contact_receipts(self) -> None:
         self.contacts_made = self.contacts_exported = self.supplied_contacts = 0.0

@@ -145,6 +145,73 @@ namespace HeatonLife.Tests
         }
 
         [Fact]
+        public void ModernSurveyKeepsWildlifeOffFrozenLandAndPreservesLocalCensus()
+        {
+            var world = PlanetStarters.Open("earth-modern");
+            var surface = world.ObserveSurface();
+            var regions = world.InspectRegions();
+            Assert.Equal(0, regions[32].DepthKm);
+            Assert.Equal(1, surface.ice_fraction[32]);
+            Assert.Equal(0L, regions[32].AnimalPopulation);
+            foreach (var region in regions)
+            {
+                if (region.DepthKm != 0 || surface.ice_fraction[region.Region] != 1) continue;
+                Assert.Equal(region.IntelligentPopulation, region.AnimalPopulation);
+                Assert.Equal(0, region.Groups.Single(g => g.Group == "Plants").LivingSpecies);
+            }
+
+            // Warm land with no human settlement should retain its native plants and animals.
+            var warm = regions[2092];
+            Assert.Equal(0, warm.DepthKm);
+            Assert.Equal(0L, warm.IntelligentPopulation);
+            Assert.True(warm.AnimalPopulation > 0);
+            Assert.True(warm.Groups.Single(g => g.Group == "Plants").LivingSpecies > 0);
+            // The surveyed climate can also support plants where the initial estimate froze the soil.
+            Assert.True(regions[6046].AnimalPopulation > regions[6046].IntelligentPopulation);
+            Assert.True(regions[6046].Groups.Single(g => g.Group == "Plants").LivingSpecies > 0);
+            var humans = world.InitialConditions.opening!.species!.Single(t => t.name == "Humans");
+            Assert.Equal(humans.regional_individuals!, regions.Select(r => (double)r.IntelligentPopulation).ToArray());
+            Assert.Equal(8_300_678_396L, world.Snapshot().IntelligentPopulation);
+        }
+
+        [Fact]
+        public void OpeningWildlifeUsesLocalTemperatureWithinOneLatitudeBand()
+        {
+            // Identical terrain, light and available stock. Only the middle site is temperate.
+            var elevation = Enumerable.Repeat(-2.0, 32).ToArray();
+            var stock = new double[32];
+            var temperatures = Enumerable.Repeat(290.0, 32).ToArray();
+            elevation[8] = elevation[9] = elevation[10] = 1;
+            stock[8] = stock[9] = stock[10] = .5;
+            temperatures[8] = 225;
+            temperatures[10] = 380;
+            var config = new PlanetConfig(42, bands: 4, sectors: 8)
+            {
+                opening = new RegionalOpening
+                {
+                    age_years = 100_000_000,
+                    elevation_km = elevation,
+                    regional_temperature_k = temperatures,
+                    producer_biomass = stock,
+                    consumer_biomass = (double[])stock.Clone(),
+                    species = new[]
+                    {
+                        new SpeciesTemplate { name = "Shrub", group = "Plants", stock = "producer", habit = "land" },
+                        new SpeciesTemplate { name = "Grazer", group = "Mammals", stock = "consumer", habit = "land" }
+                    }
+                }
+            };
+            var world = PlanetsSession.Create(config, 42);
+            foreach (int i in new[] { 8, 9, 10 })
+            {
+                var region = world.InspectRegion(i);
+                Assert.Equal(0, region.DepthKm);
+                Assert.Equal(i == 9, region.AnimalPopulation > 0);
+                Assert.Equal(i == 9 ? 1 : 0, region.Groups.Single(g => g.Group == "Plants").LivingSpecies);
+            }
+        }
+
+        [Fact]
         public void ModernOpeningHasPolarIceAndOpenNorthAtlanticWater()
         {
             string path = Path.Combine(TestPaths.VectorRoot(), "planets", "modern-regional-climate", "params.json");
@@ -231,11 +298,20 @@ namespace HeatonLife.Tests
             session.Save(save);
             save.Position = 0;
             var replay = PlanetsSession.Load(save);
+            session.AdvanceTo(session.OpeningYear + 100);
+            Assert.Equal(opening.WorkingDigitalLinks, session.Snapshot().WorkingDigitalLinks);
+            Assert.Equal(session.AgeYears, terminal.Industry.LastMessageYear);
             session.AdvanceTo(next);
             replay.AdvanceTo(next);
             var updated = session.Snapshot();
             Assert.NotEqual(opening.IntelligentPopulation, updated.IntelligentPopulation);
-            Assert.True(updated.WorkingDigitalLinks > 0);
+            using var reference = JsonDocument.Parse(File.ReadAllText(
+                Path.Combine(TestPaths.VectorRoot(), "planets", "demographics", "params.json")));
+            var million = reference.RootElement.GetProperty("observations").EnumerateArray()
+                .Single(row => row.GetProperty("elapsed_years").GetInt64() == 1_000_000);
+            Assert.Equal(million.GetProperty("working_digital_links").GetInt32(), updated.WorkingDigitalLinks);
+            Assert.Equal(million.GetProperty("current_level").GetInt32(), updated.CurrentLevel);
+            Assert.Equal(9, updated.PeakLevel);
             Assert.Equal(updated.IntelligentPopulation, replay.Snapshot().IntelligentPopulation);
             Assert.Equal(updated.WorkingDigitalLinks, replay.Snapshot().WorkingDigitalLinks);
             Assert.Equal(opening.IntelligentPopulation, session.RestartFromFormation().Snapshot().IntelligentPopulation);

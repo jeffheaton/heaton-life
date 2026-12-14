@@ -84,6 +84,10 @@ def config_from_dict(data: Mapping[str, Any]) -> PlanetConfig:
 
 def _config_record(config: PlanetConfig) -> dict[str, Any]:
     record = asdict(config)
+    if config.water_delivery_spread == 1.55:
+        del record["water_delivery_spread"]
+    if config.plate_reference_water_km is None:
+        del record["plate_reference_water_km"]
     if config.water_reserve_years == 3:
         del record["water_reserve_years"]
     if config.mass_earth == 1:

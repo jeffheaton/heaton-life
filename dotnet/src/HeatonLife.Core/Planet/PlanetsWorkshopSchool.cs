@@ -10,6 +10,11 @@ namespace HeatonLife.Planet
         private double localCompliance, foreignCompliance, foreignMaterial;
         private double firstObservation, secondObservation, referenceLoad;
         private int peer = -1;
+        private bool taughtExperiment;
+        public long? FirstSampleYear { get; private set; }
+        public int SamplesReceived { get; private set; }
+        public int ImportedAssays { get; private set; }
+        public int RecordsReceived { get; private set; }
         private double trialLoad, trialError, correction;
         private long trialYear = -1, fittedYear = -1;
         private bool taughtCorrection;
@@ -18,6 +23,34 @@ namespace HeatonLife.Planet
         public int Lessons { get; private set; }
         public int RemoteTests { get; private set; }
         public int AcceptedJoints { get; private set; }
+        private long classYear = -1;
+        private double classLoad, classStock;
+        public int ClassesFunded { get; private set; }
+        public int ClassesGraduated { get; private set; }
+        public long? FirstGraduationYear { get; private set; }
+        public long? FirstJointYear { get; private set; }
+
+        // Reproduce the previous class's verified prediction under a different load.
+        internal double TrainResearchers(PlanetsIndustry shop, PlanetsWorkshopCrew crew, long year, double shortage)
+        {
+            if (shortage <= 0 || !crew.HasTools || crew.Learning <= 0 || crew.Manipulation <= 0 || year <= classYear)
+                return 0;
+            // Trained helpers already include the apprentices. Each pupil needs a separate teacher.
+            double seats = Math.Min(shortage, Math.Min(crew.Apprentices, crew.Helpers - crew.Apprentices));
+            if (seats <= 0 || !shop.PayDesignWork(seats / crew.Learning, .1 * seats)) return 0;
+            double trained = 0;
+            if (classYear == shop.PreviousRound(year) && classStock > 0 && classLoad != shop.TestLoad)
+            {
+                trained = Math.Min(seats, classStock / shop.Population);
+                ClassesGraduated++;
+                FirstGraduationYear ??= year;
+            }
+            classStock = seats * shop.Population;
+            classLoad = shop.TestLoad;
+            classYear = year;
+            ClassesFunded++;
+            return trained;
+        }
 
         // Effective compliance includes die and stock. Use two different local loads
         // to distinguish spring-back from the fixed offset in the work holder.
@@ -26,6 +59,7 @@ namespace HeatonLife.Planet
         // error. The people who learned the completed task may repeat ordinary fits.
         internal bool HasOpenInquiry(double mineral)
             => experimentYear < 0 || Math.Abs(localCompliance - (.018 + .12 * mineral)) > .0002 ||
+               peer >= 0 && foreignCompliance <= 0 ||
                trialYear >= 0 && !taughtCorrection && peer >= 0;
 
         internal bool Practice(PlanetsIndustry shop, PlanetsWorkshopCrew crew, long year, double mineral)
@@ -36,6 +70,14 @@ namespace HeatonLife.Planet
             if (experimentYear < 0 || Math.Abs(localCompliance - actual) > .0002)
             {
                 if (!shop.PayDesignWork(writing, .00055)) return false;
+                // A replacement local material needs its own lessons and fit.
+                taughtExperiment = Transferred = taughtCorrection = false;
+                trialYear = fittedYear = lessonYear = -1;
+                if (peer >= 0)
+                {
+                    if (Math.Abs(actual - foreignMaterial) < .0005) peer = -1;
+                    else SetReferenceLoad(actual);
+                }
                 firstObservation = Offset + .25 * actual;
                 secondObservation = Offset + .75 * actual;
                 localCompliance = (secondObservation - firstObservation) / .50;
@@ -54,9 +96,22 @@ namespace HeatonLife.Planet
                 Transferred = false;
                 return false;
             }
-            bool pupil = lessonYear == year - 1_000_000;
+            bool pupil = lessonYear >= 0 && lessonYear == shop.PreviousRound(year);
             lessonYear = year;
+            taughtExperiment = true;
             Lessons++;
+            // A quarry can supply a specimen even when it cannot provide a test record.
+            if (peer >= 0 && foreignCompliance <= 0)
+            {
+                if (shop.PayDesignWork(writing, .00055))
+                {
+                    double first = Offset + .25 * foreignMaterial;
+                    double second = Offset + .75 * foreignMaterial;
+                    foreignCompliance = (second - first) / .5;
+                    ImportedAssays++;
+                }
+                return false;
+            }
             if (!pupil) { Transferred = false; return false; }
             if (Transferred) return true;
             if (peer < 0 || foreignMaterial <= 0 || !shop.PayDesignWork(writing, .00028)) return false;
@@ -88,22 +143,35 @@ namespace HeatonLife.Planet
             }
             if (fittedYear >= year || Math.Abs(error) > .00025) return false;
             AcceptedJoints++;
+            FirstJointYear ??= year;
             return Transferred = true;
         }
 
-        internal void SendSample(PlanetsIndustry sender, PlanetsIndustry receiver,
-            PlanetsWorkshopSchool other, int region, long year)
+        private void SetReferenceLoad(double local) =>
+            referenceLoad = .55 + .9 * Math.Min(1, Math.Abs(foreignMaterial - local) / .12);
+
+        internal bool NeedsSample(long year) => lessonYear == year && !Transferred && peer < 0;
+
+        internal void ReceiveSample(PlanetsIndustry sender, PlanetsIndustry receiver,
+            int region, long year, double grade, int edges, double reserved)
         {
-            if (experimentYear < 0 || experimentYear >= year || lessonYear < year - 1_000_000 ||
-                other.Transferred || other.peer >= 0 || other.experimentYear < 0 ||
-                Math.Abs(localCompliance - other.localCompliance) < .0005) return;
-            // Reserve a sample and a marking tablet in addition to the ordinary paid shipment.
-            double sampleMass = .00006 * Math.Min(sender.Population, receiver.Population);
-            if (!sender.PaySchoolCargo(sampleMass)) return;
-            other.peer = region;
-            other.foreignCompliance = (secondObservation - firstObservation) / .50;
-            other.foreignMaterial = localCompliance;
-            other.referenceLoad = .55 + .9 * Math.Min(1, Math.Abs(localCompliance - other.localCompliance) / .12);
+            if (!NeedsSample(year)) return;
+            double material = .018 + .12 * grade;
+            if (Math.Abs(material - localCompliance) < .0005) return;
+            double mass = .00006 * Math.Min(sender.Population, receiver.Population);
+            if (!sender.PaySchoolCargo(mass, edges, reserved)) return;
+            peer = region;
+            foreignMaterial = material;
+            foreignCompliance = 0;
+            SetReferenceLoad(localCompliance);
+            var record = ReferenceEquals(sender, receiver) ? null : sender.School;
+            if (record != null && record.taughtExperiment && Math.Abs(record.localCompliance - material) <= 1e-12)
+            {
+                foreignCompliance = (record.secondObservation - record.firstObservation) / .5;
+                RecordsReceived++;
+            }
+            SamplesReceived++;
+            FirstSampleYear ??= year;
         }
 
         private double markedScale, markedYield;
@@ -138,6 +206,11 @@ namespace HeatonLife.Planet
             TrialCards++;
         }
 
-        internal void Close() { lessonYear = markingYear = -1; Transferred = false; }
+        internal void Close()
+        {
+            classStock = 0;
+            classYear = lessonYear = markingYear = -1;
+            Transferred = false;
+        }
     }
 }

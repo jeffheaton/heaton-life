@@ -1,8 +1,8 @@
 # Heaton Life User Guide — iPhone, iPad & Android
 
-Heaton Life is an app for exploring **emergence** — simple rules that grow complex, organic-looking behavior. It brings the classic systems of artificial life together in one place: cellular automata (MergeLife, Conway-style Life and its many relatives, Generations, Larger than Life, rule tables such as Langton's loops, Elementary, Cyclic, Wireworld), an unbounded HashLife plane for patterns of millions of cells, three flavors of Lenia, Gray-Scott reaction-diffusion, flocking boids, and deep-zoom fractals (Mandelbrot, Julia, Burning Ship, Newton). Create worlds, paint and edit them with pattern tools, open pattern files in all the common formats, breed brand-new MergeLife rules with the built-in evolver, and keep everything in your worlds library.
+Heaton Life lets you experiment with **emergence**, the way simple rules give rise to complex behavior. Try [Planets](#planets) to watch life spread across a changing world, grow a pattern in Conway’s Game of Life, breed new MergeLife rules, or explore a fractal. Each world gets its own place in your library.
 
-Everything runs and stays on your device — nothing is uploaded anywhere (see the [privacy policy](privacy.md)).
+Simulations run on your device. You choose when to export a copy or open an external link. See the [privacy policy](privacy.md).
 
 There is a separate guide for [Windows and macOS](manual-app.md).
 
@@ -14,28 +14,36 @@ There is a separate guide for [Windows and macOS](manual-app.md).
 - A **rule** is the set of constants inside a family: a Life-like rulestring such as `B3/S23`, a Generations rule such as `B2/S/C3`, a MergeLife rule code, a Cyclic state count. The same family with a different rule is a parallel universe — a pattern moved between rules usually dies within a step, and finding the ones that survive is half the fun.
 - A **world** is one live instance of a rule: its parameters, its starting seed, its current state, and its generation. It stays the same world through running, pausing, editing, and reloading.
 
-Families of rules create worlds. A world's family is fixed for its lifetime; the rule can change inside it.
+For a grid simulation, you can often change the rule within its family. [Planets](#planets) uses a shared set of rules and measures age in years. You can change the starting conditions or intervene as the planet evolves.
 
 ## Getting Started
 
-When you open Heaton Life, you'll see your **worlds library** — a card for every world you've created, each with a live thumbnail, its name, and its family, rule, and generation. The first time you launch the app this screen says **No worlds yet**.
+The **worlds library** shows a card for each saved world. Choose a card to continue, or use **+ New world** to start your first one.
 
 <img src="manual/mobile-library.jpg" alt="The worlds library on an iPhone" width="360">
 
 - **+ New world** — Opens the picker (next section).
-- **Import** — Opens your device's file picker to open a pattern file as a new world (see [Importing Patterns](#importing-patterns)).
-- The **☰** button opens the **MENU**: **New World from Clipboard** (a world from the pattern you copied last), **Evolve MergeLife**, this **Heaton Life Manual**, and the **About** screen (version, build time, and the simulation library build the app is running — include these if you report a problem).
+- **Import** — Choose a [pattern file](#importing-patterns) or a [planet checkpoint](#planets) to open as a new world.
+- **☰** — Open **New World from Clipboard**, **Evolve MergeLife**, this **Heaton Life Manual**, or **About**. About includes the app and library build details, **Privacy Policy**, and **Planet data credits**.
 
-On each card, **★** marks a favorite and **×** deletes the world after a confirmation. There is no undo for a delete.
+Use **★** to mark a favorite. Choose **…** to rename or duplicate a world, or to export a planet checkpoint. **×** deletes the world after confirmation. Deletion cannot be undone.
 
 ## Creating a World
 
-**+ New world** opens the picker: four categories, each card fronted by a live preview — **Cellular Automata** (MergeLife, Life-like, HashLife, Generations, Larger than Life, Rule Table, Elementary, Cyclic, Wireworld), **Continuous Fields** (Classic, Asymptotic, and Flow Lenia, plus Gray-Scott), **Swarms** (Reynolds boids), and **Fractals** (Mandelbrot, Julia, Burning Ship, Newton). Tap a category, then a family. MergeLife goes one step further: its card opens the **rule gallery** of featured rules, each running live, and you pick the one to start from.
+**+ New world** opens a picker with five categories. Scroll down to [**Planets**](#planets) for a globe, or pick a family from the other four categories below.
+
+- **Cellular Automata** — MergeLife, Life-like, HashLife, Generations, Larger than Life, Rule Table, Elementary, Cyclic, and Wireworld.
+- **Continuous Fields** — Classic, Asymptotic, and Flow Lenia, plus Gray-Scott.
+- **Swarms** — Reynolds boids.
+- **Fractals** — Mandelbrot, Julia, Burning Ship, and Newton.
+
+Tap a category, then a family. MergeLife opens a gallery of live previews so you can pick a starting rule.
 
 <img src="manual/mobile-picker.jpg" alt="New world: pick a category" width="360"> <img src="manual/mobile-gallery.jpg" alt="MergeLife: pick a rule" width="360">
 
 | Family | What you get |
 |---|---|
+| **Planets** | A globe with a changing climate, ecosystems, and civilizations. See [Planets](#planets) for your first experiment. |
 | **MergeLife** | Colorful cellular automata where every rule is a hex code; the gallery's featured rules are a starting point, and the [evolver](#evolving-mergelife-rules) breeds new ones. |
 | **Life-like** | Conway's Game of Life and its relatives — `B3/S23` and every common notation: isotropic, hexagonal, von Neumann, MAP, and the History and Super variants. |
 | **HashLife** | Life on a plane with no edges, for huge patterns and giant leaps in time (see [The Unbounded World](#the-unbounded-world-hashlife)). |
@@ -49,9 +57,51 @@ On each card, **★** marks a favorite and **×** deletes the world after a conf
 | **Gray-Scott** | Reaction-diffusion chemistry: spots, stripes, dividing blobs. |
 | **Reynolds** | Boids — flocking agents with no grid at all, in two dimensions or three. |
 
-Worlds are **born saved**: a new world joins your library immediately, is saved whenever you go back, and again when you leave the app. There is no Save button. New worlds are cut to the shape of your screen, so a phone world is tall and a tablet world matches its orientation.
+New worlds join your library automatically. Return to **Worlds** to save your progress. Grid worlds start with a shape that fits your screen.
+
+## Planets
+
+**Try a five-minute experiment.** Can a city get its power back after a solar storm? Start with **+ New world → Planets**. In **Earth’s History**, choose **Modern Earth · 2026**, then **Create world**. Cities are already lit, so you can watch a change right away.
+
+1. Open **Views**, choose **Surface**, and drag the globe to find a cluster of lights on the night side. Use **Camera** for more viewing controls.
+2. Tap a bright region to see who lives there. Choose a civilization at the top of the region card to see its settlements, food and water needs, aid, and migration.
+3. Open **Intervene**. Under **Disasters**, choose **Severe solar storm**, pick a strength, and choose **Simulate**.
+4. Advance through the aftermath one year at a time. Check which cities lose power and when service returns. Open **Journal** to revisit the event. When an entry has a location, you can jump to that region.
+
+<img src="manual/mobile-planets.jpg" alt="Modern Earth with the night side visible and the World overview below" width="360">
+
+### Choose a starting point
+
+- **Earth’s History** offers five starting dates, from Snowball Earth through Modern Earth. Each continues under the same simulation rules. See the [planet data credits](planet-credits.md) for the sources and assumptions behind these worlds.
+- **Earth’s Early Solar System** starts at formation. Choose **Earth** here to begin with a hot, lifeless planet. Watch for the first liquid water as it cools.
+- **Interesting Starter Planets** gives you different environments to explore. Compare their starting conditions before you choose one.
+- **Build a custom planet** lets you change the star, orbit, water, and grid. The life and civilization ratings are estimates. A promising start can still end in extinction.
+
+### Read the globe and the World card
+
+**Globe** keeps both sides lit. Colors identify civilizations. Where several share a region, the stripes show their shares of the local population. Tap a region to inspect it, or choose a civilization in the legend. Choose **Surface** to return to daylight, night, and clouds. You can also compare the terrain and temperature views.
+
+**World** opens on **Overview**. Tap **Mean temperature** to chart it over time, then add **Atmospheric CO₂** to compare the two. Change the range and drag the chart to look back. Use **Climate** for surface conditions and **Biosphere** for the species living there. World population counts intelligent inhabitants. Microbial biomass measures the carbon in microbes, in metric tons.
+
+**Civilization** ranks societies by current technology level, then population. Select a row once to center its territory and again to open its details. Compare the three technology readings after a solar storm.
+
+- **In use** shows the highest level any settlement in that civilization operates now.
+- **Still known** shows the highest level its people remember. They can remember how to run a Digital network even while the power is out. Skills can fade over generations without practice or teaching.
+- **Highest ever** records the civilization’s peak, even if the settlement that reached it is gone.
+
+### Control time and keep an experiment
+
+**Advance** moves forward by the amount shown. The arrow beside it lets you set a step or use **Automatic**, which adapts to the planet's stage. **Play** repeats steps at the selected **Speed**. Uncheck **Pause for reports** on a report to keep time moving. War can still stop the clock. When the first settlement or city appears, choose **Show on Globe** to visit it while paused.
+
+Use **Rewind** to revisit an earlier point. To try again from the opening conditions, use **☰ → Reset world…**. A dated Earth returns to its original date. You can revisit earlier runs under **Journal → Saved histories**.
+
+To continue elsewhere, return to **Worlds** and choose **… → Export current checkpoint…** on the planet's card. Save the JSON file with your device’s file picker. On the other device, choose **Import** on Worlds to create a separate world. A checkpoint recreates the current run from its starting conditions and actions. Other saved histories and local Journal snapshots stay on the original device.
+
+A long history can take time to reopen. The loading screen shows the planet’s age as it replays. You can cancel while it runs. If **Earlier save restored** appears, check the age before continuing. The app opened the most recent checkpoint it could read. Later changes may be missing.
 
 ## The World Screen
+
+The controls below apply to the grid and pattern simulations. For the globe and its clock, see [Planets](#planets).
 
 ### On a phone
 

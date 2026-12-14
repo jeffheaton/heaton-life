@@ -90,8 +90,8 @@ namespace HeatonLife.Planet
             FittingTolerance = .0022 + .0012 * crew.Manipulation;
             if (!crew.HasTools || crew.Learning <= 0 || crew.Manipulation <= 0 || specialists <= 0)
             { result = 4; return; }
-            bool receivedLesson = pupilYear == year - 1_000_000 && pupilYear >= 0;
-            if (!receivedLesson && (instructorYear != year - 1_000_000 || instructorYear < 0))
+            bool receivedLesson = pupilYear == shop.PreviousRound(year) && pupilYear >= 0;
+            if (!receivedLesson && (instructorYear != shop.PreviousRound(year) || instructorYear < 0))
             {
                 // Cut a test blank to a known length; measure it cooled in the master gauge.
                 if (!Spend(shop, .00022 / crew.Manipulation, .00014, .000020))

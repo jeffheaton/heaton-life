@@ -35,7 +35,7 @@ namespace HeatonLife.Tests
         [Fact]
         public void SaveBeforeTheRiftReproducesBothNewCoastsAndLivingCommunities()
         {
-            var config = PlanetStarters.All.Single(s => s.Id == "solar-earth").Config;
+            var config = SolarFixture.Config();
             config.terrain_profile = PlanetsSeaway.TerrainProfile;
             var session = PlanetsSession.Create(config, 20005);
             long before = PlanetsSeaway.FirstShiftYear - 1;

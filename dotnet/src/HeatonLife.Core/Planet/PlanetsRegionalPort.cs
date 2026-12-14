@@ -6,7 +6,11 @@ namespace HeatonLife.Planet
     public sealed class PlanetsRegionalPort
     {
         public int Supplier { get; internal set; } = -1;
+        internal int RepairPeer { get; set; } = -1;
         public int LessonFrom { get; internal set; } = -1;
+        public long? FirstTerminalYear { get; internal set; }
+        public long? FirstOperatorYear { get; internal set; }
+        internal bool Installed => Mounted >= .00035 && LessonFrom >= 0;
         public long SupplierFitYear { get; internal set; }
         public double SupplierFitError { get; internal set; }
         public double SupplierTolerance { get; internal set; }
@@ -61,6 +65,17 @@ namespace HeatonLife.Planet
 
         public PlanetsRegionalPort? RegionalPort { get; private set; }
         public bool PortOperating => RegionalPort?.Operating == true;
+
+        // A recent repair route is separate from the current shift's packet evidence.
+        internal int DistrictServicePeer(long year)
+        {
+            if (PortOperating) return LastPacketPeer;
+            if (RegionalPort?.Installed == true && LastMessageYear is long last && year > last && year - last <= 4)
+                return RegionalPort.RepairPeer;
+            return -1;
+        }
+
+        internal bool DistrictRetryDue => messageShiftYear >= 0 && DistrictServicePeer(messageShiftYear + 1) >= 0;
 
         internal void OpenDistrict(double population, double flow, double helpers, double pupils, double capability)
         {
@@ -137,13 +152,14 @@ namespace HeatonLife.Planet
 
         // An ongoing repair contract can buy tested replacement contacts from a supplier's
         // stocked electronics. Cargo and labor are charged at both ends even without barter.
-        internal static void SendReplacementOrder(PlanetsIndustry hub, PlanetsIndustry town)
+        internal static void SendReplacementOrder(PlanetsIndustry hub, PlanetsIndustry town, double? serviceTarget = null)
         {
             var port = town.RegionalPort;
-            if (port == null || port.Supplier != hub.region || !hub.HasPortStock || hub.sitePopulation <= 0 || town.sitePopulation <= 0 ||
+            if (port == null || (serviceTarget == null && port.Supplier != hub.region) ||
+                !hub.HasPortStock || hub.sitePopulation <= 0 || town.sitePopulation <= 0 ||
                 port.Students + port.Technicians <= 0) return;
             bool home = ReferenceEquals(hub, town);
-            double demand = Math.Max(0, .002 - port.Contacts);
+            double demand = Math.Max(0, (serviceTarget ?? .002) - port.Contacts);
             double mass = demand * town.sitePopulation;
             if (!home) mass = Math.Min(mass, .5 * Math.Min(hub.freight * hub.sitePopulation, town.freight * town.sitePopulation));
             mass = Math.Min(mass, Math.Min(hub.AvailableFittingLabor * hub.sitePopulation * .5, Math.Min(town.AvailableFittingLabor, town.AvailableShopOre) * town.sitePopulation * .5));
@@ -171,14 +187,40 @@ namespace HeatonLife.Planet
         private static double TerminalFreight(double delivery) => delivery + .00020;
         private static double TerminalHandling(double delivery) => TerminalFreight(delivery) * .75 + .00025;
 
+        internal void RecordTerminalProgress(long year)
+        {
+            var port = RegionalPort;
+            if (port == null || !port.Installed) return;
+            port.FirstTerminalYear ??= year;
+            // Count trained operators once. The actual shipment still needs its full crew.
+            if (port.Technicians >= TerminalHandling(0)) port.FirstOperatorYear ??= year;
+        }
+
         private bool CanServeDistrict(PlanetsRegionalPort port, double delivery, bool requireContacts)
         {
             double handling = TerminalHandling(delivery);
-            return GridRepairWork <= 0 && port.Mounted >= .00035 && port.LessonFrom >= 0 &&
+            return GridRepairWork <= 0 && port.Installed &&
                 port.Technicians >= handling && (!requireContacts || CoversOrder(port.Contacts, delivery)) &&
                 port.Generation >= DistrictTerminalPower &&
                 freight >= TerminalFreight(delivery) && AvailableFittingLabor >= handling &&
                 CanServicePort(port, DistrictTerminalPower, handling, recordOrder: requireContacts);
+        }
+
+        internal CivilianTerminalReserve? ReserveRenewal(double send)
+        {
+            if (sitePopulation <= 0 || PacketsReceived != 0 || RegionalPort == null ||
+                !CanServeDistrict(RegionalPort, send, false)) return null;
+            double crew = TerminalCrew(send);
+            if (AvailableFittingLabor < crew) return null;
+            return new CivilianTerminalReserve(this, crew, TerminalFreight(send));
+        }
+
+        // The buyer reads the low ten bits as stock on both detailed and recurring shifts.
+        private void SendInventory()
+        {
+            int reading = (int)Math.Round(1023 * Unit(food));
+            int inventory = (int)Math.Round(1023 * Unit(ore));
+            SentPacketValue = ((reading + 1) << 20) | ((region & 1023) << 10) | inventory;
         }
 
         internal static void OperateDistrictLink(PlanetsIndustry a, PlanetsIndustry b)
@@ -204,9 +246,7 @@ namespace HeatonLife.Planet
                 site.PowerGenerated += port.Generation; site.PowerConsumed += port.PaidPower;
                 site.ElectronicReadings++;
                 // Sense local stores and stocks and issue a distinct procurement message at each endpoint.
-                int reading = (int)Math.Round(1023 * Unit(site.food));
-                int inventory = (int)Math.Round(1023 * Unit(site.ore));
-                site.SentPacketValue = ((reading + 1) << 20) | ((site.region & 1023) << 10) | inventory;
+                site.SendInventory();
                 site.ComputerOperations += 3;
             }
             // A near-equal inventory can operate, but only material actually present ships.

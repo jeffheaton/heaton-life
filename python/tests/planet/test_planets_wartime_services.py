@@ -108,7 +108,8 @@ def test_quiet_control_keeps_power_and_no_smoke_appears_during_a_solar_storm():
     assert storm.power_outages is storm.solar_storm.settlements
     links = session.snapshot().recovery_links
     assert len(links) == CASE["working_links_before"]
-    assert all(not link.online and link.last_exchange_year == CASE["year"] for link in links)
+    assert storm.year == CASE["year"] + 8
+    assert all(not link.online and link.last_exchange_year == storm.year for link in links)
     assert all(link.observed_year == storm.year for link in links)
     lit = sum(s.industry.power_consumed > 0 for s in sites)
     assert 0 < lit < len(storm.power_outages)

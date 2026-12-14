@@ -11,7 +11,34 @@ namespace HeatonLife.Planet
     {
         // A change to the rules, order, default parameters, or numerical meaning of a replay
         // needs a new model ID and an explicit decision on support for older replay recipes.
-        public const string Model = "planets-coastal/29";
+        public const string Model = "planets-coastal/42";
+        internal const string OriginalModel = "planets-coastal/42-original-weathering";
+        private const string BeforeRenewalModel = "planets-coastal/41";
+        private const string BeforeRenewalOriginalModel = "planets-coastal/41-original-weathering";
+        private const string BeforeSuccessionModel = "planets-coastal/40";
+        private const string BeforeSuccessionOriginalModel = "planets-coastal/40-original-weathering";
+        private const string BeforeUpkeepModel = "planets-coastal/39";
+        private const string BeforeUpkeepOriginalModel = "planets-coastal/39-original-weathering";
+        private const string BeforeProspectingModel = "planets-coastal/38";
+        private const string BeforeProspectingOriginalModel = "planets-coastal/38-original-weathering";
+        private const string BeforeScienceInvestmentModel = "planets-coastal/37";
+        private const string BeforeScienceInvestmentOriginalModel = "planets-coastal/37-original-weathering";
+        private const string BeforeReceiptsModel = "planets-coastal/36";
+        private const string BeforeReceiptsOriginalModel = "planets-coastal/36-original-weathering";
+        private const string BeforeKnowledgeModel = "planets-coastal/35";
+        private const string BeforeWorkshopTimingModel = "planets-coastal/34";
+        private const string BeforeKnowledgeOriginalModel = "planets-coastal/35-original-weathering";
+        private const string BeforeWorkshopTimingOriginalModel = "planets-coastal/34-original-weathering";
+        private const string BeforeScientificExchangeModel = "planets-coastal/33";
+        private const string BeforeScientificExchangeOriginalModel = "planets-coastal/33-original-weathering";
+        private const string BeforeEducationModel = "planets-coastal/32";
+        private const string BeforeEducationOriginalModel = "planets-coastal/32-original-weathering";
+        private const string BeforeCivilizationClockModel = "planets-coastal/31";
+        private const string BeforeCivilizationClockOriginalModel = "planets-coastal/31-original-weathering";
+        private const string BeforePlantDispersalModel = "planets-coastal/30";
+        private const string BeforePlantDispersalOriginalModel = "planets-coastal/30-original-weathering";
+        private const string BeforeSurveyHabitatsModel = "planets-coastal/29";
+        private const string BeforeSurveyHabitatsOriginalModel = "planets-coastal/29-original-weathering";
         private const string BeforeDeterministicMathModel = "planets-coastal/28";
         private const string BeforeDeterministicMathOriginalModel = "planets-coastal/28-original-weathering";
         private const string BeforeRegionalBudgetsModel = "planets-coastal/27";
@@ -60,7 +87,6 @@ namespace HeatonLife.Planet
         private const string PreCivilWaterOriginalModel = "planets-coastal/6-original-weathering";
         private const string PreDroughtModel = "planets-coastal/5";
         private const string PreDroughtOriginalModel = "planets-coastal/5-original-weathering";
-        internal const string OriginalModel = "planets-coastal/29-original-weathering";
         private const string PreAffiliationModel = "planets-coastal/4";
         private const string PreAffiliationOriginalModel = "planets-coastal/4-original-weathering";
         private const string GeologicalModel = "planets-coastal/3";
@@ -71,6 +97,12 @@ namespace HeatonLife.Planet
         public string? UpgradedFromModel { get; private set; }
         /// <summary>Rules used by this history, including previously saved histories.</summary>
         public string ReplayModel { get; }
+        /// <summary>Largest playable recipe in UTF-8 bytes after decompression, per spec/planets.md.</summary>
+        public const int MaxReplayBytes = 16 * 1024 * 1024;
+        /// <summary>Maximum open objects and arrays in a replay, including the root.</summary>
+        public const int MaxReplayDepth = 64;
+        internal const string ReplayTooLarge = "The planet replay exceeds 16 MiB after decompression.";
+
         public const string SaveFormat = "heaton-planets-replay/1";
         public const string ActionSaveFormat = "heaton-planets-replay/2";
         public const string ConfiguredActionSaveFormat = "heaton-planets-replay/3";
@@ -136,10 +168,10 @@ namespace HeatonLife.Planet
         public PlanetsSnapshot Snapshot() => World.ObserveWorld();
 
         /// <summary>Inspect the habitat, regional life and settlements of one zero-based grid cell.</summary>
-        public PlanetsRegionSnapshot InspectRegion(int region) => World.FoodWeb!.ObserveRegion(region);
+        public PlanetsRegionSnapshot InspectRegion(int region) => World.FoodWeb!.ObserveRegion(region, AgeYears);
 
         /// <summary>Capture all regional observations at the current age in grid order.</summary>
-        public PlanetsRegionSnapshot[] InspectRegions() => World.FoodWeb!.ObserveRegions();
+        public PlanetsRegionSnapshot[] InspectRegions() => World.FoodWeb!.ObserveRegions(AgeYears);
 
         /// <summary>Whether regional drinking water falls short of basic needs, including water delivered by diversions.</summary>
         public bool IsDrinkingWaterShort(int region)
@@ -250,7 +282,7 @@ namespace HeatonLife.Planet
                 recipe.Actions.Exists(a => a.IsAdjustment || a.UnavailableReason != null) ? AdjustmentSaveFormat :
                 recipe.Actions.Exists(a => a.Setting != 0) ? ConfiguredActionSaveFormat : ActionSaveFormat;
             if (recipe.ModelId == LegacyModel) recipe.ModelId = PreviousOriginalModel;
-            using var writer = new PlanetJsonWriter(output);
+            using var writer = new PlanetJsonWriter(output, MaxReplayBytes);
             Codec.Write(writer, recipe);
         }
 
@@ -267,8 +299,10 @@ namespace HeatonLife.Planet
                                           Func<PlanetConfig, string?>? recoverStarter)
         {
             var recipe = ReadRecipe(input, recoverStarter);
-            var model = recipe.ModelId == PreviousModel || recipe.ModelId == GeologicalModel || recipe.ModelId == PreAffiliationModel || recipe.ModelId == PreDroughtModel || recipe.ModelId == PreCivilWaterModel || recipe.ModelId == PreFreightModel || recipe.ModelId == PreMigrationModel || recipe.ModelId == PreWaterDisputeModel || recipe.ModelId == PreWaterRequestModel || recipe.ModelId == PreOutsideCanalModel || recipe.ModelId == PreStandingWaterModel || recipe.ModelId == PreReserveModel || recipe.ModelId == PreConflictModel || recipe.ModelId == PreTerritoryModel || recipe.ModelId == RoundCraterModel || recipe.ModelId == PreCraterModel || recipe.ModelId == BeforeCalderaModel || recipe.ModelId == BeforeTsunamiModel || recipe.ModelId == BeforeGridRecoveryModel || recipe.ModelId == BeforeContactProductionModel || recipe.ModelId == BeforeLongerContactTradeModel || recipe.ModelId == BeforeTerminalReserveModel || recipe.ModelId == BeforeNeighborRecheckModel || recipe.ModelId == BeforeStormRepairModel || recipe.ModelId == BeforeVegetationRecoveryModel || recipe.ModelId == BeforeRegionalBudgetsModel || recipe.ModelId == BeforeDeterministicMathModel ? Model :
-                recipe.ModelId == PreviousOriginalModel || recipe.ModelId == LegacyModel || recipe.ModelId == GeologicalOriginalModel || recipe.ModelId == PreAffiliationOriginalModel || recipe.ModelId == PreDroughtOriginalModel || recipe.ModelId == PreCivilWaterOriginalModel || recipe.ModelId == PreFreightOriginalModel || recipe.ModelId == PreMigrationOriginalModel || recipe.ModelId == PreWaterDisputeOriginalModel || recipe.ModelId == PreWaterRequestOriginalModel || recipe.ModelId == PreOutsideCanalOriginalModel || recipe.ModelId == PreStandingWaterOriginalModel || recipe.ModelId == PreReserveOriginalModel || recipe.ModelId == PreConflictOriginalModel || recipe.ModelId == PreTerritoryOriginalModel || recipe.ModelId == RoundCraterOriginalModel || recipe.ModelId == PreCraterOriginalModel || recipe.ModelId == BeforeCalderaOriginalModel || recipe.ModelId == BeforeTsunamiOriginalModel || recipe.ModelId == BeforeGridRecoveryOriginalModel || recipe.ModelId == BeforeContactProductionOriginalModel || recipe.ModelId == BeforeLongerContactTradeOriginalModel || recipe.ModelId == BeforeTerminalReserveOriginalModel || recipe.ModelId == BeforeNeighborRecheckOriginalModel || recipe.ModelId == BeforeStormRepairOriginalModel || recipe.ModelId == BeforeVegetationRecoveryOriginalModel || recipe.ModelId == BeforeRegionalBudgetsOriginalModel || recipe.ModelId == BeforeDeterministicMathOriginalModel ? OriginalModel : recipe.ModelId;
+            // Both version 1 IDs use original weathering without the suffix.
+            bool originalWeathering = recipe.ModelId == PreviousOriginalModel || recipe.ModelId == LegacyModel ||
+                recipe.ModelId.EndsWith("-original-weathering", StringComparison.Ordinal);
+            var model = originalWeathering ? OriginalModel : Model;
             var session = new PlanetsSession(recipe.Config, recipe.Seed, model, recipe.StarterId);
             if (recipe.ModelId != model) session.UpgradedFromModel = recipe.ModelId;
             created?.Invoke(session);
@@ -336,12 +370,24 @@ namespace HeatonLife.Planet
             else TriggerDisaster(action.Kind, action.Region, action.Setting);
         }
 
+        /// <summary>Recognize playable replay tags in a decoded UTF-8 JSON object, even when
+        /// fields are reordered. Optionally identify retired research files so the app can
+        /// explain why they cannot be opened. This reads the stream without closing it.
+        /// Use Load or ReadReplayAge to validate the complete recipe.</summary>
+        /// <exception cref="InvalidDataException">Invalid JSON object or replay limit exceeded.</exception>
+        public static bool IsReplay(Stream decoded, bool includeRetired = false)
+        {
+            var reader = PlanetJsonReader.ForReplay(decoded);
+            try { return reader.HasReplayTag(includeRetired); }
+            catch (FormatException ex) { throw new InvalidDataException("The planet replay is not a valid JSON object.", ex); }
+        }
+
         /// <summary>Validate a replay and read its age without running its history.</summary>
         public static long ReadReplayAge(Stream input) => ReadRecipe(input).Year;
 
         private static Recipe ReadRecipe(Stream input, Func<PlanetConfig, string?>? recoverStarter = null)
         {
-            var reader = new PlanetJsonReader(input);
+            var reader = PlanetJsonReader.ForReplay(input);
             var recipe = Codec.Read(reader);
             reader.End();
             bool migrationMarkers = recipe.ModelId == Model || recipe.ModelId == OriginalModel ||
@@ -369,7 +415,20 @@ namespace HeatonLife.Planet
                 recipe.ModelId == BeforeStormRepairModel || recipe.ModelId == BeforeStormRepairOriginalModel ||
                 recipe.ModelId == BeforeVegetationRecoveryModel || recipe.ModelId == BeforeVegetationRecoveryOriginalModel ||
                 recipe.ModelId == BeforeRegionalBudgetsModel || recipe.ModelId == BeforeRegionalBudgetsOriginalModel ||
-                recipe.ModelId == BeforeDeterministicMathModel || recipe.ModelId == BeforeDeterministicMathOriginalModel;
+                recipe.ModelId == BeforeDeterministicMathModel || recipe.ModelId == BeforeDeterministicMathOriginalModel ||
+                recipe.ModelId == BeforeSurveyHabitatsModel || recipe.ModelId == BeforeSurveyHabitatsOriginalModel ||
+                recipe.ModelId == BeforePlantDispersalModel || recipe.ModelId == BeforePlantDispersalOriginalModel ||
+                recipe.ModelId == BeforeCivilizationClockModel || recipe.ModelId == BeforeCivilizationClockOriginalModel ||
+                recipe.ModelId == BeforeEducationModel || recipe.ModelId == BeforeEducationOriginalModel ||
+                recipe.ModelId == BeforeScientificExchangeModel || recipe.ModelId == BeforeScientificExchangeOriginalModel ||
+                recipe.ModelId == BeforeRenewalModel || recipe.ModelId == BeforeRenewalOriginalModel ||
+                recipe.ModelId == BeforeSuccessionModel || recipe.ModelId == BeforeSuccessionOriginalModel ||
+                recipe.ModelId == BeforeUpkeepModel || recipe.ModelId == BeforeUpkeepOriginalModel ||
+                recipe.ModelId == BeforeProspectingModel || recipe.ModelId == BeforeProspectingOriginalModel ||
+                recipe.ModelId == BeforeScienceInvestmentModel || recipe.ModelId == BeforeScienceInvestmentOriginalModel ||
+                recipe.ModelId == BeforeReceiptsModel || recipe.ModelId == BeforeReceiptsOriginalModel ||
+                recipe.ModelId == BeforeKnowledgeModel || recipe.ModelId == BeforeKnowledgeOriginalModel ||
+                recipe.ModelId == BeforeWorkshopTimingModel || recipe.ModelId == BeforeWorkshopTimingOriginalModel;
             bool actionModel = migrationMarkers ||
                 recipe.ModelId == GeologicalModel || recipe.ModelId == GeologicalOriginalModel;
             bool current = recipe.Format == SaveFormat && (actionModel || recipe.ModelId == PreviousModel ||

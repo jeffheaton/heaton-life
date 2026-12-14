@@ -91,7 +91,10 @@ namespace HeatonLife.Tests
                 session.InspectRegion(original.Region).Settlements.Single(s => s.SpeciesId == original.SpeciesId);
             Assert.True(Observe(gift).FoodInventory > Observe(control).FoodInventory);
             Assert.True(Observe(gift).Inhabitants > Observe(control).Inhabitants);
-            Assert.Equal(warehouse, recipient.Industry.FoodInventory);
+            var comparison = control.World.FoodWeb!.Societies!.Settlements.Single(s =>
+                s.Region == original.Region && s.SpeciesId == original.SpeciesId);
+            Assert.Equal(comparison.Industry.FoodInventory, recipient.Industry.FoodInventory);
+            Assert.True(recipient.Industry.FoodInventory <= warehouse);
             using var save = new MemoryStream();
             gift.Save(save);
             save.Position = 0;

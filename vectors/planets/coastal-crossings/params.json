@@ -1,46 +1,57 @@
 {
   "starter": "solar-earth",
   "seed": 20005,
-  "year": 1750000000,
-  "through": 1800000000,
   "cases": [
     {
+      "year": 1240000000,
+      "through": 1290000000,
       "kind": "land_bridge",
-      "region": 505,
-      "bank_a": 504,
-      "bank_b": 506,
+      "region": 874,
+      "bank_a": 873,
+      "bank_b": 875,
       "arrivals": [
         {
           "group": "Plants",
           "species_id": 0,
-          "from_region": 504,
-          "to_region": 506,
-          "year": 1759000000,
-          "established_year": 1772000000
+          "from_region": 873,
+          "to_region": 875,
+          "year": 1246000000,
+          "established_year": 1274000000
         },
         {
           "group": "Invertebrates",
           "species_id": 1000016,
-          "from_region": 504,
-          "to_region": 506,
-          "year": 1773000000,
-          "established_year": 1789000000
+          "from_region": 875,
+          "to_region": 873,
+          "year": 1262000000,
+          "established_year": 1275000000
         }
       ]
     },
     {
+      "year": 1750000000,
+      "through": 1800000000,
+      "kind": "land_bridge",
+      "region": 511,
+      "bank_a": 510,
+      "bank_b": 512,
+      "arrivals": []
+    },
+    {
+      "year": 1750000000,
+      "through": 1800000000,
       "kind": "sea_channel",
-      "region": 373,
-      "bank_a": 372,
-      "bank_b": 374,
+      "region": 325,
+      "bank_a": 324,
+      "bank_b": 326,
       "arrivals": [
         {
           "group": "Invertebrates",
           "species_id": 1,
-          "from_region": 374,
-          "to_region": 372,
-          "year": 1770000000,
-          "established_year": 1782000000
+          "from_region": 326,
+          "to_region": 324,
+          "year": 1766000000,
+          "established_year": 1778000000
         }
       ]
     }

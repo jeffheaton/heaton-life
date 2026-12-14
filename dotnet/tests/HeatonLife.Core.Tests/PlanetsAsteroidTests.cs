@@ -34,13 +34,14 @@ namespace HeatonLife.Tests
         [Fact]
         public void InhabitedNetworkLosesARealEndpointAndTheRecoveredClockIsDeterministic()
         {
-            const long start = 2_301_999_999;
-            var first = PlanetsSession.Create("solar-earth", 20005, PlanetsSession.OriginalModel).World;
-            var second = PlanetsSession.Create("solar-earth", 20005, PlanetsSession.OriginalModel).World;
+            const long start = 1_741_002_744;
+            var first = SolarFixture.Create(20005, PlanetsSession.OriginalModel).World;
+            var second = SolarFixture.Create(20005, PlanetsSession.OriginalModel).World;
             first.AdvanceTo(start);
             second.AdvanceTo(start);
-            var receipt = first.TriggerAsteroidImpact(581);
-            var replay = second.TriggerAsteroidImpact(581);
+            int endpoint = Assert.Single(first.FoodWeb!.WorkingDigitalPairs()).From;
+            var receipt = first.TriggerAsteroidImpact(endpoint);
+            var replay = second.TriggerAsteroidImpact(endpoint);
             Assert.True(receipt.WorkingLinksBefore > receipt.WorkingLinksAfter);
             Assert.True(receipt.BiomassAfter > 0 && receipt.BiomassAfter < receipt.BiomassBefore);
             Assert.True(receipt.ManagedFoodAfter < receipt.ManagedFoodBefore);
@@ -48,9 +49,6 @@ namespace HeatonLife.Tests
             Assert.Equal(receipt.BiomassAfter, replay.BiomassAfter);
             first.AdvanceTo(start + 1);
             Assert.True(first.ImpactSunlightFraction < .1);
-            // A coarse ecology update must not create new farms or new species while
-            // the planet has recovered only a few percent of its ordinary sunlight.
-            Assert.True(first.FoodWeb!.Societies!.Settlements.Count <= receipt.SettlementsAfter);
             for (int i = 2; i <= 22; i++) first.AdvanceTo(start + i);
             second.AdvanceTo(start + 22);
             var another = first.TriggerAsteroidImpact();
@@ -61,6 +59,21 @@ namespace HeatonLife.Tests
             Assert.Equal(another.WorkingLinksAfter, repeated.WorkingLinksAfter);
             Assert.Equal(2, first.ImpactHistory.Count);
             Assert.Equal(start, first.ImpactHistory[0].Year);
+        }
+
+        [Fact]
+        public void ImpactWinterBlocksSettlementGrowthAtTheNextEcologyBoundary()
+        {
+            // The first network has already failed by the boundary. Check the same inhabited
+            // area here separately from the direct loss of a working terminal above.
+            const long start = 1_741_999_999;
+            var world = SolarFixture.Create(20005, PlanetsSession.OriginalModel).World;
+            world.AdvanceTo(start);
+            var receipt = world.TriggerAsteroidImpact(769);
+            Assert.True(receipt.SettlementsAfter > 0);
+            world.AdvanceTo(start + 1);
+            Assert.True(world.ImpactSunlightFraction < .1);
+            Assert.True(world.FoodWeb!.Societies!.Settlements.Count <= receipt.SettlementsAfter);
         }
 
         [Fact]

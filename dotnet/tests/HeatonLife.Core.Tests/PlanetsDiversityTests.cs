@@ -10,9 +10,9 @@ namespace HeatonLife.Tests
         [Fact]
         public void ADerivedAnimalPaysForTheFounderOfANewBodyPlan()
         {
-            var config = PlanetStarters.All.Single(s => s.Id == "solar-earth").Config;
-            // This history produces a new body plan from a previously derived animal.
-            var world = PlanetsSession.Create(config, 20001, PlanetsSession.OriginalModel).World;
+            var config = SolarFixture.Config();
+            // This replay includes mammals descending from a derived amphibian.
+            var world = PlanetsSession.Create(config, 20011, PlanetsSession.OriginalModel).World;
             var web = world.FoodWeb!;
             bool foundDerivedParent = false;
             web.LandSpeciesChanged += birth =>
@@ -29,7 +29,7 @@ namespace HeatonLife.Tests
                 Assert.True(birth.DonorDebit >= birth.FounderBiomass && birth.FounderBiomass > 0);
                 foundDerivedParent = true;
             };
-            world.AdvanceTo(3_000_000_000);
+            world.AdvanceTo(1_311_000_000);
             Assert.True(foundDerivedParent);
         }
 

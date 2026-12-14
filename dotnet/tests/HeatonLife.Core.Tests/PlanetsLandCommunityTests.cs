@@ -36,8 +36,29 @@ namespace HeatonLife.Tests
                 Assert.True(site.Labor > 0 && site.FoodForTrade > 0);
                 if (site.Industry.LocalProductionLevel >= 4)
                 {
-                    Assert.True(site.Industry.PhysicalTrades >= site.Industry.RecordedTrades && site.Industry.RecordedTrades > 0);
-                    Assert.True(site.Industry.Records?.HasReaders);
+                    var records = Assert.IsType<PlanetsRecordkeeping>(site.Industry.Records);
+                    Assert.True(site.Industry.PhysicalTrades >= site.Industry.RecordedTrades);
+                    if (site.Industry.LocalProductionLevel >= 6)
+                    {
+                        Assert.True(site.Industry.ResearchLabor > 0);
+                        Assert.Equal(2, site.Industry.ConfirmedPredictions);
+                    }
+                    if (!site.Industry.OperatingAccounts)
+                    {
+                        // Local research can keep an established town working after trade lapses.
+                        Assert.True(site.Industry.PublicWorks >= .012 && site.Industry.ResearchLabor > 0);
+                        Assert.Equal(1, site.Industry.Experiments);
+                    }
+                    else if (site.Industry.RecordedTrades == 0)
+                    {
+                        Assert.True(records.OperatingGranary);
+                        Assert.True(records.StoredRations > 0 && records.IssuedRations > 0);
+                    }
+                    else
+                    {
+                        Assert.True(records.HasReaders);
+                        Assert.True(site.Industry.TradeSent > 0 && site.Industry.TradeReceived > 0);
+                    }
                 }
                 else
                 {

@@ -94,7 +94,10 @@ namespace HeatonLife.Planet
             elevation = env.elevation_km;
             light = env.light;
             if (PlanetsDrift.IsDrift(config.terrain_profile))
-                drift = new PlanetsDrift(config, elevation, terrain.Waterline(config.water_inventory));
+            {
+                double reference = config.plate_reference_water_km ?? config.water_inventory;
+                drift = new PlanetsDrift(config, elevation, terrain.Waterline(reference));
+            }
             waterline = lastWaterline = terrain.Waterline(0);
             regionBand = new int[RegionCount];
             neighbors = new int[RegionCount][];

@@ -1,0 +1,23 @@
+{
+  "scenario": "earth-modern",
+  "seed": 58104,
+  "storm_setting": 2,
+  "peak_and_knowledge": 9,
+  "operating_by_civilization": [
+    {"years_after_storm": 0, "levels": [8, 8, 8, 8, 8, 7]},
+    {"years_after_storm": 1, "levels": [9, 9, 9, 9, 9, 7]},
+    {"years_after_storm": 4, "levels": [9, 9, 9, 9, 9, 9]}
+  ],
+  "unsupported": {
+    "operating": 3,
+    "elapsed_years": [1, 10, 74, 75, 149, 150, 300, 450, 1000000],
+    "knowledge": [9, 9, 9, 8, 8, 7, 5, 3, 3]
+  },
+  "mill": {
+    "proven_ratio": 4,
+    "recovery": [
+      {"closed_years": 10, "retained_ratio": 4, "paid_shifts_to_rebuild": 3},
+      {"closed_years": 300, "retained_ratio": 0, "paid_shifts_to_rebuild": 9}
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "starter": "solar-earth",
+  "seed": 20005,
+  "save_year": 840000000,
+  "target": 693,
+  "established_year": 927000000,
+  "flights": [
+    {
+      "year": 833000000,
+      "source": 822,
+      "target": 854,
+      "spent": 1.0883535476314116e-08,
+      "received": 1.0385878784554223e-09
+    },
+    {
+      "year": 856000000,
+      "source": 823,
+      "target": 693,
+      "spent": 1.0153638031408824e-08,
+      "received": 1.0117217992519852e-09
+    }
+  ]
+}

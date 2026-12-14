@@ -1,29 +1,55 @@
 {
   "starter": "earth-pangaea",
-  "seed": 58101,
+  "seed": 58102,
   "fish_species_id": 3000010,
   "checks": [
     {
-      "elapsed_myr": 6,
-      "region": 3228,
-      "intelligent_population": 7914341247799
+      "elapsed_myr": 4,
+      "region": 4487,
+      "intelligent_population": 8454262550807
     },
     {
-      "elapsed_myr": 11,
-      "region": 7937,
-      "intelligent_population": 6517817273595
+      "elapsed_myr": 5,
+      "region": 3873,
+      "intelligent_population": 7938127308089
     }
   ],
-  "food_press": {
-    "elapsed_myr": 33,
-    "region": 4129,
-    "species_id": 3000011
+  "workshops": {
+    "starter": "solar-earth",
+    "seed": 20012,
+    "food_press": {
+      "elapsed_years": 1702000000,
+      "region": 647,
+      "species_id": 1000020
+    },
+    "exhausted_freight": {
+      "elapsed_years": 1703000450,
+      "region": 648,
+      "species_id": 1000020,
+      "later_myr": 1835,
+      "intelligent_population": 115251623
+    }
   },
-  "exhausted_freight": {
-    "elapsed_myr": 40,
-    "region": 2420,
-    "species_id": 3000011,
+  "extended": {
+    "seed": 58101,
+    "food_press": {
+      "elapsed_years": 4000285,
+      "region": 6794,
+      "species_id": 3000011
+    },
+    "exhausted_freight": {
+      "elapsed_years": 24000000,
+      "region": 2974,
+      "species_id": 3000011,
+      "later_myr": 45,
+      "intelligent_population": 4531104457
+    }
+  },
+  "original_freight": {
+    "elapsed_years": 24000000,
+    "region": 1060,
+    "species_id": 3000009,
     "later_myr": 45,
-    "intelligent_population": 144897830543
+    "intelligent_population": 43635798159
   }
 }

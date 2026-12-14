@@ -7,6 +7,7 @@ internal sealed class DigitalService(string group)
 {
     private const long UpdateYears = 1_000_000;
     internal const int RequiredUpdates = 10;
+    private long lastSample = -1;
 
     public string Group { get; } = group;
     public long Last { get; private set; } = -1;
@@ -24,8 +25,15 @@ internal sealed class DigitalService(string group)
         {
             return; // This species already has a verified pair delivering service on this update.
         }
-        Count = year - Last == UpdateYears ? Count + 1 : 1;
         Last = year;
+        // Short workshop cycles prove service, but only the historical million-year
+        // checkpoints count toward the streak. Extra deliveries must not break it.
+        if (year % UpdateYears != 0)
+        {
+            return;
+        }
+        Count = year - lastSample == UpdateYears ? Count + 1 : 1;
+        lastSample = year;
         MaxUpdates = Math.Max(MaxUpdates, Count);
         if (Count == RequiredUpdates)
         {

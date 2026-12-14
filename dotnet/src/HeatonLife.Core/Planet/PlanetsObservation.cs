@@ -41,6 +41,7 @@ namespace HeatonLife.Planet
         public string Group { get; }
         public int CurrentLevel { get; }
         public int PeakLevel { get; }
+        public int KnowledgeLevel { get; }
         /// <summary>All local residents of the species maintaining this settlement.</summary>
         public long Inhabitants { get; }
         /// <summary>Energy actually consumed by the site's machines and terminals in the latest update.</summary>
@@ -56,10 +57,11 @@ namespace HeatonLife.Planet
         public double OreInventory { get; }
         public double SpareParts { get; }
 
-        internal PlanetsSettlementSnapshot(PlanetsSettlement site, long residents)
+        internal PlanetsSettlementSnapshot(PlanetsSettlement site, long residents, long year)
         {
             (Region, SpeciesId, Group, CurrentLevel, PeakLevel, Inhabitants) =
                 (site.Region, site.SpeciesId, site.Group, site.CurrentLevel, site.PeakLevel, residents);
+            KnowledgeLevel = residents > 0 ? site.KnowledgeAt(year) : 0;
             CivilizationId = site.CivilizationId;
             CivilizationName = site.CivilizationName;
             CivicPopulation = site.CivicPopulationAt(residents);
@@ -81,6 +83,10 @@ namespace HeatonLife.Planet
         public int RegionCount => Bands * Sectors;
         public int CurrentLevel { get; }
         public int PeakLevel { get; }
+        /// <summary>Highest retained capability in an inhabited settlement.</summary>
+        public int KnowledgeLevel { get; }
+        /// <summary>One entry per civilization in founding order, including extinct societies.</summary>
+        public IReadOnlyList<PlanetsCivilizationLevels> CivilizationLevels { get; }
         public int WorkingDigitalLinks { get; }
         /// <summary>Original terminal pairs under active disruption or post-disruption follow-up.</summary>
         public IReadOnlyList<PlanetsRecoveryLink> RecoveryLinks { get; }
@@ -113,12 +119,12 @@ namespace HeatonLife.Planet
             return groups;
         }
 
-        internal static List<PlanetsSettlementSnapshot> CopySettlements(PlanetsFoodWeb web, int? region)
+        internal static List<PlanetsSettlementSnapshot> CopySettlements(PlanetsFoodWeb web, int? region, long year)
         {
             var result = new List<PlanetsSettlementSnapshot>();
             foreach (var site in web.Societies!.Settlements)
                 if (!region.HasValue || site.Region == region.Value)
-                    result.Add(new PlanetsSettlementSnapshot(site, web.RegionInhabitants(site)));
+                    result.Add(new PlanetsSettlementSnapshot(site, web.RegionInhabitants(site), year));
             return result;
         }
 
@@ -129,7 +135,6 @@ namespace HeatonLife.Planet
             AgeYears = world.AgeYears;
             Sectors = web.Sectors;
             Bands = web.RegionCount / Sectors;
-            CurrentLevel = societies.CurrentLevel;
             PeakLevel = societies.PeakLevel;
             WorkingDigitalLinks = census.WorkingLinksBefore;
             RecoveryLinks = world.ObservedRecoveryLinks;
@@ -141,7 +146,13 @@ namespace HeatonLife.Planet
             web.CountSurveySpecies(census, null);
             Groups = CopyGroups(census, Populations);
             Civilizations = societies.Civilizations.ToArray();
-            Settlements = CopySettlements(web, null);
+            Settlements = CopySettlements(web, null, AgeYears);
+            CivilizationLevels = societies.ObserveLevels(Settlements);
+            foreach (var levels in CivilizationLevels)
+            {
+                KnowledgeLevel = Math.Max(KnowledgeLevel, levels.KnowledgeLevel);
+                CurrentLevel = Math.Max(CurrentLevel, levels.CurrentLevel);
+            }
         }
     }
 
@@ -220,20 +231,20 @@ namespace HeatonLife.Planet
 
     public sealed partial class PlanetsFoodWeb
     {
-        internal PlanetsRegionSnapshot ObserveRegion(int region)
+        internal PlanetsRegionSnapshot ObserveRegion(int region, long year)
         {
             if (region < 0 || region >= RegionCount) throw new ArgumentOutOfRangeException(nameof(region));
             return ObserveRegion(region, ImpactPopulations().ToArray(), new PlanetsImpactReport(),
-                PlanetsSnapshot.CopySettlements(this, region));
+                PlanetsSnapshot.CopySettlements(this, region, year));
         }
 
-        internal PlanetsRegionSnapshot[] ObserveRegions()
+        internal PlanetsRegionSnapshot[] ObserveRegions(long year)
         {
             var byRegion = new List<PlanetsSettlementSnapshot>?[RegionCount];
             foreach (var site in Societies!.Settlements)
             {
                 var local = byRegion[site.Region] ??= new List<PlanetsSettlementSnapshot>();
-                local.Add(new PlanetsSettlementSnapshot(site, RegionInhabitants(site)));
+                local.Add(new PlanetsSettlementSnapshot(site, RegionInhabitants(site), year));
             }
 
             var regions = new PlanetsRegionSnapshot[RegionCount];

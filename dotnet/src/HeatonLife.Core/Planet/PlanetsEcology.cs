@@ -2,7 +2,7 @@ using System;
 
 namespace HeatonLife.Planet
 {
-    /// <summary>Global ecology from a hot, lifeless planet onward. Stocks are normalized to planetary area and the clock ticks in Myr.</summary>
+    /// <summary>Global ecology from a hot, lifeless planet onward. Stocks are normalized to planetary area and ecology and civilization share one timeline.</summary>
     public sealed partial class PlanetsEcology
     {
         private const long MillionYears = 1_000_000;
@@ -200,11 +200,16 @@ namespace HeatonLife.Planet
                 transientCensus = false;
             }
             int targetTick = (int)(ageYears / MillionYears);
-            while (lastTick < targetTick)
+            while (lastTick < targetTick || NextCivilizationYear <= ageYears)
             {
                 long sample = NextProductionBoundary();
+                if (NextCivilizationYear < sample && NextCivilizationYear <= ageYears)
+                {
+                    AdvanceWorkshops(NextCivilizationYear);
+                    continue;
+                }
                 if (sample > ageYears) break;
-                AdvanceDisturbances(sample);
+                AdvanceDisturbances(sample, production: true);
                 if (NextProductionBoundary() > sample) continue; // A war may have started a new multi-year disaster.
                 FoodWeb?.EndPlantRecovery(); // The ecological step resumes ordinary growth and plate transport.
                 EndServiceRecovery(); // Ordinary industrial production now operates every surviving settlement.
@@ -217,6 +222,7 @@ namespace HeatonLife.Planet
                 ResetSettlementFood(sample);
                 if (pendingGifts != null) ObserveGiftRecipients(sample);
                 DiscoverConflicts(sample, null);
+                ScheduleWorkshops(sample);
             }
             AdvanceDisturbances(ageYears);
             AgeYears = ageYears;

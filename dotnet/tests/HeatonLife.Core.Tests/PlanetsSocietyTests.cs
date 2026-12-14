@@ -71,6 +71,9 @@ namespace HeatonLife.Tests
             };
             for (long year = world.AgeYears + 1_000_000; year <= 5_000_000_000; year += 1_000_000)
             {
+                // Capture the opening after all shorter field shifts. Only the final
+                // ecology harvest belongs in this crop balance.
+                world.AdvanceTo(year - 1);
                 seedChange.Clear();
                 staffChange.Clear();
                 foodChange.Clear();

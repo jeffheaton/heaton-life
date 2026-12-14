@@ -120,10 +120,10 @@ namespace HeatonLife.Planet
         // and harvests. Retain the census order so snapshot and history sums agree bit for bit.
         private readonly List<double> occupiedPopulationStocks = new List<double>();
         private int regionalLivingSpecies;
-        private int plantStockIndex = -1;
+        private int plantStockIndex = -1, algaeStockIndex = -1;
 
-        // Only a producer's biomass changed. Preserve the last animal census and its clock.
-        private void RefreshPlantCensus(FoodWebPopulation plants)
+        // Refresh biomass after a local harvest without advancing the population clock.
+        private void RefreshStockCensus(FoodWebPopulation plants)
         {
             if (censusSlots.TryGetValue(plants, out var slot))
             {
@@ -134,8 +134,9 @@ namespace HeatonLife.Planet
                     species.TotalStock = total;
                 }
             }
-            if (plantStockIndex >= 0)
-                occupiedPopulationStocks[plantStockIndex] = slot != null && slot.Species.Count == 1
+            int index = plants == Algae ? algaeStockIndex : plants == Shore?.Plants.Population ? plantStockIndex : slot?.StockIndex ?? -1;
+            if (index >= 0)
+                occupiedPopulationStocks[index] = slot != null && slot.Species.Count == 1
                     ? slot.Species[0].TotalStock : PlanetMath.Sum(plants.Stock);
         }
 
@@ -146,6 +147,8 @@ namespace HeatonLife.Planet
             double stock = slot != null && slot.Species.Count == 1
                 ? slot.Species[0].TotalStock : PlanetMath.Sum(pop.Stock);
             if (stock <= 0) return;
+            if (slot != null) slot.StockIndex = occupiedPopulationStocks.Count;
+            if (pop == Algae) algaeStockIndex = occupiedPopulationStocks.Count;
             if (pop == Shore?.Plants.Population) plantStockIndex = occupiedPopulationStocks.Count;
             occupiedPopulationStocks.Add(stock);
             if (slot?.Survey == true)

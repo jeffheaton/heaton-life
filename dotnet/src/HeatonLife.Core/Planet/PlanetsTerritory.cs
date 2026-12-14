@@ -36,7 +36,8 @@ namespace HeatonLife.Planet
         internal readonly int Region;
         internal long Last, Reviewed, GuardUntil = -1, LastFreight = -1, LastLevyYear = -1;
         internal int Claimant, Controller, Guarantor, Trust, Grievance, Deliveries, PreviousA, PreviousB;
-        internal int MaterialLevies;
+        internal long NextReview = long.MaxValue;
+        internal int ReviewsLeft, MaterialLevies;
         internal bool PetitionHeard, JointClaim;
         internal double Tribute, Cost, Share, HarvestA, HarvestB, OpeningA, OpeningB;
         internal string Term = "shared_use", Leadership = "pragmatic", Signal = "stable_exchange";
@@ -54,6 +55,7 @@ namespace HeatonLife.Planet
     public sealed partial class PlanetsEcology
     {
         private readonly SortedDictionary<int, PlanetsLandRight> landRights = new();
+        private long nextTitleReview = long.MaxValue;
         private readonly Dictionary<int, int> administrations = new();
         private readonly Dictionary<int, long> lastCostlyConflict = new();
         public IReadOnlyList<PlanetsTerritory> Territories
@@ -356,6 +358,43 @@ namespace HeatonLife.Planet
             { A = a; B = b; Route = route; Freight = freight; }
         }
 
+        // Only an existing, paid title can get follow-up hearings between harvests.
+        private void ReviewTitles(long year)
+        {
+            if (year != nextTitleReview) return;
+            nextTitleReview = long.MaxValue;
+            var web = FoodWeb!;
+            var culture = web.Societies!;
+            bool changed = false;
+            foreach (int region in new List<int>(landRights.Keys))
+            {
+                var r = landRights[region];
+                if (r.Controller == 0 || r.PetitionHeard) continue;
+                if (r.NextReview == year)
+                {
+                    r.NextReview = --r.ReviewsLeft > 0 ? year + 10 : long.MaxValue;
+                    bool Eligible(PlanetsSettlement s) => culture.At(s.Slot) == s && CanUseLand(s) &&
+                        !culture.AdministrationChanged(s.CivilizationId, r.Last);
+                    if (!Eligible(r.A) || !Eligible(r.B))
+                    {
+                        SetController(r, 0);
+                        landRights.Remove(region);
+                        r.Term = "restored";
+                        RightNotice(year, r, "settlement", "access_ended");
+                        continue;
+                    }
+                    var witnesses = new List<PlanetsSettlement>();
+                    foreach (var site in culture.Settlements)
+                        if (site.Region == region && CanUseLand(site)) witnesses.Add(site);
+                    witnesses.Sort(OrderSite);
+                    changed |= ReviewExclusiveRight(r, year, witnesses);
+                }
+                if (r.Controller > 0 && !r.PetitionHeard)
+                    nextTitleReview = Math.Min(nextTitleReview, r.NextReview);
+            }
+            if (changed) web.ResetSettlementFood(year, (impacts?.TransmissionAt(year) ?? 1) * DisasterLightAt(year));
+        }
+
         private void ReviewTerritories(long year, HashSet<int>? regions)
         {
             var web = FoodWeb!;
@@ -424,7 +463,9 @@ namespace HeatonLife.Planet
             {
                 if (regions != null && !regions.Contains(region)) continue;
                 var old = landRights[region];
-                if (contacts.TryGetValue(region, out var c) && (old.A == c.A && old.B == c.B || old.A == c.B && old.B == c.A)) continue;
+                if (contacts.TryGetValue(region, out var c) && (old.A == c.A && old.B == c.B || old.A == c.B && old.B == c.A) &&
+                    (old.Term == "shared_use" || !web.Societies!.AdministrationChanged(old.A.CivilizationId, old.Last) &&
+                        !web.Societies.AdministrationChanged(old.B.CivilizationId, old.Last))) continue;
                 if (old.Term == "contested") continue;
                 SetController(old, 0); landRights.Remove(region);
                 if (old.Term != "shared_use") { old.Term = "restored"; RightNotice(year, old, "settlement", "access_ended"); }
@@ -467,7 +508,13 @@ namespace HeatonLife.Planet
             {
                 SetController(r, r.Claimant); r.MaterialLevies = 0; r.PetitionHeard = false; r.Term = "exclusive"; r.Trust = -1; r.Grievance = Math.Min(3, r.Grievance + 1);
                 MaintainRight(r, year);
-                if (r.Controller > 0) RightNotice(year, r, "settlement", "jurisdiction_conceded");
+                if (r.Controller > 0)
+                {
+                    r.ReviewsLeft = 3;
+                    r.NextReview = year + 10;
+                    nextTitleReview = Math.Min(nextTitleReview, r.NextReview);
+                    RightNotice(year, r, "settlement", "jurisdiction_conceded");
+                }
             }
             else
             {

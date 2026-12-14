@@ -18,7 +18,7 @@ namespace HeatonLife.Tests
         // These markets experience occasional loss of a local input. A good year at the
         // other port still provides something useful to ship during a shortage.
         internal static void ProduceChangingGoods(PlanetsIndustry a, PlanetsIndustry b, int tick,
-            double orePower = .60, PlanetsWorkshopCrew? crew = null, double investigators = .025)
+            double orePower = .60, PlanetsWorkshopCrew? crew = null, double investigators = .025, double foodSurplus = .16)
         {
             // These tests start with provisioned ports and trained investigators.
             if (a.Metalworking == null) a.ConfigureMetalworking(0).ConductorMass = 10;
@@ -29,7 +29,7 @@ namespace HeatonLife.Tests
             bool lean = season >= 6 && season < 13;
             var builders = crew ?? new PlanetsWorkshopCrew(1.5, .80, .79, .22, .02, true);
             long year = (1L + tick) * 1_000_000;
-            a.Produce(.20, .15, lean ? .06 : .55, .80, 12, 1, year, 0, 0, builders, materialGrade: .55);
+            a.Produce(.20, foodSurplus, lean ? .06 : .55, .80, 12, 1, year, 0, 0, builders, materialGrade: .55);
             // The ore exporter also provisions a precision bench and a computer assembly crew.
             b.Produce(.36, lean ? .06 : .55, .75, orePower, 13, 1.5, year, 0, 0, builders, materialGrade: .30);
         }
@@ -41,15 +41,20 @@ namespace HeatonLife.Tests
             ore.Finish();
         }
 
-        [Fact]
-        public void ProvisionedPortsNeedInvestigatorsToCalibrateTheirFirstMaterial()
+        [Theory]
+        [InlineData(.22, 0, true)]
+        [InlineData(.02, .02, true)]
+        [InlineData(.22, .02, false)]
+        public void ProvisionedPortsWithoutInvestigatorsNeedASeparateTeacherAndEquippedPupils(
+            double helpers, double apprentices, bool tools)
         {
             var food = new PlanetsIndustry();
             var ore = new PlanetsIndustry();
             bool neededAnAssay = false;
             for (int tick = 0; tick < 300; tick++)
             {
-                ProduceChangingGoods(food, ore, tick, investigators: 0);
+                var crew = new PlanetsWorkshopCrew(1.5, .80, .79, helpers, apprentices, tools);
+                ProduceChangingGoods(food, ore, tick, crew: crew, investigators: 0);
                 Trade(food, ore);
                 neededAnAssay |= food.ConfirmedPredictions >= 2 && food.School != null;
                 Assert.Equal(0, food.School?.LocalExperiments ?? 0);
@@ -57,7 +62,41 @@ namespace HeatonLife.Tests
                 Assert.Equal(0, food.MachineOutput + ore.MachineOutput);
                 Assert.Equal(0, food.PacketsReceived + ore.PacketsReceived);
             }
-            Assert.True(neededAnAssay);
+            Assert.Equal(tools, neededAnAssay);
+            Assert.Equal(0, food.School?.ClassesFunded ?? 0);
+        }
+
+        [Fact]
+        public void LocalResearchersMustBePaidAndReproduceThePreviousObservation()
+        {
+            var school = new PlanetsWorkshopSchool();
+            var crew = new PlanetsWorkshopCrew(1.5, .80, .79, .22, .02, true);
+            var shop = new PlanetsIndustry();
+            // A production call gives the workshop a real payroll and usable stock.
+            void Fund(long year, double population = 1, double work = .2)
+            {
+                shop.Produce(work, .15, .55, .80, 12, population, year, crew: crew);
+                typeof(PlanetsIndustry).GetProperty(nameof(shop.TestLoad))!.SetValue(shop, year % 2 == 0 ? .35 : .70);
+            }
+
+            Fund(1);
+            double food = shop.FoodInventory, ore = shop.OreInventory;
+            Assert.Equal(0, school.TrainResearchers(shop, crew, 1, .003));
+            Assert.Equal(.003 / .79 * .25, food - shop.FoodInventory, 12);
+            Assert.Equal(.0003, ore - shop.OreInventory, 12);
+            Assert.Equal(0, school.TrainResearchers(shop, crew, 1, .003));
+            Assert.Equal(1, school.ClassesFunded);
+            Fund(2, 1, 0);
+            Assert.Equal(0, school.TrainResearchers(shop, crew, 2, .003));
+            Fund(3);
+            Assert.Equal(0, school.TrainResearchers(shop, crew, 3, .003));
+            Fund(4, 2);
+            Assert.Equal(.0015, school.TrainResearchers(shop, crew, 4, .003), 12);
+            Assert.Equal(4L, school.FirstGraduationYear);
+            school.Close();
+            Fund(5, 2);
+            Assert.Equal(0, school.TrainResearchers(shop, crew, 5, .003));
+            Assert.Equal(1, school.ClassesGraduated);
         }
 
         [Fact]
@@ -83,6 +122,71 @@ namespace HeatonLife.Tests
         }
 
         [Fact]
+        public void CouriersNeedUnreservedFreightAndRawSamplesRequireTheirOwnTest()
+        {
+            var a = new PlanetsIndustry();
+            var b = new PlanetsIndustry();
+            for (int tick = 0; tick < 44; tick++)
+            {
+                ProduceChangingGoods(a, b, tick);
+                Trade(a, b);
+            }
+            ProduceChangingGoods(a, b, 44);
+            var school = a.School!;
+            Assert.Equal(1, school.Lessons);
+            var quarry = new PlanetsIndustry();
+            const long year = 45_000_000;
+            quarry.Produce(.0006, .11, .67, .1, 9, 1, year);
+            double food = quarry.FoodInventory, ore = quarry.OreInventory;
+
+            // The buyer's freight is fully booked, so no ordinary barter can mask the costs.
+            // The quarry can pay for one edge, but not two or an already booked delivery.
+            PlanetsIndustry.ExchangeCargo(quarry, a, 2, 0, 1);
+            PlanetsIndustry.ExchangeCargo(quarry, a, 1, 1, 1);
+            Assert.Equal(0, school.SamplesReceived);
+            Assert.Equal(food, quarry.FoodInventory);
+            Assert.Equal(ore, quarry.OreInventory);
+            PlanetsIndustry.ExchangeCargo(quarry, a, 1, 0, 1);
+            Assert.Equal(.00003, food - quarry.FoodInventory, 12);
+            Assert.Equal(.00006, ore - quarry.OreInventory, 12);
+            Assert.Equal(0, quarry.PhysicalTrades);
+            Assert.Equal(0, a.RecordedTrades);
+            Assert.Equal(year, school.FirstSampleYear);
+            Assert.Equal(0, school.RecordsReceived);
+
+            Trade(a, b);
+            Assert.Equal(1, school.SamplesReceived);
+            Assert.Equal(1, b.School!.RecordsReceived);
+            ProduceChangingGoods(a, b, 45);
+            Trade(a, b);
+            Assert.Equal(2, school.Lessons);
+            Assert.Equal(1, school.ImportedAssays);
+            Assert.Equal(0, school.RemoteTests);
+            Assert.Equal(0, b.School.ImportedAssays);
+            Assert.Equal(1, b.School.RemoteTests);
+            ProduceChangingGoods(a, b, 46);
+            Trade(a, b);
+            Assert.Equal(1, school.RemoteTests);
+            Assert.Equal(0, school.AcceptedJoints);
+        }
+
+        [Fact]
+        public void LeanerPortCannotPayForANetworkWithInsufficientSpares()
+        {
+            var a = new PlanetsIndustry();
+            var b = new PlanetsIndustry();
+            for (int tick = 0; tick < 70; tick++)
+            {
+                ProduceChangingGoods(a, b, tick, foodSurplus: .15);
+                Trade(a, b);
+                Assert.True(a.Level < 9 && b.Level < 9);
+            }
+            Assert.True(a.ComputerOperations > 0 && b.ComputerOperations > 0);
+            Assert.Equal("spare parts", a.Maintenance!.NetworkShortage);
+            Assert.Equal(0, a.PacketsReceived + b.PacketsReceived);
+        }
+
+        [Fact]
         public void NetworkRequiresTwoOperatingComputersAndLosesCapabilityOnBlackoutOrPartition()
         {
             var a = new PlanetsIndustry();
@@ -98,6 +202,7 @@ namespace HeatonLife.Tests
                 Assert.InRange(b.PowerConsumed, 0, b.PowerGenerated + 1e-12);
                 if (a.Level == 9 && b.Level == 9) break;
             }
+            Assert.Equal(65, tick);
             for (int i = 4; i <= 9; i++) Assert.Contains(i, stages);
             Assert.Equal(9, a.Level);
             Assert.Equal(9, b.Level);
@@ -405,7 +510,7 @@ namespace HeatonLife.Tests
                 Assert.Equal(0, a.MachineOutput);
                 Assert.Equal(0, b.ComputerOperations);
             }
-            Assert.Equal(6, peak);
+            Assert.Equal(tools && learning > 0 ? 6 : 5, peak);
             if (size < .001)
             {
                 var design = a.Design!;

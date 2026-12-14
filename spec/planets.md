@@ -1,6 +1,6 @@
 # Planets clock, observations and replay
 
-Model `planets-coastal/29` starts an age-zero planet from its physical conditions and an evolutionary seed. Terrain uses the seed in the configuration. Ecological origins, branching and an automatically placed impact use the evolutionary seed and their prescribed PCG32 streams. These rules also apply when the caller selects a catalog starter. The climate starts hot and the twelve biological groups start empty. A dated survey is a different starting condition.
+Model `planets-coastal/42` starts an age-zero planet from its physical conditions and an evolutionary seed. Terrain uses the seed in the configuration. Ecological origins, branching and an automatically placed impact use the evolutionary seed and their prescribed PCG32 streams. These rules also apply when the caller selects a catalog starter. The climate starts hot and the twelve biological groups start empty. A dated survey is a different starting condition.
 
 Version 28 accounts separately for mature sheltered prey and new growth, pays workshop orders from the material and energy actually available, and exhausts the freight budget on a fully booked shipment. Earlier replay files retain their input surveys and ordered interventions. Reopening a version 27 replay reconstructs its history under version 28 and exposes the source ID through the session’s upgrade notice. Corrected feeding and workshop payments can change species, settlement counts and technological history. An older survey without a measured CO₂ value retains its original 280 ppm reference.
 
@@ -8,9 +8,31 @@ The observed basin depth is zero on exposed land. Before filling basins, the eng
 
 The shared frozen-surface case samples land at both poles and a nearby ocean basin on a drifting world. [Frozen surface reference](../vectors/planets/frozen-surface/params.json)
 
+## Formation water and plate paths
+
+The first uniform draw on PCG32 stream 83 sets the incoming water supply. Multiply
+`water_inventory` (km of global equivalent water) by
+`exp(water_delivery_spread × (2 × draw − 1))`. The spread ranges from 0 to 1.55
+and defaults to 1.55. A zero spread still consumes the draw. Impact loss, protection
+in ice, escape, atmospheric heating and the waterline use the resulting supply.
+
+When computing the limits of plate travel, use the terrain waterline for
+`plate_reference_water_km` (0 to 10 km). If absent, use `water_inventory`.
+This reference fixes the paths at formation. Each subsequent shoreline follows
+the moving terrain and the actual retained water. Neither parameter changes
+the order of random draws. Save nondefault settings with the initial conditions.
+An older save retains its original parameters on load, rewind and restart.
+
+New Solar Earth starts use 1.6 km of water with a spread of 0.25 and a plate
+reference of 1 km. This preserves the previous paths while narrowing the range
+of water delivered. The same inputs work on any planet.
+[Reference water depths and plate observations](../vectors/planets/water-delivery/params.json)
+
 ## Starting an inhabited world
 
 The starting date determines the initial state. Procedural worlds advance from year zero to their catalog age on the selected seed. A dated survey supplies the known terrain, temperature baseline, named species and regional stocks or headcounts. Surveyed capabilities provide the initial equipment, local specialists, supplies, and connections to attempt actual service. Digital service still requires a powered computer and an exchange between operating settlements. The ordinary next ecology update consumes resources and can lose these capabilities. The survey makes no claim about the date that preexisting technology or species first appeared. Copper Basin supplies archaeological observations from its two regional grids. [Modern Earth census and first update](../vectors/planets/demographics/params.json)
+
+Calibrate the opening climate before assigning the survey to the food web. On exposed land, inferred plant and animal stocks require a positive local plant growth rate, using the same light, water, temperature and boiling point as vegetation recovery. Keep directly counted regional residents. Keep the original shares where moisture permitted growth, returning any unsuitable share to the local resource pool. If the provisional climate excluded all land habitat but calibrated conditions support growth, allow plants and animals on that land and its qualifying shores. Marine stocks use aquatic habitat, and the microbial inventory and physical climate calibration retain their original inputs. The rule applies to every surveyed planet.
 
 For a dated survey, the carbon cycle uses the fraction of equal-area regions whose measured elevation is at or above the opening waterline. This land fraction and its complementary ocean fraction determine the areas available for weathering on later climate updates. Worlds that start from formation estimate those fractions from their changing surface water inventory. [Snowball Earth weathering and thaw over 50 million years](../vectors/planets/snowball-climate/params.json)
 
@@ -118,11 +140,51 @@ A charter permits a community with a surplus to send actual food from its pantry
 
 An exclusive right lets its holder draw from local surplus after paying for administration. The cost rises with the number of districts the holder already administers. If it cannot pay, it loses control. Residents who have paid two substantial levies can petition once per tenure for shared authority, even when both parties have ample food. The incumbent can grant the petition voluntarily, accept an independent guarantee, or defend its claim. A costly recent conflict can also affect how another community reads that civilization’s condition. Changes of authority and the disappearance of one of the communities end or revise access to the district. A pair that returns to a formerly worked site can sign another agreement. Historical totals count these episodes separately. Routine agreements are available in the Journal. Both native implementations reconstruct the same rights, receipts and population counts from the opening world and its actions. [Shared political agreement and census checks](../vectors/planets/territorial-politics/params.json)
 
+After a takeover that can pay its first administrative cost, review the
+exclusive right 10, 20 and 30 years later. Use the usual household food
+projection, surviving parties, real transfers, costs and petition rules.
+Only the original title gets these extra reviews. Stop after a hearing or a
+loss of control. A review coinciding with an ordinary decision can collect
+only once. Run reviews in region order after ongoing conflicts. A challenge
+can start a new conflict on the ordinary yearly clock. Fast advance must
+stop on the declaration itself. The agenda creates no extra food or aid.
+
+Do not carry an agreement or exclusive title through a break in either
+party's administration. On the next review, end the old right first.
+Communities that still qualify may establish a new agreement through the
+ordinary process.
+
 ## Volcanic carbon and wet rock
 
 Geological activity sets volcanic CO₂ supply. Each million-year update, 80% of that supply enters the atmosphere and 20% accumulates underground until the next scheduled eruption releases it. The reserve starts empty at formation or survey. An eruption adds warming only through its released atmospheric CO₂. The heat and insulating blanket inherited at formation continue to fade with age. A separate vent nutrient pulse can feed microbes. Liquid surface water allows rock to remove atmospheric CO₂. Warmer wet rock reacts faster. Rain on exposed rock depends on how much ocean can evaporate, and the ocean floor removes carbon more slowly. A frozen or dry surface limits removal, so active volcanoes can build up CO₂ during a cold interval. The same constants apply across planet types. The formation climate estimates areas from latitude bands and surface-water inventory. Surveyed worlds use their regional water and temperature measurements.
 
 A survey may also provide its opening atmospheric CO₂ in ppm (1 to 1,000,000). The carbon reservoir starts at the measured concentration. Its opening temperature already includes the greenhouse effect of that atmosphere, so only subsequent changes in concentration add or remove heat. A survey without a measurement uses the reference of 280 ppm. Modern Earth starts at 424.68 ppm, the preliminary August 2026 global marine surface mean published November 19, 2026. [NOAA atmospheric CO₂ observations](https://gml.noaa.gov/ccgg/trends/global.html)
+
+## Long-distance plant dispersal
+
+After local movement and feeding by all land animals and settlements, before committing
+plant populations, allow occasional transport of viable seeds or spores by air.
+This supplements neighbor dispersal. It never creates a new species or changes the
+requirements to evolve the first plant from algae.
+
+* Visit established, suitable land sources in region order. Offer 4% of remaining
+  positive plant production for this update, capped at one founder and at the
+  amount of stock above a one-founder reserve. Skip offers below the viable minimum.
+* Use a separate PCG32 stream (evolution seed, sequence 483). For each such offer,
+  draw once. Below 1/16, draw a single destination as `floor(uniform × region count)`.
+  It must be a suitable, empty land region beyond the source and its direct neighbors.
+  Failed proposals get no second choice and transfer no stock.
+* Let `y` be the sine of latitude at the center of a row on the equal-area grid,
+  `(2 × row + 1) / rows − 1`, and `r = sqrt(1 − y²)`. Compute the squared
+  unit-sphere chord as `max(0, 2 − 2 × (y₁ × y₂ + r₁ × r₂ × cos(2π × |column₁ − column₂| / sectors)))`.
+  Use deterministic cosine. The arriving mass is the offer divided by
+  `1 + 4 × squared chord`. Reject arrivals below the ordinary viable minimum.
+* Debit the whole accepted offer from the source stock, production and local growth
+  (floor growth at zero). Only the surviving mass reaches the destination.
+  Arrival gives no local growth credit. Ordinary establishment still requires
+  reproduction, and a new patch cannot be a source in this update.
+  Airborne arrivals count as outside donors when observing a land bridge.
+  The rates are game parameters shared across all habitats and grid sizes.
 
 ## Sheltered prey
 
@@ -131,6 +193,8 @@ A survey may also provide its opening atmospheric CO₂ in ppm (1 to 1,000,000).
 Newly sheltered grazers enter the edible cohort at the next ecology update. Maintain separate stocks for them and for mature prey, so earlier hunters can empty the edible cohort exactly. When multiple tool users draw from the same patch, debit the lesser of total requested food and the donor stock once, before apportioning that catch. A later team can hunt only if edible stock remains.
 
 A food press sizes a batch against available energy, material and labor, then debits at most the measured inventory for each. A trade uses both outgoing and returning cargo capacity. If converting mass to each endpoint's local units rounds a fully booked shipment a few binary64 steps short, the unreserved freight is exhausted and the prior reservation remains available. A rounding remnant cannot fund another delivery. [Shared food and freight case](../vectors/planets/mature-sheltered-prey/params.json)
+
+On the shorter workshop clock a working mill with fewer than one ration in reserve can also order a press. After regular work and trade, cap its order at the food missing from that ration and the accessible share of the local stocks. Apply the usual material, labor and energy costs. A paid batch is usable just once, at the next local harvest before the next ecological update. Recheck the actual shortfall and available food then. On land the press draws on standing plants and reachable shoreline grazers. On water it can reach only mature sheltered prey. Leave a founder patch, debit the source and credit the food yield to reserves. A lapse in farming cancels outstanding local batches.
 
 ## Counting animal populations
 
@@ -152,9 +216,572 @@ For an occupied settlement, take the ecological carrying capacity `K` of its res
 
 Given initial pantry fill `F₀`, initial headcount `N₀`, and elapsed years `t`, set `a = exp(−t/5)` and `b₅₀ = exp(−t/50)`. Pantry fill is `F(t) = T + (F₀−T) a`. The headcount approaches the food-supported capacity `K × (0.50 + 0.85 F(t))` on a 50-year response time. Its exact solution is `N(t) = N₀ b₅₀ + K × [(0.50+0.85T)(1−b₅₀) + 0.85(F₀−T)(b₅₀−a)/9]`. Round to a whole individual with halves rounded upward. The rate represents net population change.
 
-Evaluate from the most recent ecology update, food delivery, climate adjustment, or immediate or annual disaster effect. Reads and clock increments never restart the interval. Continuing settlements carry their existing residents into the next ecology update, where new stock determines future capacity. Colonization and extinction still use the ecological census. During a disaster a local loss of food stores reduces household reserves by the same fraction as subsistence reserves. When an atmospheric winter still leaves an unpaid ration after reserve and nursery withdrawals, the settlement can consume its household food to cover that gap. A populated opening, a successful player action, or a scheduled sunlight restoration records the world census and schedules observations 1, 10, 100, and 1,000 years later. A new action replaces outstanding scheduled observations. The latest census between these dates is visible while the player advances. This requires work per settlement and ecological or hazard boundary, independent of how many uneventful years are skipped. [Shared Modern Earth food and population measurements](../vectors/planets/settlement-livelihood/params.json)
+Evaluate from the most recent ecology update, workshop payment, food delivery, climate adjustment, or immediate or annual disaster effect. Reads and clock increments never restart the interval. Continuing settlements carry their existing residents into the next ecology update, where new stock determines future capacity. Colonization and extinction still use the ecological census. During a disaster a local loss of food stores reduces household reserves by the same fraction as subsistence reserves. When an atmospheric winter still leaves an unpaid ration after reserve and nursery withdrawals, the settlement can consume its household food to cover that gap. A populated opening, a successful player action, or a scheduled sunlight restoration records the world census and schedules observations 1, 10, 100, and 1,000 years later. A new action replaces outstanding scheduled observations. The latest census between these dates is visible while the player advances. This requires work per settlement and ecological or hazard boundary, independent of how many uneventful years are skipped. [Shared Modern Earth food and population measurements](../vectors/planets/settlement-livelihood/params.json)
 
 ## Clock and interventions
+
+### Civilizations between ecology updates
+
+Model 32 schedules workshop and market activity at whole planet years between ordinary
+ecology updates. The clock advances to the earliest due year even when the caller skips
+over it. Viewing, saving, or changing playback speed does not grant an extra turn.
+An opening survey is an observation. The first regular harvest supplies the first
+opportunity for additional work.
+
+Each civilization keeps its own workshop date, independent of the ecological
+harvest and of other civilizations of the same species. A new local peak
+from practiced tool use onward, school achievement or terminal milestone opens work.
+An active town from Urban onward that has yet to operate a scientific workshop
+can also reopen work from fresh income without breaking a previous record.
+Use the shortest preparation time among eligible sites in that civilization.
+Civilizations due together work in one pass in settlement order. Only
+participating workshops can exchange goods or operate links on that date.
+Other settlements retain their installations and levels.
+A practiced terrestrial tool user with trained helpers can organize a foraging
+party after 1,000 years, or after 100 once organized. Repeat the normal
+team harvest on standing plants above a founder patch. Deduct the catch,
+pay the workers and store any net return after setting aside seed. Two profitable
+cooperative meals are still necessary. A planted field can earn its own
+harvest on the next shift. Field growth never pays for the founding meal.
+Starting at Agrarian the base years are 1,000, 500, 250, 50, 25, 5 and 1 at Digital
+or beyond. Below Digital multiply by `2 − min(1, labor)` and round to the nearest
+year with halves up. Labor is the fraction of a full workforce paid last round.
+The delay gives a chance to do work. All existing tests for technologies still apply.
+
+Each participating farm needs residents, stock, a managed harvest and paid labor.
+It can spend food set aside for payroll, then household food above 60% of
+stock, then stored food above 12% of upkeep. Ignore a combined surplus at or below 10⁻¹² times upkeep to prevent
+rounding differences from scheduling work. The payment covers the preceding labor and freight budget proportionally.
+Deduct it once and restart the food projection at that year. The ordinary workshop,
+trade, teaching, maintenance and power rules run in the same order, using the last
+production round for outstanding orders and lessons. The general ecology, press order, seasonal husbandry and foraging mentor
+passes still run only at harvest. Local work below can change plant and
+outpost stocks in between. Before payroll, trained residents can tend an existing nursery on
+a working shift. Land and water use their local plants and algae respectively.
+An established crop intercepts fresh sunlight on its own planted area. Use
+at most 0.8 times the lesser of nursery and resident stock times local
+sunlight. The planted share is limited by water (land moisture amplified
+by cultivation, or shallow algal productivity), with any shortfall drawing
+on at most 15% of wild stock above a founder patch. Seasonal field output
+never increases the wild stock. Charge upkeep, field labor and teaching. Crop inputs feed directly, grazer pens convert 40%.
+Replant a fraction before storing the harvest. Existing workshops can pay only
+out of the remaining stores. Second farms still require two real harvests, a locally used tool, trained helpers
+and enough food. A new village must also prove its own teamwork. Count a
+joint field shift only if the trained share is at least 0.2%, the workers
+use local tools, and the meal pays for labor and tuition. After two such
+shifts record cooperation. Farming requires another productive shift. A
+failed growing season removes the previous harvest from projected income.
+Inherited swimmers retain their aquatic habitat for household provisioning. Between field seasons each productive farm can equip one party per shift to
+aid an adjacent population of its species. Skip neighbors that already have seed or a farm. Only occupied, climatically suitable
+land with real forage and positive founder returns can host a trial. Deliver
+seed and rations from the home farm. Its instructors return home. Recruits
+come from existing local residents. Small patches must grow on food gathered
+in the new region and pass normal establishment before hosting a town.
+Cap new biomass by local suitability times resident stock, and by 5% of
+plant stock converted to food. Debit upkeep and development costs too.
+Record biomass after these meals as the baseline for subsequent losses.
+Record genuine growth and preserve headcounts through settlement formation.
+
+A town with paid farm labor and a managed harvest can plan a follow-up
+even after spending its last surplus on the current shift. This applies
+from Agrarian until the site first operates Digital, when service scheduling
+takes over. Use the same preparation time. Recheck the actual surplus after
+projecting household needs to that date. Tend fields before payroll. Only fund workshop activity if food is available. Every site still pays from its own stores. Planning supplies no food.
+
+A civilization stops scheduling short rounds when unable to pay at the appointment, after 40 consecutive
+rounds without a new local peak, first school achievement or first terminal milestone,
+or after 96 rounds in the interval. For active or recently interrupted annual
+network service, allow up to sixteen rounds without a milestone.
+A district can commission a rack directly from an adjacent working mill,
+even without an earlier exchange of food for ore. This is a separate physical
+order, with the same limits on ore, crew, freight, power and training. Do not
+credit it as a trade in the accounting records.
+Extending a repair opportunity never resets either counter. Active disasters,
+impact darkness, grid recovery and conflict have priority over workshop rounds.
+Regular ecology production resumes at its usual boundary. No new random stream is used.
+The food web reports each working two-way connection once, lower region first, in
+settlement order. This is the same exchange required for the world link count.
+[Shared workshop and network history](../vectors/planets/civilization-clock/params.json)
+
+After trade, an instructor still needing a second specimen can instead
+organize a round trip to a neighboring exposure in the same medium.
+Use that patch's relief divided by relief plus 0.25 for grade. The first
+contrast passing the ordinary compliance threshold costs four freight
+legs including search and return, paid by the school. No remote assay
+comes with this sample. The school performs its own test and teaches
+the same joint. After two confirmed instrument predictions a workshop
+can prospect for its own conductor feedstock without trading first.
+Transport, work, finite native ore and furnace constraints still apply.
+
+### Granary accounts and early towns
+
+An Agrarian settlement can organize a local storehouse before another
+settlement is close enough to trade. Only productive farms with tools, a
+trained helper and an apprentice can operate it. A full farm team may have
+stopped recruiting. Let experienced farm helpers take turns learning a
+workshop specialty. Assign the greater of current apprentices and one tenth
+of trained helpers as potential pupils from the same workforce. Training
+still uses paid work, materials and instructors. This assignment changes
+neither the number of helpers nor the farm’s roster. Use the same pool of
+potential pupils for commissioning district equipment and for paid operator
+instruction. The existing technician, instructor and material limits apply.
+
+Give freight and workers priority for existing routes, mills and terminals.
+Skip a new deposit if the last shift delivered trade goods and successors
+can read supplier tallies, mill capacity exceeds 0.0001 or the site has a
+district terminal. Otherwise, at the end of production, before trade, set
+aside the smaller of a quarter of the available freight and half the current
+food cargo. The lot must be at least 0.0005 maintenance
+rations per resident. With functioning tools, manipulation and learning,
+the carriers and clerks spend `0.5 × lot + 0.003 / learning` in labor,
+a quarter of this labor in meals and 0.1 times the lot in material. Both
+the apprentice share and the trained helper share excluding apprentices
+must reach 0.001 of the population. All costs and the lot come from
+uncommitted inventory. Deduct the lot and its freight immediately. Record
+the absolute amount of food stored. Charge the full cost of teaching a
+successor for each new lot. A clerk learns to read the local payroll. Learning
+to read another settlement’s marks still requires a lesson in trade.
+
+At the next short workshop 80% of this food survives. A successor draws it
+first for payroll, before household and farm stores. Unused food expires.
+While an Agrarian market is still training staff, budget at most the larger
+of 0.04 maintenance rations and a quarter of the available surplus per shift,
+subject to the existing payroll ceiling. The first delivery trains clerks.
+Two consecutive cohorts must each use a predecessor’s account to pay real
+workers and stock the next lot. A missed class, idle shop or new harvest
+breaks the sequence. No shipment to a neighbor is credited for local work.
+
+Either an operating granary or a recorded trade demonstrates the accounting
+needed for Urban. Both support the same public works. A town can maintain
+existing Classical public works and finance experiments locally even after
+its accounting practice lapses. Barter can occur without writing. Crediting a recorded trade
+requires both partners to read inherited records and sign for physical cargo.
+Using an earlier supplier tally to fill a shortage with a larger shipment
+still demonstrates a working accounting system. A local ledger cannot
+supply the imported sample or exchange messages with itself.
+
+### Comparing delivery records
+
+A clerk who paid workers from an operating granary can try adapting the
+payroll marks to an external shipment, even for a first or steady supplier.
+Without that experience, require a previous trade and a change above 10% as
+before. When notation is missing, reserve at least 0.003 labor, spend 0.002
+on the attempt and take one draw from the existing local recordkeeping stream.
+For incoming quantity q per resident the chance is `q / (0.01 + q)` with
+granary experience. Otherwise use `variation × q / (0.02 + q)`. Failure
+leaves the shipment unrecorded. A mark costs 0.001 and a lesson for the next
+cohort costs 0.003 once per shift.
+
+When neither partner has proved its accounting through a previous check or
+a shortage order, the two crews can compare receipts. Before overwriting the
+old marks, look up the same partners and the same direction of exchange.
+Both old receipts must be from the same earlier year, no later than the
+respective training dates. Each incoming load, old and current, must reach
+0.003 per resident at its destination, the scale of one lesson. After both
+sign the new shipment and teach successors, charge each another 0.001 labor
+to reconcile the books. If either cannot pay, charge neither for this check.
+Success establishes the practice on both sides without recording a shortage.
+As before, a lapse in teaching loses the practice. No shipment is counted
+twice.
+
+[Shared training and trade checks](../vectors/planets/trade-ledgers/params.json)
+
+### Scientific education and cumulative knowledge
+
+From model 38, towns that already have 0.012 public works at the start of
+a shift can invest in research without a foreign supplier or active accounts.
+They must still maintain those works after wear. Construct the same instruments
+with local resources. With working tools, positive learning and manipulation,
+a powered instrument of at least 0.004 capacity and enough resources, spend
+4% of remaining workshop labor on a test, plus a quarter of that work in
+meals and 0.0001 material. Reserve export cargo as usual. Record actual
+research labor each round. An unpaid test gives no reading or credit.
+A first reading calibrates the instrument. Two subsequent predictions under
+alternating loads must each be accurate to 10% to earn Scientific. Paid
+experiments with working public works sustain this level even in isolation.
+Trade and instruction are still useful for subsequent industrial work.
+
+A workshop with two accurate instrument predictions can train researchers locally. A researcher shift requires the existing share
+`0.0015 × (1 + fixed rig share) / learning`. First use the community's field-trained
+investigators. For any shortfall, an experienced instrument operator demonstrates
+a verified load test to an apprentice. Helpers include apprentices, so at most
+`min(apprentices, helpers − apprentices)` pairs can meet. Both tools and a positive
+ability to learn and manipulate them are necessary. Instruction uses the workshop
+ledger. For a class of size s (a fraction of local stock), charge `s / learning`
+labor, the usual quarter of that labor in meals, and `0.1 × s` material. Never spend
+exports. A fully staffed laboratory needs no supplemental class.
+
+A class must make a second accurate prediction under a different load on the next
+paid production round at a later date. Limit graduation to the smaller of the
+earlier and current classes in absolute stock. Today's learners can teach the
+next cohort through this same demonstration. A skipped or unpaid lesson breaks
+the chain. Closing the shop clears live instruction. Field-trained investigators
+and graduates can staff an inquiry together, but the inquiry still costs its
+usual labor and material. Records and measured corrections can outlast their
+authors. Using them still requires working instruments, instruction, traded
+samples and a successful fit. Industry still requires an operating machine.
+
+The first local graduating class and the first accepted joint made from local
+and imported measurements each count as evidence of progress on their actual
+date. They can restart a short sequence or reset its quiet count, once per
+achievement at a site. They share the civilization's 96-round limit.
+There is no technology award for school attendance or elapsed time.
+
+### Active settlement history
+
+The first recorded date belongs to the affiliation. Track a separate interval
+from the first settlement operating at Level 1 or higher since the last loss of
+all such settlements. An outage alone does not end that interval. A return to
+practice after complete loss begins a new interval without erasing history.
+Only count inhabited settlements in the displayed current world level. An
+opening survey establishes a lower bound on duration. Neither elapsed time
+nor a shared name proves uninterrupted Digital service.
+
+### Civil administration and succession
+
+After farming lapses, surviving equipment needs a new operating crew.
+An incoming crew with tools, learning and manipulation must pay for a
+commissioning shift (0.003 labor per unit of population divided by learning,
+the usual meals, and 0.0003 material) before using established public works
+again. Former terminal students and technicians disperse. Reusing a regional
+terminal requires operators trained by a working supplier again.
+
+
+Keep the founding affiliation and the history of tool use separate from
+its **administrations**. One administration lasts as long as at least one
+of its settlements operates at Agrarian (Level 3) or above. The first
+such year starts administration 1. A change of capital, lost network or
+technology setback leaves it in place if any settlement still qualifies.
+The first year below Agrarian ends it. A later return starts the next
+number under the same affiliation. Residents, species, civic minorities
+and long-term technology records keep their identities through succession.
+
+Evaluate the highest operating level of the affiliation after all changes
+in a planet year. A town losing the last farm as another opens that year
+keeps the same administration, regardless of processing order. A capability
+that appears and disappears in that year can raise the historical peak but
+does not establish a lasting administration. An opening survey establishes
+a preexisting administration at the surveyed level before any player action.
+Between changes the most recent level persists. Reading a partial year
+projects the result so far without committing that year.
+
+For each affiliation, keep the count of administrations started, the current
+start year and highest year-end level, and the most recent completed
+administration's end year and peak. Inactive administrations have no current
+start year and a zero current peak. Before the first loss the previous end
+year is absent and the previous peak is zero. Retain the count and last
+completed administration even if every settlement disappears.
+[Shared succession checks](../vectors/planets/administrations/params.json)
+
+### Renewal of organized farming (model 41)
+
+A paid or surveyed harvest demonstrates how many organizers can pass on
+their skills. Between demonstrations the practicing share of the workforce
+shrinks as some older workers retire without a replacement. Each generation
+of 25 years retains 95% of its organizers plus up to three percentage points
+for instruction supported by stored food and a managed harvest. Use
+`support = min(1, reserve / (0.10 × stock), harvest / (0.05 × stock))`.
+Use a current productive farm's trained share, limited to 23%, and the same
+0.2% quorum needed to work as a team. From a demonstrated share H the first
+year below quorum is the work year plus
+`1 + floor(25 × log(max(1, H / 0.002)) / -log(0.95 + 0.03 × support))`.
+Use deterministic logarithms. A short shift that produces no crop or pays
+no labor cannot extend this date. A functioning staffed terminal proves
+active replacement training through the last paid packet. Do not disband
+an operating network based on an older farm report.
+
+Settle missed staffing and service dates in chronological order, terminal
+loss first on ties. If a community loses its farm managers, its public
+workshops close, active accounts and training lapse, and production falls
+back to team subsistence (tools alone if there is no team). Keep its people,
+private seed, food, historical peak and physical remains. Future workshops
+must earn their own pay and demonstrate their capabilities again. Existing
+loss of unsupported knowledge applies. Opening surveys use the same
+evidence. Replay version 40 saves under these rules with the upgrade notice.
+
+### Locally funded succession
+
+After a town has rebuilt, recurring production can fund **local farmers**
+through a transition in public leadership. Require an actual payroll, a
+positive crop after tending, an operating town and a reserve covering the
+farm floor. Each generation can replace at most one retiring organizer per
+paid apprentice. At each productive payroll, calculate tuition as the lesser
+of the teaching allocation and 0.04 food per apprentice. Require 40% of
+the harvest to exceed field tending plus tuition. Use up to 20% of reserve
+as a ceiling on the tuition already spent. Each generation needs
+`0.002 × stock × (0.05 − 0.03 × support)` replacements, at 0.04 food each.
+Only complete generations of 25 years count. A new productive payroll
+replaces this projection.
+
+When the public workshops close, check the planting requirements again.
+If at least one generation is already funded, a town may also invest the
+food above two planting reserves (10% of stock), up to another 0.04 per
+apprentice. At this surplus use the full-support retirement rate of 2%.
+Deduct the cost of whole extra cohorts once. The local farms can stay at
+Agrarian while their funding lasts. This cannot maintain a workshop or
+higher technology on its own. The same calculation applies during one
+long advance and when watching every transition separately.
+
+### Replacement crews (model 42)
+
+Use the same paid harvest or survey, support and trained share H described
+above. A settlement at Urban or higher needs two productive harvests, public
+works of at least 0.012, planting stock, the organizer quorum and at least
+7% of stock in reserve. For each 25-year generation project retiring workers
+as R = H × (0.05 − 0.03 × support). At a rebuilt farm, experienced helpers
+can rotate into training as in workshop instruction. Use the greater of new
+apprentices and 10% of the helpers there. Otherwise use new apprentices.
+Require trainees per unit stock to cover R.
+
+Recurring surplus S = (0.4 × harvest − field tending) / stock − 0.04 × R
+− 0.007. This pays for tending, teaching and field operations. Require
+S above 0.01 for the recurring program. With no qualifying program use
+the finite support rules above. For a qualifying program, use S for
+annual network work and provide training seats equal to a share
+H × (0.06 + 0.015 × min(1, S / 0.10)). Use the smaller of seats and
+trainees per unit stock, divided by R, as the classes per retiring cohort C.
+With redundant training fewer skills are missed. Divide the retirement
+fraction by (1 + C²) before computing the quorum date with the same
+logarithm as above. This projects service under unchanged inputs without
+simulating every generation. A new payroll replaces the projection.
+
+A paid network can demonstrate that the original unassisted crew is still
+being trained. When service itself depends on recurring farm production,
+stop at the earlier end of the two funded crews. Record the last exchange
+before closing the workshop. Recovery shifts cannot use retired crews.
+At quorum loss, the same people can attempt to restart the farm.
+
+A surveyed farm uses local relief for mineral access, just as at a new
+harvest. Estimate the class available to learn farm management from the
+surveyed settlement density D. At opening, 0.6% of the stock can apprentice
+locally and connections with nearby households contribute another 0.4% × D.
+Run the usual scheduling pass after the opening census.
+
+### Rebuilding after a loss
+
+When a short workshop sequence runs out of projects, a productive town
+can still leave a reserve for a successor. Select the last projected
+farming lapse of this affiliation. A town needs trained workers, planting
+stock, demonstrated Urban work, and at least 5% of stock as food in
+reserve. Schedule a return one team trial (100 years) after that lapse,
+before the next ecology update. A community with recurring training
+can also schedule this attempt after an ordinary production update or
+rebuild, without having to beat a historical technology record. Allow
+one pending appointment per affiliation. Do not interrupt working service
+or another ongoing administration. Recheck
+these resources, population and local production in the ordinary workshop.
+The returning farmers need two fresh profitable harvests and must pay
+for every operation. Use up to eight ordinary appointments for rebuilding.
+If the best settlement with a recurring surplus has a working scientific
+laboratory but no network, allow further paid experiments, up to 24 total
+appointments. Stop extending the series at working Digital service, loss
+of support or the next ecological update.
+
+A settlement returning to farming after losing both its town and its
+working knowledge must use its first crop to reestablish a farm crew.
+It cannot run a mill, conduct experiments or employ a terminal that shift.
+A surviving reserve and paid labor can fund a later workshop appointment.
+A closed school must demonstrate a new experimental result. Past
+predictions no longer count toward active science.
+
+### Watching the gap between administrations
+
+`NextCivilizationReviewYear` in .NET and `next_civilization_review_year` in
+Python are optional observations for the automatic clock. Return no year
+while a Digital pair operates or any scheduled workshop is doing ordinary
+work, including a rebuild already underway. When the only appointments
+left are the starts of rebuilds (round zero), or none remain, report the
+earliest future farming lapse or appointment. A paid exchange keeps its
+crew operating through the year of that exchange. Return no year if
+neither date exists. This lets a viewer skip an idle interval while
+stopping for a loss or a new attempt. Reading the date makes no changes
+to the schedule, the simulation or saved histories.
+
+### Retained knowledge and operating capability
+
+A civilization's **peak** is the highest level any settlement it governed ever
+operated, including settlements since lost. **Knowledge** is the highest level
+still known at one of its inhabited settlements. **Current** is the highest
+level actually operating there now. Use governing affiliations, even in a mixed
+population. The last two readings are zero without inhabitants. Keep the peak
+and founding identity after extinction. The world knowledge reading is the
+maximum across these civilizations.
+
+Operating a level demonstrates that skill locally. When operations fall below
+that level, record the first unsupported year. Each completed 75 years without
+support costs one level of knowledge down to the operating level. Settle the
+elapsed loss before the settlement's next ordinary or short work opportunity.
+Carry the remaining partial interval forward. Between shifts, world and regional
+snapshots show the loss through the displayed year without mutating the
+settlement, changing the next activity date or running yearly updates.
+
+Operating the remembered level or renewing instruction clears the lapse. Evidence
+must come from the current production shift. A signed trade with readers and a
+new mark, a millwright teaching an apprentice, or trained operators with students
+at an installed terminal can carry the practice forward. If that support later
+stops, start a new interval at the first unsupported observation. Losing the
+settlement ends local transmission. A new site inherits its affiliation only.
+Observing, saving and playing back a history do not add lessons or lapses.
+Replay reconstructs knowledge from the opening and the ordered history of work,
+interruptions and losses.
+
+An Industrial workshop that actually mills material above the production
+threshold can keep its proven pulley ratio while it retains Industrial
+knowledge. When work resumes after closure, try that pattern before weaker
+ones. The new crew still pays for and lifts a proof load, teaches the pattern
+to pupils, reproduces it on a later shift, and meets the normal assembly,
+power, labor and material requirements. A network terminal alone supplies
+no milling pattern. Neither the historical peak nor a remembered level grants
+production, operating status or another workshop round.
+[Shared interruption, elapsed loss and rebuilding checks](../vectors/planets/retained-knowledge/params.json)
+
+### Scientific exchange between settlements
+
+In model 34 each existing market visit also offers a courier service. This runs
+on ordinary and short workshop dates, before pricing the food and ore shipment.
+Use the same settlement order, same-species neighbors, and existing occupied
+market paths of up to four edges. Offer from the first endpoint to the second,
+then reverse. The sites must be different, producing on this date, with
+population and a positive transport budget at the sender. A school that
+taught its local test this shift can request one contrasting specimen. It
+needs no further deliveries while it has a sample. The two materials must
+differ in compliance by at least 0.0005. No barter, powered link or second
+operating laboratory is required.
+
+The sender supplies its own material (compliance = 0.018 + 0.12 × local grade)
+and a label. Use the existing sample mass of 0.00006 times the smaller
+population. Per unit of sender population charge that mass in uncommitted
+ore, one freight unit per unit of mass per edge, twice that freight in work
+and the usual meals. Respect freight reserved for terminal service. Pay in
+full or skip the shipment. A specimen earns no market receipt or technology.
+
+If the supplier has taught a measurement of this material, enclose the two
+recorded readings. A record survives an interruption in teaching. Otherwise
+the recipient must staff and pay for a separate two-load experiment on the
+import, using one inquiry shift and the same writing and material costs as
+its local test. The school can teach during the assay if it also pays for
+the lesson. Wait at least one more shift to try joining the materials.
+Both paths require instruction, trials under
+different loads, a successful joint and physical reproduction of the design.
+When the local material changes, discard the obsolete fit and its trials.
+A specimen that no longer contrasts with the local stock must be replaced.
+
+The first delivery at a site counts once as progress on the workshop clock.
+Sending a sample never schedules an extra harvest or bypasses the round cap.
+No draw, species preference or fixed invention date is added.
+
+### Building a network
+
+Network work uses the same per-civilization schedule as the workshop. At the close
+of ordinary or short production a settlement can record two firsts. The first is
+a regional terminal with a recorded instructor and at least 0.00035 installed
+equipment per unit of resident stock. The second is a terminal meeting those
+conditions with enough trained technicians to cover the fixed handling cost
+before cargo (0.00020 × 0.75 + 0.00025). Students count only after graduation.
+
+Each first can start work after an ordinary harvest or reset the quiet count
+during short rounds. Both on one date count as one productive round. Record
+existing terminals and crews at the opening survey. Repairs, retraining, moving
+with a plate and repeated observations cannot earn those firsts again. Only a
+paid, powered exchange with a second settlement earns Digital. The actual
+delivery still requires its full crew, contacts, freight and power.
+
+### Maintaining a working district link
+
+Annual service has recurring costs. For a settlement in Digital operation
+or eligible for a district retry, cap a single short shift's payroll at the
+larger of 0.15 upkeep rations and one quarter of uncommitted surplus. Neither
+this allowance nor the original payroll may exceed what is on hand. Preserve
+the rest for subsequent work. No food, power or repair stock is added.
+
+Before ordinary trade, a pair that exchanged messages through district
+terminals can cover a shortfall for the next exchange. Both ends first reserve
+the crew, meals and freight needed to operate, including work on seals.
+If either end cannot run, neither books priority parts. For each shortage,
+try the local precision workshop, the partner, then other eligible neighboring
+workshops in grid order. Buy only the missing contacts for this delivery.
+Use the existing repair contract costs and supplier stock floor. A one-time
+purchase does not transfer the equipment contract. Release only the holds,
+then test and pay for a real exchange as usual.
+
+After missing the next year's exchange, a district pair may retry annually
+for three more years, within the existing work, food and quiet limits. Both
+settlements must still name each other. A different exchange replaces the
+old route. A repair request never counts as a message, a new milestone or
+an operating link.
+
+### Service between workshop dates
+
+A two-way exchange establishes a route. Between detailed shifts keep its
+terminals running only while both ends have installed equipment, generating
+capacity, trained operators, pupils, freight crews, food, spare contacts and
+material for power and seals. A production shift or an emergency service
+check replaces ordinary maintenance that year. No other route or technology
+can be invented in a maintenance interval.
+
+Pay the normal 0.00030 load and one quarter of that in generator metal.
+A service team overhauls one delivery of contacts over 25 years, shipping
+0.00020 / 25 per unit of the receiving stock annually. Use the existing
+handling, haul and immersion costs. Once complete contact shipments run out,
+a staffed mill with instruments and generation headroom can cut replacements
+from spare circuit boards above 0.00035. Reuse the civilian contact recipe,
+including the mill throughput limit, power, crew, meals, ore and conductive
+faces. Charge only the shortfall after existing contacts are used. Train one twenty-fifth of the crew per
+year. Staff two workers per unit of freight or load, paid from available
+workshop meals at one quarter ration per unit of work. Instructors and
+freight workers must come from local trained helpers and managed production.
+Export commitments cannot be spent twice. Charge both sides only through
+the last fully funded year. Exchange the same inventory readings as a normal
+district shift in both directions. Keep the date on the message record.
+The low ten bits of the order always carry ore inventory for procurement. If one side fails, remove the operating claim at the first
+missed year while retaining the last delivery and knowledge history.
+
+Evaluate whole years of unchanged service together from opening balances.
+Repeated observation cannot buy extra years of operation or incur extra
+wear. A successful interval records its final year's actual costs and
+payload. A change to stores (including a gift or shipment) starts a new budget
+from the remaining balances. A pair losing service does not erase working
+public infrastructure or halt independent industrial production. A staffed settlement
+with functioning public works retains at least its existing civil engineering
+(up to Classical) even when communications go offline. The Journal observes
+the first missed exchange of the final working pair even across a long step. The next detailed appointment uses the remaining inventory.
+
+### Network renewal
+
+Annual local production can cover a share of the service bill at each end.
+Require a working mill with enough power, technicians, instruments and machine
+capacity for the whole contact delivery. Include an extra 0.00035 / 25
+units of fabrication per year to replace the mill's working board reserve.
+Pay generator metal and fabrication ore from mining at 0.24 times mineral
+access per unit of work. Add mining and fabrication work to normal service
+work. Require trained helpers and managed harvest for this workforce at a
+quarter ration each. A missing operator or student still stops service.
+
+A disaster or conflict that reduces the managed harvest also reduces
+recurring income by 0.4 times the lost harvest divided by the site's stock
+at the loss. Accumulate these deductions until the next farm payroll.
+Spend at most the remaining surplus, floored at zero. An income loss does
+not erase a trained crew or change its retirement date.
+
+Allocate at most 23% of the remaining post-farm, post-training surplus to meals
+and 38% to the work. The smaller funded fraction, capped at one, pays the
+same fraction of the year's meals, metal and delivery directly. There is no
+stockpiling. Debit only the remaining fraction against opening stores and
+spare boards using the ordinary service rule. Immersion sleeves still cost
+real insulation every year. Recalculate from remaining stores when renewal
+capacity or the ability to cut spare boards changes. A fully funded route
+with adequate insulation has no time limit while
+conditions hold, but each end must still pay and exchange every year.
+
+An emergency check cannot extend a paid renewal term. Starting on the
+first unfunded year, do not assign power, grid repair, or terminal crews
+from the expired program. The same limit applies after the public workshop
+closes, including when local farmers can keep planting independently.
+A storm's record of earlier capability cannot promote a closed town. New
+farm production can restart service with the normal staff and equipment
+requirements. A temporary drop in technology alone does not close a farm.
+
+### Planet time and impacts
 
 The clock records whole years since formation. Advancing to a target processes pending million-year ecology updates in chronological order. A Chicxulub-scale strike occurs at the current year. A selected region is a zero-based grid index. Region `-1` requests a site drawn from a separate stream. Multiple strikes at one age take effect in the order submitted.
 
@@ -190,7 +817,11 @@ For a surface observation, use the food web’s stellar brightening rate, evalua
 and disaster transmission in order. Multiply each region’s light by that result.
 [Shared custom-star observations](../vectors/planets/surface-light/params.json)
 
-Save format `heaton-planets-replay/1` carries the model ID, initial configuration, evolutionary seed, current age and ordered impacts with their resolved regions. Model version 29 computes every exponential, logarithm, power and trigonometric function with [detmath.md](detmath.md) instead of the platform's math library, so a seed has one history on every operating system; version 28 recipes keep their starting conditions and interventions and replay under it, which can change their later history. Model version 27 lets surviving land plants recover biomass between geological ecology updates after disaster damage. Earlier saved worlds retain their starting conditions and interventions and replay under this rule. Model version 26 gives solar storms a geographic damage footprint and follows power and digital repairs beyond the storm. Older recipes use their saved starting state, actions, and storm setting under these recovery rules. Model version 25 lets recovering settlements check local suppliers again after distant contact trades. Model version 24 reserves the crew time, operator meals, and freight needed for a reciprocal terminal exchange before workshops produce or ship contacts. Model version 23 adds longer fallback deliveries and accounts for rounding in electrical contact inventories. Earlier saves replay their original starting conditions and actions with these rules. Model version 22 allows recovering workshops to make and ship replacement electrical contacts. Reopening earlier saves applies the new supply rules to the same world and actions. Model version 21 continues civilian electrical service and communication checks after wartime smoke clears. Older saves retain their starting conditions, actions, and weathering settings and replay with the current recovery rules. Model version 20 records tsunami run-up and scales coastal damage by estimated inundation. Replaying an older tsunami action uses its recorded site and setting and can change subsequent population or food totals. Model version 19 introduced permanent calderas. Older recipes that record an explosive eruption recreate the collapse at their original date and location under the updated model. Model version 18 gave each strike site a repeatable uneven rim. Earlier recipes retain their strike locations and dates. Replaying them under version 18 recomputes each shoreline and the subsequent history. Model version 17 added permanent terrain to strikes. Replaying a pre-17 recipe with a recorded impact excavates the crater at that event and can change the subsequent local environment. Model version 16 adds shared, contested and exclusive rights to working territory, household transfers under civic agreements and the political history those actions produce. Earlier recipes retain their initial world and recorded interventions. Replaying them rebuilds their diplomacy with the current rules, so a generated history, census or technology outcome can change. Model version 15 introduced civilization conflict and war. Version 14 adds bounded settlement drinking-water stores. Version 13 remembers repeated voluntary deliveries and replays standing drinking-water agreements. Version 12 lets canal participants seek outside drinking water and evaluates proposed agreements against the water actually available. Version 11 introduced autonomous requests between neighbors. Earlier recipes replay their original actions through the current diplomacy rules. Earlier recipes retain their original interventions and replay shortages using the current rules for survival, drinking-water relief, distant food relief and migration. Their later populations, food stocks and water supplies can change. The replay wire formats retain their existing numbers. Both ports upgrade earlier recipes to the short-clock census while preserving their weathering calibration. Both native libraries replay earlier recipes using gas-driven eruptions, with the terrain profile, seed, age and interventions stored in the recipe. Consequently an older history can have different past temperatures and life events when reopened. Version 2 uses the current weathering calibration. Version 1 and the older `formation-coastal/1` spelling retain their original weathering calibration, identified on a new save as `planets-coastal/20-original-weathering`. The loaded session exposes the old model ID when it upgrades a recipe. If a structurally valid older action no longer has an eligible target or can no longer be applied, its original parameters and an `unavailable` reason remain in the ordered ledger. Its new save uses wire format 4. Reopening and rewinding honor that recorded outcome. Malformed commands still fail validation. Loading does not write to the input file. Exporting an unopened recipe preserves its source model for the next reader. To restore it, start from formation, advance to each recorded age and apply its impact, then advance to the saved age. This includes the progress of a winter already underway.
+Playable replays use UTF-8 JSON. Each recipe can contain up to 16 MiB (16,777,216 bytes) including whitespace and an optional UTF-8 byte order mark, measured after decompression. At most 64 arrays and objects may be open at once, counting the root object. Delimiters inside strings do not count. Reject larger or deeper inputs before creating a session or running a command, including during file recognition. Recognize replay tags only at the top level. Enforce the same byte limit on export before replacing a save. These bounds apply to all playable wire versions. Archived research snapshots are a separate format. [Shared replay limits](../vectors/planets/replay-limits/params.json)
+
+Save format `heaton-planets-replay/1` carries the model ID, initial configuration, evolutionary seed, current age and ordered impacts with their resolved regions. Version 42 adds continuing farm and network budgets and repeated rebuilding, including at survey openings. Version 41 separates loss of organized farming from the end of a people. Version 40 adds paid repeated tool practice, inherited learning differences and upkeep between workshop dates. Version 39 schedules paid team foraging, cultivation, teaching, field surveys, local metal production and terminal orders between harvests. Version 38 gives each civilization its own workshop schedule and funds science from local labor, food and materials. Older histories replay their original conditions and actions with these rules and can change. Version 37 adds reciprocal trade records, follow-up appointments and a common workshop training roster. Model version 36 distinguishes retained knowledge from working capability, changes the funding of early urban development and allows paid network upkeep and recovery. Version 35 extended the workshop clock and recognized terminal installation and staffing. Version 34 added scientific exchange to the education rules in version 33. Both libraries replay earlier recipes, including versions 32 through 37, under the current rules from their saved starting conditions, seed and ordered actions. The schedule is reconstructed during replay. A change in when settlements develop can change later populations, technological milestones and which settlements can receive an intervention. The session reports the source model on upgrade. Saving again writes `planets-coastal/42` or `planets-coastal/42-original-weathering` according to the saved weathering calibration. The replay wire formats stay the same.
+
+Model version 31 adds long-distance plant dispersal. Older recipes keep their original inputs and actions and replay under the current rules, with the source version reported on upgrade. Colonization and subsequent histories can change. Model version 30 uses calibrated land habitats for starting ecosystems. Earlier saves replay their original inputs and actions under this rule, so surveyed populations and their descendants can change. Model version 29 computes every exponential, logarithm, power and trigonometric function with [detmath.md](detmath.md) instead of the platform's math library, so a seed has one history on every operating system; version 28 recipes keep their starting conditions and interventions and replay under it, which can change their later history. Model version 27 lets surviving land plants recover biomass between geological ecology updates after disaster damage. Earlier saved worlds retain their starting conditions and interventions and replay under this rule. Model version 26 gives solar storms a geographic damage footprint and follows power and digital repairs beyond the storm. Older recipes use their saved starting state, actions, and storm setting under these recovery rules. Model version 25 lets recovering settlements check local suppliers again after distant contact trades. Model version 24 reserves the crew time, operator meals, and freight needed for a reciprocal terminal exchange before workshops produce or ship contacts. Model version 23 adds longer fallback deliveries and accounts for rounding in electrical contact inventories. Earlier saves replay their original starting conditions and actions with these rules. Model version 22 allows recovering workshops to make and ship replacement electrical contacts. Reopening earlier saves applies the new supply rules to the same world and actions. Model version 21 continues civilian electrical service and communication checks after wartime smoke clears. Older saves retain their starting conditions, actions, and weathering settings and replay with the current recovery rules. Model version 20 records tsunami run-up and scales coastal damage by estimated inundation. Replaying an older tsunami action uses its recorded site and setting and can change subsequent population or food totals. Model version 19 introduced permanent calderas. Older recipes that record an explosive eruption recreate the collapse at their original date and location under the updated model. Model version 18 gave each strike site a repeatable uneven rim. Earlier recipes retain their strike locations and dates. Replaying them under version 18 recomputes each shoreline and the subsequent history. Model version 17 added permanent terrain to strikes. Replaying a pre-17 recipe with a recorded impact excavates the crater at that event and can change the subsequent local environment. Model version 16 adds shared, contested and exclusive rights to working territory, household transfers under civic agreements and the political history those actions produce. Earlier recipes retain their initial world and recorded interventions. Replaying them rebuilds their diplomacy with the current rules, so a generated history, census or technology outcome can change. Model version 15 introduced civilization conflict and war. Version 14 adds bounded settlement drinking-water stores. Version 13 remembers repeated voluntary deliveries and replays standing drinking-water agreements. Version 12 lets canal participants seek outside drinking water and evaluates proposed agreements against the water actually available. Version 11 introduced autonomous requests between neighbors. Earlier recipes replay their original actions through the current diplomacy rules. Earlier recipes retain their original interventions and replay shortages using the current rules for survival, drinking-water relief, distant food relief and migration. Their later populations, food stocks and water supplies can change. The replay wire formats retain their existing numbers. Both ports upgrade earlier recipes to the short-clock census while preserving their weathering calibration. Both native libraries replay earlier recipes using gas-driven eruptions, with the terrain profile, seed, age and interventions stored in the recipe. Consequently an older history can have different past temperatures and life events when reopened. Version 2 uses the current weathering calibration. Version 1 and the older `formation-coastal/1` spelling retain their original weathering calibration, identified by the `-original-weathering` suffix on a new save. The loaded session exposes the old model ID when it upgrades a recipe. If a structurally valid older action no longer has an eligible target or can no longer be applied, its original parameters and an `unavailable` reason remain in the ordered ledger. Its new save uses wire format 4. Reopening and rewinding honor that recorded outcome. Malformed commands still fail validation. Loading does not write to the input file. Exporting an unopened recipe preserves its source model for the next reader. To restore it, start from formation, advance to each recorded age and apply its impact, then advance to the saved age. This includes the progress of a winter already underway.
 
 When a history contains a disaster other than Chicxulub and every action uses its default setting, both ports write `heaton-planets-replay/2` under the same model ID. Its `actions` array replaces `impacts`. Each entry has an integer `year`, a `kind`, and a resolved `region`. Array order is authoritative even at identical ages. Asteroid-only and untouched histories retain the version 1 representation. Rewinding to an age includes actions taken at that age unless the caller explicitly requests the state before them. Starting over omits all actions.
 
@@ -340,7 +971,7 @@ For a warming entry, the ocean consequence requires a basin with some surface li
 
 Each biosphere observation records its year, total living biomass in simulation units, and the number of living species. Biomass includes the earliest microbes and the unnamed ancestral stocks. Only identified species contribute to the count. When a survey places several species in one shared stock, each with a surviving share counts once. These measures equal the total biomass and sum of the twelve group species counts in the World snapshot.
 
-Record the true opening and the end of every completed ecology update. A strike and each annual winter mortality update also take fresh readings. Several updates in the same year leave a single reading of the latest state for that year. Replay reconstructs the same observations regardless of clock step. The biosphere history tracks life between regular updates even when the next climate reading must wait until the winter clears. [Shared Earth history case](../vectors/planets/climate-history/params.json)
+Record the true opening, each funded workshop date and the end of every completed ecology update. A strike and each annual winter mortality update also take fresh readings. Several updates in the same year leave a single reading of the latest state for that year. Replay reconstructs the same observations regardless of clock step. The biosphere history tracks life between regular updates even when the next climate reading must wait until the winter clears. [Shared Earth history case](../vectors/planets/climate-history/params.json)
 
 Every biosphere observation also records the worldwide number of living individuals of all intelligent species, using the same census as the World snapshot. The first observation with a positive headcount records the group and year. If several intelligent species first appear in the same observation, the species with the lowest stable ID supplies the single displayed group. Later losses, including extinction in a second observation in the same year, preserve this historical group and year. Before the first observation these fields are an empty string and `-1`. For a dated opening survey the earliest observable year is the survey date. [Modern Earth census and opening observation](../vectors/planets/demographics/params.json)
 
@@ -377,3 +1008,43 @@ At age `t` in million years, let `d = t · floor(1024·activity + 0.5) · speedU
 To attribute a split to moving terrain, compare the old surface with the new one at the current water inventory. The old land mask must also have been dry at the actual previous waterline. Label connected dry cells using the same four-neighbor grid as the ecology, including the longitude seam. A report requires a newly flooded cell, two disconnected surviving geographic remnants of one old landmass, and two established populations of the same terrestrial animal species whose original parcels belonged to that landmass. Both populations must remain established after the feeding and dispersal update. A shortage that removes one of them cannot produce a two-shore report.
 
 Report at most one pair per species and split landmass per update, in the engine’s terrestrial animal order and lowest old component index. Choose witnesses by smallest wrapped grid distance, then lowest region IDs. Among newly flooded cells on a former shortest dry path between their old positions, choose the one most central on that path, then the lowest region ID. Skip a report with no such cell. The event records the age, species ID and group, both region IDs, both stable opening-terrain parcel IDs, and the flooded bridge region. A later reconnection and subsequent split can generate a new event.
+
+
+### First tool workshops (model 40)
+
+For terrestrial independent invention, the existing PCG32 stream still draws
+once for an eligible first trial. The chance that a group can assemble an
+independent tradition includes copying a four-part demonstration (select,
+shape, place and pry). Per step use learning × min(1, sequence capacity / 4)
+× sqrt(body size / (body size + 0.5)). Multiply the former attempt probability
+by this factor four times. Longer learned sequences are inherited and still
+cost development food. The same rule applies across groups and planets.
+
+A first profitable tool trial with no planted stock opens one more opportunity
+on the local clock 1,000 years later. Check for survivors, suitable terrain and
+food again. A land party uses the same cutting effort and yield on standing
+vegetation and nearby exposed shoreline grazers above a founder patch,
+without creating new production. Shore teams can also work that bank.
+Grazers can pay for tools and training even where no plants are established.
+Only established plants count toward the local forage, and a managed pen
+still requires feed before its first harvest.
+A swimmer repeats the stone-wedge calculation on the living sheltered prey
+remaining at the site. Both kinds of party debit all their catches.
+The retry must pay for its own work. Only the surplus pays for training
+at 0.04 per apprentice. Store the balance subject to the local reserve limit.
+Only a second functional use qualifies as a demonstrated tradition. A failed
+trial closes the attempt and leaves the next ecological opportunity intact.
+
+After a successful demonstration skilled teams can try to work together.
+For level 1 allow 1,000 years between trials, then 100 at level 2. As with
+all local work these are maximum delays when a neighboring workshop of the
+same civilization has an earlier appointment. On a shelf use the same
+paired hunt as the ordinary harvest. Leave a founder patch in the water and
+skip a local expedition that would cost more than its catch. Two profitable
+hunts with trained staff demonstrate cooperation. With algae present keep
+up to 30% of the catch alive for a pen, limited to what remains after paying
+for the team. Debit the catch and credit only the remaining food to reserves.
+A pen must grow and produce repeated harvests before it qualifies as farming.
+A site with borrowed planting stock but fewer than two tool demonstrations
+cannot claim an earlier harvest again. During an idle production season its
+nursery pays the usual maintenance, with no new food, training or payroll.

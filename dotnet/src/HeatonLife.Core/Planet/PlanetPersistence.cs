@@ -254,6 +254,10 @@ namespace HeatonLife.Planet
             fields.Field("orbit_au", Real, x => x.orbit_au, (x, v) => x.orbit_au = v, requiredField: false);
             fields.Field("geological_activity", Real, x => x.geological_activity, (x, v) => x.geological_activity = v, requiredField: false);
             fields.Field("water_inventory", Real, x => x.water_inventory, (x, v) => x.water_inventory = v, requiredField: false);
+            fields.Field("water_delivery_spread", MaybeReal, x => x.water_delivery_spread == 1.55 ? (double?)null : x.water_delivery_spread,
+                (x, v) => x.water_delivery_spread = v ?? throw new InvalidDataException("Missing water delivery spread"), requiredField: false, omitNull: true);
+            fields.Field("plate_reference_water_km", MaybeReal, x => x.plate_reference_water_km,
+                (x, v) => x.plate_reference_water_km = v, requiredField: false, omitNull: true);
             fields.Field("water_reserve_years", MaybeReal, x => x.water_reserve_years == 3 ? (double?)null : x.water_reserve_years,
                 (x, v) => x.water_reserve_years = v ?? throw new InvalidDataException("Missing water reserve capacity"), requiredField: false, omitNull: true);
             fields.Field("formation_heat_k", Real, x => x.formation_heat_k, (x, v) => x.formation_heat_k = v, requiredField: false);

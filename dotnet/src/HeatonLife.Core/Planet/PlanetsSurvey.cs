@@ -27,7 +27,6 @@ namespace HeatonLife.Planet
             var source = Dynamics.Initial(config, Engine.Model);
             opening.Populate(source);
             var measured = Physics.Forcing(config, opening.age_years, Dynamics.Cover(source), config.water_inventory);
-            SpeciesEcology.Populate(config, source, measured);
             AgeYears = opening.age_years;
             lastTick = (int)(AgeYears / MillionYears);
             habitat.AnchorSurvey(config, measured, lastTick);
@@ -40,7 +39,7 @@ namespace HeatonLife.Planet
             occupiedBands = habitat.SuitableBands;
             if (occupiedBands != 0) HabitableYear = AgeYears;
             var web = FoodWeb!;
-            web.OpenSurvey(config, habitat, source, microbes!);
+            web.OpenSurvey(config, habitat, source, measured, microbes!);
             microbe = microbes!.Bacteria.Stock + microbes.Archaea.Stock;
             microbialBranch = microbe > 0;
             if (microbialBranch)
@@ -71,6 +70,7 @@ namespace HeatonLife.Planet
             RecordBiosphere(AgeYears);
             BeginSettlementObservations(AgeYears);
             UpdateWaterReserves(AgeYears);
+            ScheduleWorkshops(AgeYears);
         }
     }
 
@@ -78,7 +78,7 @@ namespace HeatonLife.Planet
     {
         // Historical templates may share an ecological feeding strategy (oak and wheat,
         // for instance). The regional census retains their separate names and populations.
-        internal void OpenSurvey(PlanetConfig config, PlanetsHabitat climate, Biosphere source, PlanetsMicrobialWeb microbes)
+        internal void OpenSurvey(PlanetConfig config, PlanetsHabitat climate, Biosphere source, Environment measured, PlanetsMicrobialWeb microbes)
         {
             var opening = config.opening!;
             var templates = opening.species ?? throw new ArgumentException("A surveyed Planets opening requires species templates.");
@@ -86,6 +86,11 @@ namespace HeatonLife.Planet
             waterline = lastWaterline = terrain.Waterline(climate.SurfaceWaterInventory);
             climate.BandSurfaceShare.CopyTo(exposed);
             exposed.CopyTo(lastExposed, 0);
+            // Keep ocean habitat independent of the temperature of the air above sea ice.
+            var landGrowth = new double?[RegionCount];
+            for (int i = 0; i < RegionCount; i++)
+                if (DepthAt(i) == 0) landGrowth[i] = LocalPlantRecoveryRate(i, climate);
+            SpeciesEcology.Populate(config, source, measured, landGrowth);
             var rows = new List<(SpeciesTemplate template, int id, FoodWebPopulation population, double[] stock, int slot)>();
             var dedicatedGroups = new HashSet<string>(templates.Where(t => t.intelligent).Select(t => t.group));
             var initialized = new HashSet<FoodWebPopulation>();
@@ -187,9 +192,12 @@ namespace HeatonLife.Planet
                     site.Apprentices = .02 * site.Stock;
                     if (capability >= 3)
                     {
+                        site.Apprentices = (.006 + .004 * opening.settlement_density![i]) * site.Stock;
                         site.Nursery = .4 * site.Stock;
                         site.Reserve = .8 * site.Stock;
                         site.ManagedHarvest = .12 * site.Stock;
+                        double relief = stoneTrial!.Relief[i];
+                        site.MineralAccess = relief / (.25 + relief);
                         site.CooperativeCatch = .12 * site.Stock;
                     }
                     site.Industry.OpenSurvey(site, capability, year);
@@ -217,8 +225,10 @@ namespace HeatonLife.Planet
             {
                 int level = site.LocalLevel >= 3 ? site.Industry.Finish() : site.LocalLevel;
                 culture.Report(year, site, level, "Surveyed residents operate the settlement’s equipment.");
+                site.RenewFarming(year, surveyed: true);
                 culture.CurrentLevel = Math.Max(culture.CurrentLevel, level);
             }
+            culture.RecordOpeningAdministrations();
             FinishSurveyCensus(year);
         }
     }
@@ -254,6 +264,7 @@ namespace HeatonLife.Planet
                 Technicians = .015,
                 Students = .002
             };
+            RecordTerminalProgress(year);
         }
     }
 }

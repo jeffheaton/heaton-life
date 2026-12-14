@@ -5,9 +5,13 @@ import json
 from pathlib import Path
 
 import pytest
+from solar_fixture import solar_session
 
 from heaton_life.planet import (
+    PlanetConfig,
     PlanetsSession,
+    RegionalOpening,
+    SpeciesTemplate,
     list_starters,
     load_relic,
     load_starter,
@@ -21,7 +25,7 @@ VECTORS = Path(__file__).resolve().parents[3] / "vectors" / "planets"
 
 def test_generated_census_matches_regions_and_tracks_survivors_after_impact():
     case = json.loads((VECTORS / "population-census" / "params.json").read_text())
-    session = PlanetsSession.create(case["starter"], case["seed"])
+    session = solar_session(case["seed"], starter=case["starter"])
     assert session.snapshot().animal_population == 0
     session.advance_to(case["year"])
     world = session.snapshot()
@@ -61,6 +65,59 @@ def test_generated_census_matches_regions_and_tracks_survivors_after_impact():
     assert end.intelligent_population == case["after_twenty_years_intelligent"]
 
 
+def test_modern_survey_keeps_wildlife_off_frozen_land_and_preserves_local_census():
+    world = load_starter("earth-modern")
+    surface = world.observe_surface()
+    regions = world.inspect_regions()
+    assert regions[32].depth_km == 0
+    assert surface.ice_fraction[32] == 1
+    assert regions[32].animal_population == 0
+    for region in regions:
+        if region.depth_km == 0 and surface.ice_fraction[region.region] == 1:
+            assert region.animal_population == region.intelligent_population
+            assert not any(g.group == "Plants" and g.living_species for g in region.groups)
+
+    # Warm land with no human settlement should retain its native plants and animals.
+    warm = regions[2092]
+    assert warm.depth_km == 0
+    assert warm.animal_population > warm.intelligent_population == 0
+    assert any(g.group == "Plants" and g.living_species for g in warm.groups)
+    # The surveyed climate can also support plants where the initial estimate froze the soil.
+    assert regions[6046].animal_population > regions[6046].intelligent_population
+    assert any(g.group == "Plants" and g.living_species for g in regions[6046].groups)
+    humans = next(t for t in world.initial_conditions.opening.species if t.name == "Humans")
+    assert [r.intelligent_population for r in regions] == humans.regional_individuals
+    assert world.snapshot().intelligent_population == 8_300_678_396
+
+
+def test_opening_wildlife_uses_local_temperature_within_one_latitude_band():
+    # Identical terrain, light and available stock. Only the middle site is temperate.
+    elevation = [-2.0] * 32
+    stock = [0.0] * 32
+    temperatures = [290.0] * 32
+    elevation[8:11] = [1.0] * 3
+    stock[8:11] = [0.5] * 3
+    temperatures[8:11] = [225.0, 290.0, 380.0]
+    opening = RegionalOpening(
+        age_years=100_000_000,
+        elevation_km=elevation,
+        regional_temperature_k=temperatures,
+        producer_biomass=stock,
+        consumer_biomass=stock.copy(),
+        species=[
+            SpeciesTemplate("Shrub", "Plants", "producer", habit="land"),
+            SpeciesTemplate("Grazer", "Mammals", "consumer", habit="land"),
+        ],
+    )
+    config = PlanetConfig(seed=42, bands=4, sectors=8, opening=opening)
+    world = PlanetsSession.create(config, 42)
+    for i in (8, 9, 10):
+        region = world.inspect_region(i)
+        assert region.depth_km == 0
+        assert (region.animal_population > 0) == (i == 9)
+        assert next(g.living_species for g in region.groups if g.group == "Plants") == int(i == 9)
+
+
 def test_modern_earth_census_matches_the_shared_observations():
     case = json.loads((VECTORS / "demographics" / "params.json").read_text())
     session = load_starter(case["starter"], seed=case["seed"])
@@ -82,10 +139,11 @@ def test_modern_earth_census_matches_the_shared_observations():
         assert len(snapshot.settlements) == row["settlements"]
         assert snapshot.working_digital_links == row["working_digital_links"]
         assert snapshot.current_level == row["current_level"]
+        assert snapshot.peak_level == 9
         assert any(
             s.current_level == 9 and s.power_consumed > 0 and s.standing_works > 0
             for s in snapshot.settlements
-        )
+        ) == bool(row["working_digital_links"])
         home = snapshot.settlements[0]
         region = session.inspect_region(home.region)
         assert home.inhabitants == next(
@@ -224,7 +282,8 @@ def test_batch_and_interactive_hosts_share_starters_saves_and_impacts(tmp_path, 
     )
     expected = json.loads((VECTORS / "demographics" / "params.json").read_text())
     population = json.loads(capsys.readouterr().out)["intelligent_population"]
-    assert population == expected["observations"][1]["intelligent_population"]
+    million = next(row for row in expected["observations"] if row["elapsed_years"] == 1_000_000)
+    assert population == million["intelligent_population"]
     with pytest.raises(SystemExit) as error:
         main(["research", "inspect", checkpoint])
     assert error.value.code == 2

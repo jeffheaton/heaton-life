@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from ..physics import MAX_AGE
 from ..random import Pcg32
 
 if TYPE_CHECKING:
@@ -43,6 +44,8 @@ class _Territory:
     guard_until: int = -1
     last_freight: int = -1
     last_levy_year: int = -1
+    next_review: int = MAX_AGE + 1
+    reviews_left: int = 0
     material_levies: int = 0
     petition_heard: bool = False
     joint_claim: bool = False
@@ -158,6 +161,7 @@ class TerritorialRights:
         self.regions: dict[int, _Territory] = {}
         self.administrations: dict[int, int] = {}
         self.last_costly_conflict: dict[int, int] = {}
+        self.next_review = MAX_AGE + 1
 
     def snapshots(self) -> tuple[PlanetsTerritory, ...]:
         return tuple(
@@ -476,6 +480,44 @@ class TerritorialRights:
             return None
         return "supplies_restored" if self._charter(web, r, year) else None
 
+    def review_titles(self, world: Any, year: int) -> None:
+        """Only an existing, paid title can get follow-up hearings between harvests."""
+        if year != self.next_review:
+            return
+        self.next_review = MAX_AGE + 1
+        web = world.food_web
+        changed = False
+        for region, r in sorted(self.regions.items()):
+            if not r.controller_id or r.petition_heard:
+                continue
+            if r.next_review == year:
+                r.reviews_left -= 1
+                r.next_review = year + 10 if r.reviews_left else MAX_AGE + 1
+                if not all(
+                    web.societies.at(s.slot) is s
+                    and _eligible(web, s)
+                    and not web.societies.administration_changed(s.civilization_id, r.last)
+                    for s in (r.a, r.b)
+                ):
+                    self._control(r, 0)
+                    del self.regions[region]
+                    r.term = "restored"
+                    self._notice(year, r, "settlement", "access_ended")
+                    continue
+                witnesses = sorted(
+                    (
+                        s
+                        for s in web.societies.settlements
+                        if s.region == region and _eligible(web, s)
+                    ),
+                    key=lambda s: (s.civilization_id, s.species_id),
+                )
+                changed |= self._review_exclusive(web, r, year, witnesses)
+            if r.controller_id and not r.petition_heard:
+                self.next_review = min(self.next_review, r.next_review)
+        if changed:
+            world.livelihood.reset_after_conflict(year)
+
     def discover(self, world: Any, year: int, regions: set[int] | None) -> None:
         web = world.food_web
 
@@ -558,7 +600,16 @@ class TerritorialRights:
             if regions is not None and region not in regions:
                 continue
             contact = contacts.get(region)
-            if contact and old.matches(contact[0], contact[1]):
+            if (
+                contact
+                and old.matches(contact[0], contact[1])
+                and (
+                    old.term == "shared_use"
+                    or not any(
+                        web.societies.administration_changed(c, old.last) for c in old.parties
+                    )
+                )
+            ):
                 continue
             if old.term == "contested":
                 continue
@@ -608,6 +659,9 @@ class TerritorialRights:
             r.grievance = min(3, r.grievance + 1)
             self._maintain(r, year)
             if r.controller_id:
+                r.reviews_left = 3
+                r.next_review = year + 10
+                self.next_review = min(self.next_review, r.next_review)
                 self._notice(year, r, "settlement", "jurisdiction_conceded")
         else:
             r.term = "restored" if reason in ("settlement_lost", "capacity_lost") else "charter"

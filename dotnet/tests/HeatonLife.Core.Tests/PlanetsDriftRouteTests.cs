@@ -12,7 +12,7 @@ namespace HeatonLife.Tests
     {
         private static PlanetsSession EarthAt(int myr, int seed = 20005)
         {
-            var world = PlanetsSession.Create("solar-earth", seed, PlanetsSession.OriginalModel);
+            var world = SolarFixture.Create(seed, PlanetsSession.OriginalModel);
             world.AdvanceTo(myr * 1_000_000L);
             return world;
         }
@@ -81,10 +81,11 @@ namespace HeatonLife.Tests
         {
             static int[] Receipts(bool move, bool legacy = false)
             {
-                var session = EarthAt(2303);
+                var session = EarthAt(1201, 20001);
+                session.AdvanceTo(1_201_011_475);
                 var config = session.InitialConditions;
                 var culture = session.World.FoodWeb!.Societies!;
-                var payer = culture.Settlements.Single(s => s.Region == 581 && s.Industry.LastPacketPeer == 582);
+                var payer = culture.Settlements.Single(s => s.Region == 453 && s.Industry.LastPacketPeer == 454);
                 if (move)
                 {
                     // Round trip before production: absolutely no habitat, pay, neighbor or coordinate differs.
@@ -93,9 +94,9 @@ namespace HeatonLife.Tests
                     culture.MoveWithCrust(Shift(config, -1), neighbors);
                     // The old profile forgets the partner immediately. Both workshops can subsequently
                     // rediscover each other by paying a fresh dispatch on their still-connected coast.
-                    Assert.Equal(legacy ? -1 : 582, payer.Industry.LastPacketPeer);
+                    Assert.Equal(legacy ? -1 : 454, payer.Industry.LastPacketPeer);
                 }
-                session.AdvanceTo(2_304_000_000);
+                session.AdvanceTo(1_201_011_476);
                 var links = culture.Settlements.Where(s => s.Industry.LastPacketPeer > s.Region)
                     .OrderBy(s => s.Region).ToList();
                 foreach (var site in links)
@@ -106,7 +107,7 @@ namespace HeatonLife.Tests
                 return links.SelectMany(site => new[] { site.Region, site.Industry.LastPacketPeer }).ToArray();
             }
             int[] control = Receipts(false);
-            Assert.Equal(new[] { 581, 582 }, control);
+            Assert.Equal(new[] { 403, 404, 453, 454 }, control);
             Assert.Equal(control, Receipts(true));
             Assert.Equal(control, Receipts(true, legacy: true));
         }
@@ -151,7 +152,7 @@ namespace HeatonLife.Tests
             var flooded = Market(Geography.SupplierSeparated);
             Assert.Equal(control, shifted);
             Assert.All(control, r => Assert.True(r.Online));
-            const int reserveShifts = 7;
+            const int reserveShifts = 3;
             Assert.All(flooded.Take(reserveShifts), r => Assert.True(r.Online));
             Assert.All(flooded.Skip(reserveShifts), r => Assert.False(r.Online));
             Assert.Contains(control, r => r.Supplied > 0);
@@ -173,9 +174,11 @@ namespace HeatonLife.Tests
 
         private static MarketUpdate[] Market(Geography mode)
         {
-            const int seed = 20004, opening = 2968;
-            const int sendingRegion = 503, receivingRegion = 504, supplierRegion = 552, island = 553;
-            var session = EarthAt(opening, seed);
+            const int seed = 20001;
+            const long opening = 1_201_011_476;
+            const int sendingRegion = 453, receivingRegion = 454, supplierRegion = 502, island = 550;
+            var session = SolarFixture.Create(seed, PlanetsSession.OriginalModel);
+            session.AdvanceTo(opening);
             var web = session.World.FoodWeb!;
             var culture = web.Societies!;
             var config = session.InitialConditions;
@@ -214,14 +217,15 @@ namespace HeatonLife.Tests
                 {
                     double ration = site.Stock * animal.Upkeep;
                     var crew = new PlanetsWorkshopCrew(animal.BodySize, animal.Manipulation, animal.Learning,
-                        site.TrainedHelpers / site.Stock, site.Apprentices / site.Stock, true, animal.SequenceCapacity);
+                        site.TrainedHelpers / site.Stock, site.WorkshopPupils, true, animal.SequenceCapacity);
                     site.Industry.Produce(site.PaidLabor / ration, site.PaidCargo / ration, site.MineralAccess,
-                        site.EnergyAccess, site.Region, site.Stock, (opening + tick) * 1_000_000L, seed,
+                        site.EnergyAccess, site.Region, site.Stock, opening + tick * 1_000_000L, seed,
                         animal.SpeciesId, crew, site.EnergyAccess, materialGrade: site.MineralAccess);
                     site.Industry.OpenDistrict(site.Stock, Math.Min(1, site.EnergyAccess + site.Industry.SolarInputGain),
-                        site.TrainedHelpers / site.Stock, site.Apprentices / site.Stock, animal.Learning);
+                        site.TrainedHelpers / site.Stock, site.WorkshopPupils, animal.Learning);
                 }
                 if (standingRoute) PlanetsIndustry.OperateDistrictLink(a.Industry, b.Industry);
+                // Isolate the equipment contract from one-time orders on the wider market.
                 foreach (var seller in market)
                     foreach (var buyer in market)
                         if (ReferenceEquals(buyer, seller) || Connected(seller, buyer))

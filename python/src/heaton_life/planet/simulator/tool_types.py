@@ -8,18 +8,20 @@ from enum import Enum
 
 
 class Ground:
-    def with_prey(self, exposed, sheltered):
+    def with_prey(self, exposed: float, sheltered: float) -> Ground:
         ground = copy.copy(self)
         ground.exposed_prey = exposed
         ground.sheltered_prey = sheltered
         return ground
 
-    def with_remaining_stones(self, used):
+    def with_remaining_stones(self, used: float) -> Ground:
         ground = copy.copy(self)
         ground.stone_capacity = max(0.0, self.stone_capacity - used)
         return ground
 
-    def __init__(self, water_depth_km, neighborhood_relief_km, region_count, prey):
+    def __init__(
+        self, water_depth_km: float, neighborhood_relief_km: float, region_count: int, prey: float
+    ) -> None:
         self.access = 0.0
         self.exposed_prey = 0.0
         self.sheltered_prey = 0.0
@@ -37,12 +39,12 @@ class Ground:
         self.stone_capacity = 0.003 * self.access / region_count
 
     @property
-    def shelter_fraction(self):
+    def shelter_fraction(self) -> float:
         return 0.6 * self.access
 
 
 class Practice:
-    def __init__(self):
+    def __init__(self) -> None:
         self.saw_blocked_food = False
         self.previous_wedge_paid = False
         self.functional_use_intervals = 0
@@ -54,13 +56,20 @@ class Practice:
 
 
 class Community:
-    def __init__(self, resident_effort, open_demand):
+    def __init__(self, resident_effort: float, open_demand: float) -> None:
         self.resident_effort = resident_effort
         self.open_demand = open_demand
 
 
 class Harvest:
-    def __init__(self, ordinary_catch, shaped, sheltered_catch, counterfactual_catch, previous):
+    def __init__(
+        self,
+        ordinary_catch: float,
+        shaped: float,
+        sheltered_catch: float,
+        counterfactual_catch: float,
+        previous: Practice,
+    ) -> None:
         self.demonstrated_tool_use = False
         self.demonstrated_profitable_practice = False
         self.ordinary_catch = ordinary_catch
@@ -83,7 +92,14 @@ class Harvest:
 
 
 class Meal:
-    def __init__(self, first, second, visitor_scale, visitors, sheltered_taken):
+    def __init__(
+        self,
+        first: Harvest,
+        second: Harvest,
+        visitor_scale: float,
+        visitors: float,
+        sheltered_taken: float,
+    ) -> None:
         self.first = first
         self.second = second
         self.visitor_scale = visitor_scale
@@ -102,11 +118,17 @@ class StoneWedgeTrial:
     shaping_cost = 0.025
 
     @staticmethod
-    def share(available, requested):
+    def share(available: float, requested: float) -> float:
         return available / requested if requested > available else 1
 
     @staticmethod
-    def stone_request(community, practice, ground, enabled, use_profitable_catch):
+    def stone_request(
+        community: Community,
+        practice: Practice,
+        ground: Ground,
+        enabled: bool,
+        use_profitable_catch: bool,
+    ) -> float:
         return (
             StoneWedgeTrial.handling_share * community.resident_effort
             if (
@@ -124,7 +146,7 @@ class StoneWedgeTrial:
         )
 
     @staticmethod
-    def open_request(community, shaping):
+    def open_request(community: Community, shaping: float) -> float:
         return (
             community.open_demand * (1 - shaping / community.resident_effort)
             if community.resident_effort > 0
@@ -132,13 +154,21 @@ class StoneWedgeTrial:
         )
 
     @staticmethod
-    def wedge_request(ground, shaping):
+    def wedge_request(ground: Ground, shaping: float) -> float:
         # Only prey actually sheltered here can be dislodged by a newly shaped wedge.
         density = ground.sheltered_prey * ground.area_units
         return shaping * 0.9 * ground.access * density / (0.0006 + density)
 
     @staticmethod
-    def finish(practice, community, ground, open_catch, shaping, extra, ordinary_scale):
+    def finish(
+        practice: Practice,
+        community: Community,
+        ground: Ground,
+        open_catch: float,
+        shaping: float,
+        extra: float,
+        ordinary_scale: float,
+    ) -> Harvest:
         outcome = Harvest(
             open_catch, shaping, extra, community.open_demand * ordinary_scale, practice
         )
@@ -157,16 +187,16 @@ class StoneWedgeTrial:
 
     @staticmethod
     def resolve(
-        ground,
-        first,
-        second,
-        visiting_open_demand,
-        first_can_try,
-        second_can_try,
-        first_practice,
-        second_practice,
-        use_profitable_catch=True,
-    ):
+        ground: Ground,
+        first: Community,
+        second: Community,
+        visiting_open_demand: float,
+        first_can_try: bool,
+        second_can_try: bool,
+        first_practice: Practice,
+        second_practice: Practice,
+        use_profitable_catch: bool = True,
+    ) -> Meal:
         ordinary_scale = StoneWedgeTrial.share(
             ground.exposed_prey,
             first.open_demand + second.open_demand + visiting_open_demand,
