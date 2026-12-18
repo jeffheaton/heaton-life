@@ -42,7 +42,7 @@ The **☰** button in the top-right corner opens the **MENU**:
 
 <img src="manual/app-menu.jpg" alt="The MENU" width="368">
 
-Use **★** to mark a favorite. Choose **…** to rename or duplicate a world, or to export a planet checkpoint. **×** deletes the world after confirmation. Deletion cannot be undone.
+Use **★** to mark a favorite. Choose **…** to rename or duplicate a world, or to export a planet checkpoint. Choose **×** and then **Delete** to remove a world permanently. To delete several worlds, check **Don't ask again for 10 minutes** before choosing **Delete**. Each **×** then deletes a world immediately until the 10 minutes are up or you quit the app. Choosing **Keep** leaves confirmations on.
 
 Along the top of the window (Windows) or the top of the screen (Mac) is a standard menu bar: **File**, **Edit**, **Control**, **View**, and **Help** (a Mac adds its usual **Window** menu). Nearly every command in the app is in one of them, with its shortcut beside it, and a command that can't act right now is grayed out. **About Heaton Life** is in the app menu on a Mac and at the bottom of **Help** on Windows. Hover over any toolbar button for a moment to see its name and shortcut.
 
@@ -52,7 +52,7 @@ Along the top of the window (Windows) or the top of the screen (Mac) is a standa
 
 - **Cellular Automata** — MergeLife, Life-like, HashLife, Generations, Larger than Life, Rule Table, Elementary, Cyclic, Wireworld.
 - **Continuous Fields** — [Classic](#classic-lenia-creatures) (including [Expanded Lenia](#expanded-lenia)), Asymptotic, and Flow Lenia, plus Gray-Scott.
-- **Swarms** — Reynolds (boids).
+- **Swarms** — [Boids 2D and Boids 3D](#experiment-with-a-flock).
 - **Fractals** — Mandelbrot, Julia, Burning Ship, Newton (see [Fractals](#fractals)).
 
 <img src="manual/app-picker.jpg" alt="New world: pick a category" width="1024">
@@ -75,11 +75,30 @@ MergeLife opens a gallery of live previews so you can pick a starting rule. Plan
 | **Wireworld** | Electrons on wires: Empty, Head, Tail, and Conductor cells. Build circuits — the zoo ships a clock and a diode. |
 | **Classic / Asymptotic / Flow** | Lenia — continuous-valued Life with smooth neighborhoods, where gliding solitons and other lifeforms emerge. |
 | **Gray-Scott** | Reaction-diffusion chemistry: spots, stripes, and dividing blobs from two reacting substances. |
-| **Reynolds** | Boids: flocking agents with no grid at all, in two dimensions or three. |
+| **Boids 2D / Boids 3D** | Watch birds form groups, split apart, and rejoin as each bird responds to its neighbors. |
 
 <img src="manual/app-rule-table.jpg" alt="Langton's loops reproducing in a Rule Table world" width="1024">
 
 New worlds join your library automatically. Return to **Worlds** to save your progress. Most grid worlds start with a shape that fits your window.
+
+## Experiment with a Flock
+
+Choose **+ New world → Swarms**. The two live previews show the same flocking rules in different spaces. Older Reynolds worlds open in their original dimension.
+
+- **Boids 2D** gives you a view from above. Click to scatter nearby birds or right-click to attract them. **Show links** draws lines to up to three nearby birds within sight.
+- **Boids 3D** lets birds fly through a box. Drag to orbit, scroll to zoom, and choose **Follow bird** to ride behind the gold bird. Choose **Fit** to see the whole flock again.
+
+If the view buttons are hidden, click **Tools**. Use the settings panel to try these experiments.
+
+In the settings panel, click **Size** or press **⌥⌘S** on Mac (**Ctrl+Alt+S** on Windows). Set **Width** and **Height** in 2D, plus **Depth** in 3D. Try **Double all** to enlarge every side, or **Double depth** to extend only the 3D flight path. Choose **Change Size** to apply. Each side can range from 8 to 8,192 units. New 3D flocks start at 512 × 320 × 768.
+
+Resizing pauses the flock and fits the camera to the new space. Each bird keeps its relative position, speed, and direction. The reset point resizes too. **Undo** restores the previous size. Resizing closes any recorded timeline. If the birds spread too far apart to flock, increase **Sight range** or **Count**.
+
+**Big Bang** starts all the birds in the center, flying in different directions. **Reseed** scatters them at random. Switch **Edges** between **Wrap** to let birds reappear on the opposite side and **Bounce** to keep them inside the walls.
+
+Try turning **Alignment** up to get the birds flying in the same direction. Raise **Cohesion** to pull groups together or **Separation** to give birds more room. These sliders work while the flock flies. **Sight range** controls how far birds look for neighbors. **Personal space** controls how close they get before steering apart.
+
+Changing **Count** keeps the remaining birds in flight, makes the resized flock the new reset point, and clears the old timeline.
 
 ## Classic Lenia Creatures
 
@@ -360,7 +379,7 @@ From the top, the panel holds:
 - **Size** — The world's width and height; click to change it.
 - **Reseed** — A fresh random starting state with the same rule and parameters. **Defaults** — The family's default rule and parameters (the world keeps its size and topology).
 - **Export JSON** (Classic Lenia), **Export RLE**, or **Export PNG ×4** — Saves the world's cells as a pattern file (see [Exporting Patterns](#exporting-patterns)).
-- **Parameter sliders** — The family's own knobs: soup density, Lenia's μ and σ, Gray-Scott's feed and kill rates, the boids' count, dimensions, and steering, and so on.
+- **Parameter sliders** — The family's own knobs: soup density, Lenia's μ and σ, Gray-Scott's feed and kill rates, the flock’s size and steering, and so on.
 
 Under the rows, the status line reports what your last action did.
 
@@ -389,7 +408,7 @@ Changing between a rule and its History or Super variant keeps the world and con
 
 **Topology** opens a sheet (`Ctrl+Alt+W / ⌥⌘W`) with five choices: **Walls** (everything past the edges is dead), **Torus** (the edges wrap around), **Klein** (one pair of edges joins reversed), **Cross** (both pairs reversed), and **Sphere** (square worlds only). A torus or Klein bottle can also be **shifted** along the pair of edges you pick under **Edges**. The sheet says what your choice does; **Apply** changes it, keeping the cells and the generation.
 
-**Size** opens the **World Size** sheet (`Ctrl+Alt+S / ⌥⌘S`): type a **Width** and **Height** and click one of the nine **Anchor** squares to choose where the old world sits in the new one. The sheet says how many rows and columns it adds or crops; new cells are blank. **Change Size** applies it as one undo step (Reset returns to the start in the new shape, and a recorded timeline closes).
+In [Swarms](#experiment-with-a-flock), **Size** opens **Flight Space**. In grid worlds, **Size** opens **World Size** (`Ctrl+Alt+S / ⌥⌘S`). Type a **Width** and **Height** and click one of the nine **Anchor** squares to choose where the old world sits in the new one. The sheet says how many rows and columns it adds or crops; new cells are blank. **Change Size** applies it as one undo step (Reset returns to the start in the new shape, and a recorded timeline closes).
 
 ### The world menu
 
@@ -426,7 +445,7 @@ Choose **Draw** and drag with the left button to paint with the current ink and 
 - **MergeLife** — **hue** and **lum** sliders set the ink color, with **White** and **Black** shortcuts. **Background** inks the world's own background color, which is also what erasing paints.
 - **Classic / Asymptotic / Flow (Clumping soup)** — A **Value** slider; each dab is a soft bump of that intensity.
 - **Gray-Scott** — **Seed** or **Substrate**.
-- **Reynolds** — No ink: with **Draw**, a left click scares the flock away from the pointer and a right click lures it in. **Elementary** has no painting.
+- **Boids 2D** — With **Draw**, drag to scatter birds or right-drag to attract them. In **Boids 3D**, drag to orbit the flock. **Elementary** has no painting.
 
 Two controls are shared: **Pick** (`I`; the next click picks up the ink under the pointer — or hold **Alt / ⌥** and click) and the **size** slider.
 

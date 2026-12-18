@@ -26,7 +26,7 @@ The **worlds library** shows a card for each saved world. Choose a card to conti
 - **Import** — Choose a [pattern file](#importing-patterns), a [Lenia creature or Classic collection](#classic-lenia-creatures), a [Lenia experiment](#save-and-resume-a-live-experiment), or a [planet checkpoint](#planets) to open as a new world.
 - **☰** — Open **New World from Clipboard**, **Evolve MergeLife**, this **Heaton Life Manual**, or **About**. About includes the app and library build details, **Privacy Policy**, and **Planet data credits**.
 
-Use **★** to mark a favorite. Choose **…** to rename or duplicate a world, or to export a planet checkpoint. **×** deletes the world after confirmation. Deletion cannot be undone.
+Use **★** to mark a favorite. Choose **…** to rename or duplicate a world, or to export a planet checkpoint. Choose **×** and then **Delete** to remove a world permanently. To delete several worlds, check **Don't ask again for 10 minutes** before choosing **Delete**. Each **×** then deletes a world immediately until the 10 minutes are up or you quit the app. Choosing **Keep** leaves confirmations on.
 
 ## Creating a World
 
@@ -34,7 +34,7 @@ Use **★** to mark a favorite. Choose **…** to rename or duplicate a world, o
 
 - **Cellular Automata** — MergeLife, Life-like, HashLife, Generations, Larger than Life, Rule Table, Elementary, Cyclic, and Wireworld.
 - **Continuous Fields** — [Classic](#classic-lenia-creatures) (including [Expanded Lenia](#expanded-lenia)), Asymptotic, and Flow Lenia, plus Gray-Scott.
-- **Swarms** — Reynolds boids.
+- **Swarms** — [Boids 2D and Boids 3D](#experiment-with-a-flock).
 - **Fractals** — Mandelbrot, Julia, Burning Ship, and Newton.
 
 Tap a category, then a family. MergeLife opens a gallery of live previews so you can pick a starting rule.
@@ -55,9 +55,28 @@ Tap a category, then a family. MergeLife opens a gallery of live previews so you
 | **Wireworld** | Electrons on wires: Empty, Head, Tail, and Conductor cells. |
 | **Classic / Asymptotic / Flow** | Lenia — continuous Life with gliding lifeforms. |
 | **Gray-Scott** | Reaction-diffusion chemistry: spots, stripes, dividing blobs. |
-| **Reynolds** | Boids — flocking agents with no grid at all, in two dimensions or three. |
+| **Boids 2D / Boids 3D** | Watch birds form groups, split apart, and rejoin as each bird responds to its neighbors. |
 
 New worlds join your library automatically. Return to **Worlds** to save your progress. Most grid worlds start with a shape that fits your screen.
+
+## Experiment with a Flock
+
+Choose **+ New world → Swarms**. Older Reynolds worlds open in their original dimension.
+
+- **Boids 2D** gives you a view from above. Tap to scatter nearby birds. **Show links** draws lines to up to three nearby birds within sight.
+- **Boids 3D** lets birds fly through a box. Drag to orbit, pinch to zoom, and tap **Follow bird** to ride behind the gold bird. Tap **Fit** to see the whole flock again.
+
+On a phone, tap **Edit** to see the view buttons and **World** to open settings. On a tablet, use **Tools** and the settings panel.
+
+Tap **World → Size** on a phone or **Size** in the settings panel on a tablet. Set **Width** and **Height** in 2D, plus **Depth** in 3D. Try **Double all** to enlarge every side, or **Double depth** to extend only the 3D flight path. Choose **Change Size** to apply. Each side can range from 8 to 8,192 units. New 3D flocks start at 512 × 320 × 768.
+
+Resizing pauses the flock and fits the camera to the new space. Each bird keeps its relative position, speed, and direction. The reset point resizes too. **Undo** restores the previous size. Resizing closes any recorded timeline. If the birds spread too far apart to flock, increase **Sight range** or **Count**.
+
+**Big Bang** starts all the birds in the center, flying in different directions. **Reseed** scatters them at random. Switch **Edges** between **Wrap** to let birds reappear on the opposite side and **Bounce** to keep them inside the walls.
+
+Try turning **Alignment** up to get the birds flying in the same direction. Raise **Cohesion** to pull groups together or **Separation** to give birds more room. These sliders work while the flock flies. **Sight range** controls how far birds look for neighbors. **Personal space** controls how close they get before steering apart.
+
+Changing **Count** keeps the remaining birds in flight, makes the resized flock the new reset point, and clears the old timeline.
 
 ## Classic Lenia Creatures
 
@@ -338,7 +357,7 @@ The Settings page holds, from the top:
 - **Preset** and **Colormap** — Tap to cycle. A preset restarts the world from that recipe, keeping its size and topology.
 - **State colors** — **Edit** opens a panel where you can give any state a color of your own (R, G, B sliders or a hex code; **Reset** and **Reset All** put the originals back).
 - **Topology** — What lies past the edges, for Life-like, Generations, Larger than Life, Rule Table, and Wireworld: **Walls**, **Torus** (wrap around), **Klein** bottle, **Cross**-surface, or **Sphere** (square worlds), and for a torus or Klein bottle a shift along one pair of edges. **Apply** keeps the cells.
-- **Size** — Tap to change the world's **Width** and **Height**; one of the nine **Anchor** squares says where the old world sits in the new one. **Change Size** applies it.
+- **Size** — Set **Width** and **Height**, plus **Depth** in [Boids 3D](#experiment-with-a-flock). In grid worlds, choose an **Anchor** square to place the old world in the new one. **Change Size** applies it.
 - **Reseed** (a fresh random start with the same rule) and **Defaults** (the family's defaults, keeping the size and topology).
 - **Export JSON** (Classic Lenia), **Export RLE**, or **Export PNG ×4** (see [Exporting Patterns](#exporting-patterns)), and the family's parameter sliders.
 
@@ -375,7 +394,7 @@ The edit bar offers **Pan**, **Draw**, and **Select**, plus **Undo**, **Redo**, 
 
 ### Draw
 
-Drag to paint with the current ink and brush size. The ink picker depends on the family: **Life-like**, **Generations**, **Larger than Life**, **Rule Table**, **Wireworld**, and **Cyclic** have a swatch per state (a rule with many states shows the first dozen); **MergeLife** has **hue** and **lum** sliders plus **White** and **Black**; the Lenia families have a **Value** slider (each dab is a soft bump); **Gray-Scott** offers **Seed** or **Substrate**. **Reynolds** has no ink — with **Draw**, a tap scares the flock away from your finger — and **Elementary** has no painting. Every family shares **Pick** (the next tap picks up the ink under your finger) and the **size** slider.
+Drag to paint with the current ink and brush size. The ink picker depends on the family: **Life-like**, **Generations**, **Larger than Life**, **Rule Table**, **Wireworld**, and **Cyclic** have a swatch per state (a rule with many states shows the first dozen); **MergeLife** has **hue** and **lum** sliders plus **White** and **Black**; the Lenia families have a **Value** slider (each dab is a soft bump); **Gray-Scott** offers **Seed** or **Substrate**. **Boids 2D** lets you scatter the flock with a tap. In **Boids 3D**, drag to orbit. **Elementary** has no painting. Families with ink share **Pick** (the next tap picks up the ink under your finger) and the **size** slider.
 
 To erase, paint with the family's blank: the dead swatch, the lowest value, or **Substrate**. In MergeLife, **Background** picks the world's own background color as the ink.
 
