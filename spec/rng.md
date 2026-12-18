@@ -44,6 +44,8 @@ never share draws:
 | 0 | simulation state: lattices, soups, particle starts (every family's seeding); the random fill of a rectangle, on a life-like grid ([patterns.md](patterns.md) "Editing a region") and in HashLife ([hashlife.md](hashlife.md) "Editing") |
 | 1 | the MergeLife trainer's own decisions ([evolve.md](evolve.md) "Determinism") |
 | 2 | the restart search's run seeds ([evolve.md](evolve.md) "Restart search") |
+| 3 | [Lenia discovery](lenia-search.md) parent selection, rule mutation and optional starting cell mutation, initialized with (search seed << 32) OR candidate ID |
+| 4 | Lenia held-out perturbations, initialized with (validation seed << 32) OR candidate ID |
 
 A random fill is not a second feature on stream 0 but the soup itself: a rectangle fills
 with exactly the cells a world of its size would be seeded with, so a fill of a whole

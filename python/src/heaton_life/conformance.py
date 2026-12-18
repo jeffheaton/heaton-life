@@ -287,8 +287,13 @@ class _Float64:
 
     ext = "f64"
 
-    def __init__(self, build_fn: Callable[[dict[str, Any]], Simulation]) -> None:
+    def __init__(
+        self,
+        build_fn: Callable[[dict[str, Any]], Simulation],
+        array_type: type[ClassicLenia | AsymptoticLenia | FlowLenia] | None = None,
+    ) -> None:
         self._build_fn = build_fn
+        self._array_type = array_type
 
     def encode(self, state: StateArray) -> bytes:
         return np.ascontiguousarray(state, dtype="<f8").tobytes()
@@ -300,7 +305,19 @@ class _Float64:
 
     def build(self, params: dict[str, Any], initial: StateArray | None) -> Simulation:
         if initial is not None:
-            raise ValueError("float-family vectors rebuild from params; no array init")
+            if self._array_type is None or params.get("init") != "array":
+                raise ValueError("explicit initial state expects a Lenia array vector")
+            kwargs = params.copy()
+            if self._array_type is not ClassicLenia:
+                # Shared LeniaParams includes the Classic profile. The other constructors
+                # take only the scalar rule, so check the profile before removing it.
+                cls = FlowLeniaParams if self._array_type is FlowLenia else LeniaParams
+                cls.from_dict(params).require_default_profile()
+                for name in ("weights", "kernel_id", "growth_id"):
+                    kwargs.pop(name, None)
+            size = (kwargs.pop("width"), kwargs.pop("height"))
+            kwargs["init"] = initial
+            return self._array_type(size=size, **kwargs)
         return self._build_fn(params)
 
 
@@ -316,9 +333,15 @@ CODECS: dict[str, Codec] = {
     "mergelife": _Rgb(),
     "ltl": _Ltl(),
     "grayscott": _Float64(lambda p: GrayScott.from_params(GrayScottParams.from_dict(p))),
-    "lenia-classic": _Float64(lambda p: ClassicLenia.from_params(LeniaParams.from_dict(p))),
-    "lenia-asymptotic": _Float64(lambda p: AsymptoticLenia.from_params(LeniaParams.from_dict(p))),
-    "lenia-flow": _Float64(lambda p: FlowLenia.from_params(FlowLeniaParams.from_dict(p))),
+    "lenia-classic": _Float64(
+        lambda p: ClassicLenia.from_params(LeniaParams.from_dict(p)), ClassicLenia
+    ),
+    "lenia-asymptotic": _Float64(
+        lambda p: AsymptoticLenia.from_params(LeniaParams.from_dict(p)), AsymptoticLenia
+    ),
+    "lenia-flow": _Float64(
+        lambda p: FlowLenia.from_params(FlowLeniaParams.from_dict(p)), FlowLenia
+    ),
     "boids": _Float64(lambda p: Boids.from_params(BoidsParams.from_dict(p))),
 }
 

@@ -24,7 +24,7 @@ them:
 | Family | Systems |
 |---|---|
 | Cellular automata | MergeLife, Life-like (Conway's Life and its relatives, with the History and Super variants), Generations, Larger than Life, rule tables (any `.rule` file), HashLife, Elementary, Cyclic, Wireworld |
-| Lenia | Classic, Asymptotic, Flow |
+| Lenia | Classic, Expanded, Asymptotic, Flow |
 | Fractals | Newton's basins, and Mandelbrot, Julia, and Burning Ship with perturbation deep zoom far beyond float64 (Mandelbrot and Julia to 10⁹⁰⁰⁰) |
 | Boids | Reynolds flocking in 2D and 3D |
 | Reaction-diffusion | Gray-Scott |
@@ -52,6 +52,81 @@ reproducible and lets the implementations check each other.
 - **.NET**: `dotnet add package HeatonLife.Core`, a dependency-free `netstandard2.1`
   assembly that runs anywhere .NET does, including Unity and IL2CPP. See the
   [.NET README](dotnet/README.md) for the API and a quick start.
+
+## Explore a 3D creature or a learned rule
+
+Open one of [Bert Chan’s 36 3D specimens](https://github.com/Chakazul/Lenia/blob/adfc542939266de7f4bb7ebb552e8499701ee107/Python/animals3D.json)
+in **Classic Lenia**. Move through linked slices, edit a box and save both
+the current and reset fields. In **Flow Lenia**, compare a fitted rule
+and its baseline on seven obstacle layouts. In Python, .NET, PyQt or
+Unity, [train a rule on your own Flow experiments](spec/lenia-custom-course.md).
+Keep layouts aside to check whether the selected rule also works on new starts.
+A `.hcourse` file preserves the full set of inputs for another run.
+
+See the [research specification](spec/lenia-research.md) and
+[Mac verification results](docs/audits/lenia-research.md), including
+the stress case and the regression check for all **530 Classic creatures**.
+
+## Running larger Lenia experiments
+
+[Size a search](spec/lenia-performance.md#search-workspace) for the memory
+available on your machine. Python and .NET reuse kernels and working space.
+Unity moves expensive updates off the main thread. The [performance report](docs/audits/lenia-performance.md)
+compares simulation, discovery and the full 530-creature Classic catalog.
+
+## Flow-Lenia experiments
+
+Start [Two populations](docs/manual-app.md#flow-lenia-experiments) to watch local
+rules mix. Paint barriers and sources, schedule disturbances, then compare
+a trial with its control. Search for a diffusion setting and check it on
+two unseen layouts. Both libraries and Unity share the [transport model](spec/lenia-flow.md),
+portable experiments and [reference checks](docs/audits/lenia-flow.md).
+
+## Expanded Lenia
+
+Open Bert Chan’s **Found #16** in [Python](python/README.md), [.NET](dotnet/README.md)
+or [Unity](docs/manual-app.md#expanded-lenia). Explore nine kernels connecting
+three channels, inspect each contribution and change the network while keeping
+the current field. [Expanded Lenia](spec/lenia-expanded.md) supports up to
+eight channels and 64 interactions on a 2D torus. The [reference checks](docs/audits/lenia-expanded.md)
+cover 357 Expanded records and all 530 Classic creatures.
+
+## Classic Lenia creatures
+
+Explore all 530 Classic creatures from [Bert Chan's 2D catalog](spec/lenia-catalog.md)
+offline. Search for `3GH2s` to open Hydrogeminium with three weighted rings,
+or compare the two `O2v` records by ID. The [Python](python/README.md#start-orbium-from-bert-chans-lenia-catalog)
+and [.NET](dotnet/README.md#start-orbium-from-bert-chans-lenia-catalog)
+examples show how to exchange creatures and resume a saved world. Python
+includes the catalog. In .NET, add `HeatonLife.Lenia.IO` alongside the
+matching Core version.
+
+Change rules while a world runs in Classic, Asymptotic and Flow Lenia.
+[Portable experiments](spec/lenia-experiments.md) preserve both the live
+field and the reset field. [See how the edited Orbium example compares
+with Chan’s reference](docs/audits/lenia-experiments.md).
+
+[Measure behavior](spec/lenia-behavior.md) from raw fields, preview the
+next update or compare two copies of the same living creature. In PyQt or
+Unity, choose **Measure and compare…**. See [the two Orbium runs](docs/audits/lenia-behavior.md)
+for an example with one changed setting.
+
+[Search for new creatures](spec/lenia-search.md) from Orbium or a live
+Lenia world. Sweep μ and σ, evolve promising rules and reopen a result at
+its exact starting field. Try the [Python notebook](python/examples/heaton_life_intro.ipynb),
+the [.NET example](dotnet/README.md#search-for-lenia-creatures) or
+[Discover Lenia](docs/manual-app.md#discover-lenia) in Unity.
+The [PyQt playground](python/README.md#review-a-discovery) opens the same
+searches. Inspect an adaptive map, trace a parent, compare nearby scores,
+and challenge a finalist on fresh seeds. See the [Mac checks](docs/audits/lenia-discovery.md)
+for the four-way exchange and the longer runs.
+
+Search [3D Classic](spec/lenia-volume-search.md) using motion and shapes
+in all three dimensions. In [extended Flow](spec/lenia-flow-search.md),
+choose the growth interaction and the density channel to measure. Trials
+retain walls, resources, local parameters and events. See the [catalog
+and checkpoint results](docs/audits/lenia-spatial-search.md).
+The [search report](docs/audits/lenia-search.md) follows one mover for 2,048 generations.
 
 ## Planets
 
@@ -124,3 +199,5 @@ development guides explain how to set up, run the checks, and add a new system.
 ## License
 
 Copyright 2026 Jeff Heaton. Licensed under the [Apache License, Version 2.0](LICENSE).
+The bundled Lenia catalog and Expanded examples are © 2018 Bert Chan and carry their own
+[MIT license](python/src/heaton_life/lenia/data/LICENSE.md).

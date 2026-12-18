@@ -38,6 +38,7 @@ _RECENTER = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.MetaModifi
 
 
 class Canvas(QWidget):
+    stroke = pyqtSignal(bool)  # one undo point for a drag
     frame_shown = pyqtSignal()  # ack for the engine's backpressure counter
     cell_pressed = pyqtSignal(int, int, int)  # x, y, button code
     view_requested = pyqtSignal(object, object)  # a live view's LifeView, (width, height)
@@ -212,6 +213,7 @@ class Canvas(QWidget):
             return
         code = self._button_code(event.button(), event.modifiers())
         if code:
+            self.stroke.emit(True)
             self._last_paint = None
             self._emit_paint(event.position().toPoint(), code)
 
@@ -235,6 +237,7 @@ class Canvas(QWidget):
         self._emit_paint(event.position().toPoint(), code)
 
     def mouseReleaseEvent(self, event: QMouseEvent | None) -> None:
+        self.stroke.emit(False)
         self._last_paint = None
         if self._drag is not None:
             self._drag = None

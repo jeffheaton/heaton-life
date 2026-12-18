@@ -382,6 +382,29 @@ def grayscott() -> dict[str, Any]:
     }
 
 
+def lenia_rings() -> dict[str, Any]:
+    """Known first row from an impulse at (0, 0), without using a simulation or FFT."""
+    # A step kernel with R=4 spans distances [0.5,1.5] and [2.5,3.5].
+    # Eight sites of weight 1 plus sixteen of weight 1/2 give a total of 16.
+    mu, sigma, dt = Fraction(1, 16), Fraction(1, 32), Fraction(1, 10)
+    row = []
+    for x, weight in enumerate((0, 2, 0, 1, 0, 0, 1, 0, 2)):
+        # The first row is indexed by wrapped distance from x=0.
+        u = Fraction(weight, 32)
+        g = 2 * max(Fraction(0), 1 - (u - mu) ** 2 / (9 * sigma**2)) ** 4 - 1
+        row.append(float(max(0, min(1, int(x == 0) + dt * g))))
+    return {
+        "radius": 4,
+        "kernel_id": 3,
+        "growth_id": 1,
+        "weights": (1.0, 0.5),
+        "mu": float(mu),
+        "sigma": float(sigma),
+        "dt": float(dt),
+        "row": row,
+    }
+
+
 RENDER_CASES = [
     ("mandelbrot-t0", "mandelbrot/home-64"),
     ("burning-ship-t0", "burning-ship/home-64"),
@@ -639,6 +662,7 @@ SHARED_NAMES = [
     "color",
     "hashlife",
     "detmath",
+    "lenia-rings",
 ]
 
 
@@ -662,6 +686,7 @@ def build() -> dict[str, Any]:
         "COLOR": color(),
         "HASHLIFE": hashlife(),
         "DETMATH": detmath(),
+        "LENIA_RINGS": lenia_rings(),
     }
 
 
@@ -877,6 +902,17 @@ def render_csharp(data: dict[str, Any]) -> str:
     w(f"        internal static readonly double GrayScottDt = {_d(gs['dt'])};")
     w(f"        internal const int GrayScottSteps = {gs['steps']};")
     w(f"        internal const ulong GrayScottDigest = {_u(gs['digest'])};")
+    w("")
+
+    le = data["LENIA_RINGS"]
+    w(f"        internal const int LeniaRadius = {le['radius']};")
+    w(f"        internal const int LeniaKernel = {le['kernel_id']};")
+    w(f"        internal const int LeniaGrowth = {le['growth_id']};")
+    for key in ("mu", "sigma", "dt"):
+        w(f"        internal static readonly double Lenia{key.title()} = {_d(le[key])};")
+    for key in ("weights", "row"):
+        values = ", ".join(_d(number) for number in le[key])
+        w(f"        internal static readonly double[] Lenia{key.title()} = {{ {values} }};")
     w("")
 
     hl = data["HASHLIFE"]

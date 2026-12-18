@@ -98,6 +98,10 @@ class Transport(QToolBar):
         self._pattern = pattern
 
     @property
+    def playing(self) -> bool:
+        return self._play.isChecked()
+
+    @property
     def speed(self) -> int:
         return slider_to_speed(self._slider.value())
 

@@ -42,6 +42,7 @@ namespace HeatonLife
                 case Elementary elementary: return ElementaryBytes(elementary);
                 case GrayScott gray: return DoubleBytes(gray.State);
                 case LeniaBase lenia: return DoubleBytes(lenia.State);
+                case LeniaVolume volume: return DoubleBytes(volume.State);
                 case Boids boids: return DoubleBytes(boids.State);
                 case LargerThanLife ltl: return ltl.State.ToArray();
                 case RuleTableCA table: return table.State.ToArray();
@@ -82,6 +83,7 @@ namespace HeatonLife
                 case Elementary elementary: LoadElementary(elementary, bytes, generation, keepStart); break;
                 case GrayScott gray: gray.SetState(Doubles(bytes), generation, keepStart); break;
                 case LeniaBase lenia: lenia.SetState(Doubles(bytes), generation, keepStart); break;
+                case LeniaVolume volume: volume.SetState(Doubles(bytes), generation, keepStart); break;
                 case Boids boids: boids.SetState(Doubles(bytes), generation, keepStart); break;
                 case LargerThanLife ltl: ltl.SetState(bytes, generation, keepStart); break;
                 case RuleTableCA table: table.SetState(bytes, generation, keepStart); break;

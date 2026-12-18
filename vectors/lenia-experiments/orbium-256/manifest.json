@@ -1,0 +1,55 @@
+{
+  "family": "lenia-classic",
+  "id": "chan-5eee3cb8e158551d",
+  "epsilon": 1e-06,
+  "catalog": "https://github.com/Chakazul/Lenia/blob/adfc542939266de7f4bb7ebb552e8499701ee107/Python/animals.json",
+  "catalog_sha256": "09cf0a831c1ef8a73ebfaa9126257fbe076108362b706a98d88650ca9848d206",
+  "reference": "https://github.com/Chakazul/Lenia/blob/adfc542939266de7f4bb7ebb552e8499701ee107/Python/LeniaNDKC.py#L75-L504",
+  "reference_sha256": "ffd8e4cc83156f44fb8f3ceae64c79517636713ce9414d2b9a49c397a9c61e99",
+  "license": "https://github.com/Chakazul/Lenia/blob/adfc542939266de7f4bb7ebb552e8499701ee107/LICENSE.md",
+  "python": "3.12.13",
+  "numpy": "2.5.1",
+  "backend": "NumPy CPU float64",
+  "source_index_zero_based": 9,
+  "name": "Orbium virtualis",
+  "code": "O2v",
+  "initial_params": {
+    "R": 13,
+    "T": 320,
+    "b": "1",
+    "m": 0.05,
+    "s": 0.004,
+    "kn": 1,
+    "gn": 1
+  },
+  "initial_sha256": "aad4e8c814461d4e1b9005e20792b86e51db6720b689a82cec85845fddebd05e",
+  "edit": {
+    "after_generation": 150,
+    "s": 0.005
+  },
+  "protocol": "Use Board.add at the original radius on a blank 256 by 256 torus. After 150 updates change only sigma from 0.004 to 0.005, then run 50 more updates on the same board.",
+  "format": "Each file contains a gzip-compressed 256 by 256 field, row-major [y,x] little-endian float64. Each SHA-256 covers the uncompressed field.",
+  "checkpoints": [
+    {
+      "generation": 150,
+      "file": "orbium-150.f64.gz",
+      "sha256": "437e5831b37887defc701d3c47cb579852a5ae7a61a3a5b60f4ac1306139a83d",
+      "mass": 22.4548821543416,
+      "cells_above_0_05": 146
+    },
+    {
+      "generation": 151,
+      "file": "orbium-151.f64.gz",
+      "sha256": "0c7f5d46e999776d318f1c9ac026f0599b6bc9b046831c6fb006f6ea9cee9bd4",
+      "mass": 22.563170021358786,
+      "cells_above_0_05": 146
+    },
+    {
+      "generation": 200,
+      "file": "orbium-200.f64.gz",
+      "sha256": "310bfc83b0c3ad9d56f8a4f764082aadd636e1ad095878c7bd7f33262f0a75b5",
+      "mass": 24.10911169367821,
+      "cells_above_0_05": 156
+    }
+  ]
+}

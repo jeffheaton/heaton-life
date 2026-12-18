@@ -77,6 +77,22 @@ Elementary takes its space-time diagram too ([elementary.md](elementary.md#state
 - [mergelife.md](mergelife.md) — MergeLife, byte-identical with the upstream reference engines
 - [grayscott.md](grayscott.md) — Gray-Scott reaction-diffusion (ε tier)
 - [lenia.md](lenia.md) — Lenia classic / asymptotic / flow (ε tier)
+- [lenia-custom-course.md](lenia-custom-course.md) — Fit and test growth parameters across captured Flow experiments
+- [lenia-research.md](lenia-research.md) — Volumetric Classic, learned Flow rules and smooth 2D derivatives
+
+- [lenia-performance.md](lenia-performance.md) — Worker budgets, scheduling and reproducible throughput tests
+- [lenia-flow.md](lenia-flow.md) — Conservative transport, local rules, environmental scenarios and search
+- [lenia-expanded.md](lenia-expanded.md) — Ordered kernels, channel routing, simultaneous updates and network interchange
+- [lenia-discovery.md](lenia-discovery.md) — Starting-pattern matches, selection ties and archive review
+- [lenia-validation.md](lenia-validation.md) — Bounded tracking, independent challenges and crossing events
+- [lenia-optimization.md](lenia-optimization.md) — Adaptive behavior maps, weighted objectives and CMA-ME
+
+- [lenia-flow-search.md](lenia-flow-search.md) — Creature search in extended Flow environments
+- [lenia-volume-search.md](lenia-volume-search.md) — Motion, shapes and challenges on a 3D torus
+- [lenia-search.md](lenia-search.md) — Parameter sweeps, evolutionary search, scoring and resumable archives
+- [lenia-behavior.md](lenia-behavior.md) — Diagnostics, measurements, component tracking, comparisons and CSV
+- [lenia-experiments.md](lenia-experiments.md) — Live edits, rule history, and lossless interchange in all three Lenia variants
+- [lenia-catalog.md](lenia-catalog.md) — Chan's 2D specimens, exact crop decoding and placement, supported Classic rules and reference fields
 - [boids.md](boids.md) — Reynolds flocking (ε tier, point-cloud state)
 - [evolve.md](evolve.md) — the MergeLife GA and paper objective (bit-exact tier: objective statistics, GA operators, whole seeded runs, and the restart search's run seeds replay across languages; vectors in `../vectors/evolve/`)
 - [fractals.md](fractals.md) — escape-time + Newton conventions, pixel mapping, vector schema

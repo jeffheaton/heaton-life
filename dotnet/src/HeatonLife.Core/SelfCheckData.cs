@@ -31,6 +31,7 @@ namespace HeatonLife
             "color",
             "hashlife",
             "detmath",
+            "lenia-rings",
         };
 
         internal static readonly (ulong A, ulong B, ulong C, ulong Expected)[] Fma =
@@ -750,6 +751,15 @@ namespace HeatonLife
         internal static readonly double GrayScottDt = D(0x3FF0000000000000UL);
         internal const int GrayScottSteps = 100;
         internal const ulong GrayScottDigest = 0xB1386F4E45D88B1CUL;
+
+        internal const int LeniaRadius = 4;
+        internal const int LeniaKernel = 3;
+        internal const int LeniaGrowth = 1;
+        internal static readonly double LeniaMu = D(0x3FB0000000000000UL);
+        internal static readonly double LeniaSigma = D(0x3FA0000000000000UL);
+        internal static readonly double LeniaDt = D(0x3FB999999999999AUL);
+        internal static readonly double[] LeniaWeights = { D(0x3FF0000000000000UL), D(0x3FE0000000000000UL) };
+        internal static readonly double[] LeniaRow = { D(0x3FED68DFAF5750C3UL), D(0x3FB999999999999AUL), D(0x0000000000000000UL), D(0x3F9974A448830A1FUL), D(0x0000000000000000UL), D(0x0000000000000000UL), D(0x3F9974A448830A1FUL), D(0x0000000000000000UL), D(0x3FB999999999999AUL) };
 
         internal const string HashLifeInput = "#CXRLE Pos=-18,-4\nx = 36, y = 9, rule = B3/S23\n24bo$22bobo$12b2o6b2o12b2o$11bo3bo4b2o12b2o$2o8bo5bo3b2o$2o8bo3bob2o4b\nobo$10bo5bo7bo$11bo3bo$12b2o!\n";
         internal static readonly (string Generation, string Population, string[] Box, ulong Digest)[] HashLifeCheckpoints =

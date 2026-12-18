@@ -4,6 +4,26 @@ Conformance tier: **bit-exact**: what a file reads as (its format, cells, positi
 generation, and metadata), what it measures as, and the canonical text the writers make.
 Vectors: [`vectors/formats/`](../vectors/formats/).
 
+A [Flow course](lenia-custom-course.md#portable-recipe) stores the
+parameter grid, objective and training, held-out and stress layouts.
+Each layout in a `.hcourse` file contains a full version 3 Flow experiment.
+
+[Lenia search archives](lenia-search.md#portable-search-archives) carry
+a control, an ordered recipe and completed trials. See [HSEARCH3](lenia-optimization.md#interchange-and-verification)
+for earlier optimized recipes. HSEARCH4 embeds a [Flow environment](lenia-flow-search.md)
+or a [3D Classic volume](lenia-volume-search.md) and records whether the
+recipe has optimizer options. [Challenge CSV](lenia-validation.md) is an independent
+report to keep beside the archive.
+
+[Chan's Lenia JSON](lenia-catalog.md) carries continuous cells and rules together.
+Use the [Expanded reader](lenia-expanded.md) for multiple kernels or channels.
+Check for both forms before applying the Life text heuristics.
+Recognize a [portable Lenia experiment](lenia-experiments.md) by its eight-byte
+signature before dispatching to the pattern reader. The Unity save panel may
+wrap this file in gzip. Unwrap `.hlenia.gz` within the experiment size limit
+before passing it to the portable reader.
+The format list and detection order below cover the discrete pattern reader.
+
 Life patterns travel in eight file formats, and a reader recognizes each by its content,
 never by the file's name:
 

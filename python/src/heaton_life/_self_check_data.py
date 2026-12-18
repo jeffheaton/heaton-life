@@ -29,6 +29,7 @@ SHARED_NAMES: Any = [
     'color',
     'hashlife',
     'detmath',
+    'lenia-rings',
 ]
 
 NUMPY_FMA: Any = {
@@ -2446,3 +2447,24 @@ DETMATH: Any = [
     ('tanh', 0xbff5a9d7a8466f20, 0, 0xbfebffe2aba0702c),
     ('tanh', 0xbfffe1d8a93e576b, 0, 0xbfeed505d600c50c),
 ]
+
+LENIA_RINGS: Any = {
+    'radius': 4,
+    'kernel_id': 3,
+    'growth_id': 1,
+    'weights': (1.0, 0.5),
+    'mu': 0.0625,
+    'sigma': 0.03125,
+    'dt': 0.1,
+    'row': [
+        0.9190519737844841,
+        0.1,
+        0.0,
+        0.024859015393994818,
+        0.0,
+        0.0,
+        0.024859015393994818,
+        0.0,
+        0.1,
+    ],
+}

@@ -41,6 +41,11 @@ jobs:
         run: |
           VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' dotnet/src/HeatonLife.Core/HeatonLife.Core.csproj | head -1)
           PYTHON=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -1)
+          ADAPTER=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' dotnet/src/HeatonLife.Lenia.IO/HeatonLife.Lenia.IO.csproj | head -1)
+          if [ "$ADAPTER" != "$VERSION" ]; then
+            echo "::error::HeatonLife.Lenia.IO $ADAPTER must match HeatonLife.Core $VERSION"
+            exit 1
+          fi
           LINKS=$(grep -o "heaton-life-dotnet-${VERSION}\.zip" dotnet/README.md | wc -l)
           if [ "$PYTHON" != "$VERSION" ] || [ "$LINKS" -ne 2 ]; then
             echo "::error::csproj says $VERSION, pyproject.toml says $PYTHON, and dotnet/README.md names heaton-life-dotnet-$VERSION.zip $LINKS times (want 2)"
@@ -127,6 +132,9 @@ jobs:
           mkdir -p dist
           out=dotnet/src/HeatonLife.Core/bin/Release/netstandard2.1
           cp "$out/HeatonLife.Core.dll" "$out/HeatonLife.Core.pdb" "$out/HeatonLife.Core.xml" dist/
+          io=dotnet/src/HeatonLife.Lenia.IO/bin/Release/netstandard2.1
+          cp "$io/HeatonLife.Lenia.IO.dll" "$io/HeatonLife.Lenia.IO.pdb" "$io/HeatonLife.Lenia.IO.xml" dist/
+          cp python/src/heaton_life/lenia/data/LICENSE.md dist/LICENSE-Chan.md
           cp LICENSE dist/
           cd dist && zip -r "../heaton-life-dotnet-${VERSION}.zip" .
 
@@ -155,6 +163,8 @@ jobs:
       - name: Pack NuGet package
         run: |
           dotnet pack dotnet/src/HeatonLife.Core/HeatonLife.Core.csproj -c Release --no-build \
+            -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o nupkgs
+          dotnet pack dotnet/src/HeatonLife.Lenia.IO/HeatonLife.Lenia.IO.csproj -c Release --no-build \
             -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o nupkgs
           ls -l nupkgs
 

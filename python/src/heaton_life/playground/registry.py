@@ -37,7 +37,9 @@ from heaton_life.lenia import (
     ClassicLenia,
     FlowLenia,
     FlowLeniaParams,
+    LeniaBase,
     LeniaParams,
+    LeniaRule,
 )
 from heaton_life.playground.fractal_sim import (
     BurningShipSimParams,
@@ -113,6 +115,8 @@ class Family:
     reset_in_place: bool = False
     """Reset calls the sim's own reset() — HashLife restores its starting snapshot — instead
     of rebuilding from params, which would reload the pattern and refit the view."""
+    creature_catalog: bool = False
+    """Allow catalog starts and stamps in Classic Lenia."""
     pattern_files: bool = False
     """The sim saves its cells as a pattern file: enables Save pattern…"""
     save_filter: str = ""
@@ -519,8 +523,8 @@ register(
 # -- Lenia (classic / asymptotic / flow) ---------------------------------------------------
 
 
-def _paint_lenia(sim: Simulation, x: int, y: int, button: int) -> None:
-    a = sim.state
+def _paint_lenia(sim: Simulation, x: int, y: int, button: int, *, channel: int = 0) -> None:
+    a = sim.channel(channel) if isinstance(sim, ClassicLenia) else sim.state
     height, width = a.shape
     r = 6
     ys = slice(max(0, y - r), min(height, y + r + 1))
@@ -530,21 +534,68 @@ def _paint_lenia(sim: Simulation, x: int, y: int, button: int) -> None:
     else:
         yy, xx = np.mgrid[ys, xs]
         bump = np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2.0 * (r / 2.0) ** 2))
-        np.clip(a[ys, xs] + bump, 0.0, 1.0, out=a[ys, xs])
+        if isinstance(sim, FlowLenia):
+            # Mass can accumulate past one. Only the display maps it into [0, 1].
+            a[ys, xs] += bump
+        else:
+            np.clip(a[ys, xs] + bump, 0.0, 1.0, out=a[ys, xs])
 
 
-def _lenia_kwargs(params: LeniaParams, state: np.ndarray) -> dict[str, object]:
-    return {
-        "size": (params.width, params.height),
-        "radius": params.radius,
-        "mu": params.mu,
-        "sigma": params.sigma,
-        "dt": params.dt,
-        "init": state,
-        "blobs": params.blobs,
-        "density": params.density,
-        "seed": params.seed,
-    }
+@dataclasses.dataclass(frozen=True)
+class LeniaFormParams(LeniaParams):
+    """Preserve portable starts and full-precision values in all three editors."""
+
+    radius: int = dataclasses.field(default=13, metadata={"min": 2, "max": 2047})
+    width: int = dataclasses.field(default=128, metadata={"min": 5, "max": 4096})
+    height: int = dataclasses.field(default=128, metadata={"min": 5, "max": 4096})
+    mu: float = dataclasses.field(default=0.15, metadata={"role": "exact", "label": "Mean μ"})
+    sigma: float = dataclasses.field(default=0.017, metadata={"role": "exact", "label": "Width σ"})
+    dt: float = dataclasses.field(default=0.1, metadata={"role": "interval", "label": "Step dt"})
+    init: str = dataclasses.field(
+        default="blobs", metadata={"choices": ("blobs", "soup"), "role": "start"}
+    )
+    seed: int = dataclasses.field(default=0, metadata={"role": "seed32", "max": 4294967295})
+
+
+@dataclasses.dataclass(frozen=True)
+class FlowFormParams(LeniaFormParams, FlowLeniaParams):
+    mu: float = dataclasses.field(default=0.3, metadata={"role": "exact", "label": "Mean μ"})
+    sigma: float = dataclasses.field(default=0.08, metadata={"role": "exact", "label": "Width σ"})
+    dt: float = dataclasses.field(default=2.0, metadata={"role": "interval", "label": "Step dt"})
+    theta: float = dataclasses.field(
+        default=2.0, metadata={"role": "exact", "label": "Threshold θ"}
+    )
+    init: str = dataclasses.field(
+        default="soup", metadata={"choices": ("blobs", "soup"), "role": "start"}
+    )
+
+
+@dataclasses.dataclass(frozen=True)
+class ClassicFormParams(LeniaFormParams):
+    weights: tuple[float, ...] = dataclasses.field(
+        default=(1.0,),
+        kw_only=True,
+        metadata={"role": "weights", "label": "Ring weights b"},
+    )
+    kernel_id: int = dataclasses.field(
+        default=2,
+        kw_only=True,
+        metadata={"choices": ("Polynomial", "Exponential", "Step"), "label": "Kernel"},
+    )
+    growth_id: int = dataclasses.field(
+        default=2,
+        kw_only=True,
+        metadata={"choices": ("Polynomial", "Gaussian", "Step"), "label": "Growth"},
+    )
+
+
+def _validate_lenia(params: Params) -> tuple[str, str] | None:
+    assert isinstance(params, LeniaParams)
+    if params.width * params.height > 4_194_304:
+        return "width", "Choose a Lenia grid of up to 4,194,304 cells."
+    if 2 * params.radius + 1 > min(params.width, params.height):
+        return "radius", "The grid must fit at least twice the radius plus one."
+    return None
 
 
 def _build_lenia_classic(params: Params) -> Simulation:
@@ -552,9 +603,17 @@ def _build_lenia_classic(params: Params) -> Simulation:
     return ClassicLenia.from_params(params)
 
 
-def _hot_lenia_classic(sim: Simulation, params: Params) -> Simulation:
+def reconfigure_lenia(
+    sim: Simulation, params: Params, *, is_current: Callable[[], bool] | None = None
+) -> Simulation:
     assert isinstance(params, LeniaParams)
-    return ClassicLenia(**_lenia_kwargs(params, np.asarray(sim.state)))  # type: ignore[arg-type]
+    assert isinstance(sim, LeniaBase)
+    sim.reconfigure(
+        LeniaRule.from_params(params),
+        theta=params.theta if isinstance(params, FlowLeniaParams) else None,
+        is_current=is_current,
+    )
+    return sim
 
 
 def _build_lenia_asymptotic(params: Params) -> Simulation:
@@ -562,21 +621,9 @@ def _build_lenia_asymptotic(params: Params) -> Simulation:
     return AsymptoticLenia.from_params(params)
 
 
-def _hot_lenia_asymptotic(sim: Simulation, params: Params) -> Simulation:
-    assert isinstance(params, LeniaParams)
-    return AsymptoticLenia(**_lenia_kwargs(params, np.asarray(sim.state)))  # type: ignore[arg-type]
-
-
 def _build_lenia_flow(params: Params) -> Simulation:
     assert isinstance(params, FlowLeniaParams)
     return FlowLenia.from_params(params)
-
-
-def _hot_lenia_flow(sim: Simulation, params: Params) -> Simulation:
-    assert isinstance(params, FlowLeniaParams)
-    kwargs = _lenia_kwargs(params, np.asarray(sim.state))
-    kwargs["theta"] = params.theta
-    return FlowLenia(**kwargs)  # type: ignore[arg-type]
 
 
 _LENIA_HOT = frozenset({"radius", "mu", "sigma", "dt"})
@@ -586,11 +633,15 @@ register(
         key="lenia-classic",
         label="Classic",
         category="Lenia",
-        params_cls=LeniaParams,
+        params_cls=ClassicFormParams,
         build=_build_lenia_classic,
-        hot_fields=_LENIA_HOT,
-        hot_apply=_hot_lenia_classic,
-        validate=_no_validate,
+        hot_fields=_LENIA_HOT | {"weights", "kernel_id", "growth_id"},
+        hot_apply=reconfigure_lenia,
+        validate=_validate_lenia,
+        creature_catalog=True,
+        reset_in_place=True,
+        pattern_files=True,
+        save_filter="Chan JSON (*.json)",
         default_cmap="ice",
         presets={
             "Standard soup": {},
@@ -606,11 +657,12 @@ register(
         key="lenia-asymptotic",
         label="Asymptotic",
         category="Lenia",
-        params_cls=LeniaParams,
+        params_cls=LeniaFormParams,
         build=_build_lenia_asymptotic,
         hot_fields=_LENIA_HOT,
-        hot_apply=_hot_lenia_asymptotic,
-        validate=_no_validate,
+        hot_apply=reconfigure_lenia,
+        validate=_validate_lenia,
+        reset_in_place=True,
         default_cmap="violet",
         presets={
             "Standard": {},
@@ -625,11 +677,12 @@ register(
         key="lenia-flow",
         label="Flow",
         category="Lenia",
-        params_cls=FlowLeniaParams,
+        params_cls=FlowFormParams,
         build=_build_lenia_flow,
         hot_fields=_LENIA_HOT | {"theta"},
-        hot_apply=_hot_lenia_flow,
-        validate=_no_validate,
+        hot_apply=reconfigure_lenia,
+        validate=_validate_lenia,
+        reset_in_place=True,
         default_cmap="phosphor",
         presets={
             "Clumping soup": {},

@@ -110,6 +110,7 @@ namespace HeatonLife
             ("color", SelfCheckScope.Color, CheckColor),
             ("hashlife", SelfCheckScope.Simulations, CheckHashLife),
             ("detmath", SelfCheckScope.Simulations, CheckDetMath),
+            ("lenia-rings", SelfCheckScope.Simulations, CheckLeniaRings),
         };
 
         /// <summary>Every check's name, in run order (fp-contract first).</summary>
@@ -512,6 +513,24 @@ namespace HeatonLife
             var values = new double[state.Length];
             state.CopyTo(values);
             Expect(DigestDoubles(values, false), SelfCheckData.GrayScottDigest, "digest");
+        }
+
+        private static void CheckLeniaRings()
+        {
+            int side = SelfCheckData.LeniaRow.Length;
+            var initial = new double[side * side];
+            initial[0] = 1.0;
+            var rule = LeniaRule.FromDt(SelfCheckData.LeniaRadius, SelfCheckData.LeniaMu,
+                SelfCheckData.LeniaSigma, SelfCheckData.LeniaDt, SelfCheckData.LeniaWeights,
+                SelfCheckData.LeniaKernel, SelfCheckData.LeniaGrowth);
+            var sim = new ClassicLenia(side, side, rule, initial);
+            sim.Step();
+            for (int x = 0; x < side; ++x)
+            {
+                double expected = SelfCheckData.LeniaRow[x], actual = sim.State[x];
+                if (!(Math.Abs(actual - expected) <= 1e-6))
+                    throw new Failed($"x={x}: {actual} != {expected}");
+            }
         }
 
         private static void Render(string name)

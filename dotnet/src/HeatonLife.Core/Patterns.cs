@@ -1088,24 +1088,39 @@ namespace HeatonLife
 
         /// <summary>
         /// Write a planar pattern into a planar grid in place: torus wraps, dead
-        /// boundaries clip. Opaque only — the planar family (Gray-Scott) has no
-        /// transparent cell (spec/patterns.md).
+        /// boundaries clip. Gray-Scott always uses this opaque stamp (spec/patterns.md).
         /// </summary>
         public static void StampPlanes(
             double[] grid, int gridWidth, int gridHeight, int planes,
             ReadOnlySpan<double> pattern, int patternWidth, int patternHeight,
-            int x, int y, bool torus)
+            int x, int y, bool torus) =>
+            StampPlanes(grid, gridWidth, gridHeight, planes, pattern, patternWidth, patternHeight, x, y, torus, false);
+
+        /// <summary>Transparent Lenia stamps skip only cells blank in every channel.</summary>
+        public static void StampPlanes(
+            double[] grid, int gridWidth, int gridHeight, int planes,
+            ReadOnlySpan<double> pattern, int patternWidth, int patternHeight,
+            int x, int y, bool torus, bool transparent)
         {
-            int gridPlane = gridWidth * gridHeight;
-            int patternPlane = patternWidth * patternHeight;
+            int gridPlane = checked(gridWidth * gridHeight);
+            int patternPlane = checked(patternWidth * patternHeight);
+            if (planes <= 0 || gridWidth <= 0 || gridHeight <= 0 || patternWidth <= 0 || patternHeight <= 0 ||
+                (long)gridPlane * planes != grid.Length || (long)patternPlane * planes != pattern.Length)
+                throw new ArgumentException("Incompatible planar stamp dimensions.");
             for (int row = 0; row < patternHeight; row++)
                 for (int col = 0; col < patternWidth; col++)
                 {
                     if (!TargetIndex(gridWidth, gridHeight, x + col, y + row, torus, out int dst))
                         continue;
+                    int src = row * patternWidth + col;
+                    if (transparent)
+                    {
+                        int p = 0;
+                        while (p < planes && pattern[p * patternPlane + src] == 0) p++;
+                        if (p == planes) continue;
+                    }
                     for (int p = 0; p < planes; p++)
-                        grid[p * gridPlane + dst] =
-                            pattern[p * patternPlane + row * patternWidth + col];
+                        grid[p * gridPlane + dst] = pattern[p * patternPlane + src];
                 }
         }
 

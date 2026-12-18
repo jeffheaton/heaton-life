@@ -352,6 +352,23 @@ def _grayscott() -> None:
     _expect(_f64_digest(np.asarray(sim.state)), g["digest"], "digest")
 
 
+def _lenia_rings() -> None:
+    from heaton_life.lenia import ClassicLenia
+
+    p = data.LENIA_RINGS
+    side = len(p["row"])
+    initial = np.zeros((side, side), dtype=np.float64)
+    initial[0, 0] = 1.0
+    sim = ClassicLenia(
+        size=(side, side), init=initial, **{k: v for k, v in p.items() if k != "row"}
+    )
+    sim.step()
+    for x, expected in enumerate(p["row"]):
+        actual = sim.state[0, x]
+        if not abs(actual - expected) <= 1e-6:
+            raise _Fail(f"x={x}: {actual} != {expected}")
+
+
 def _render(name: str) -> Callable[[], None]:
     def check() -> None:
         from heaton_life.core.bignum import reference_orbit, reference_orbit_x, uncached
@@ -552,6 +569,7 @@ _CHECKS: list[tuple[str, Scope, Callable[[], None]]] = [
     ("color", _S.COLOR, _color),
     ("hashlife", _S.SIMULATIONS, _hashlife),
     ("detmath", _S.SIMULATIONS, _detmath),
+    ("lenia-rings", _S.SIMULATIONS, _lenia_rings),
 ]
 
 NAMES: tuple[str, ...] = tuple(name for name, _, _ in _CHECKS)

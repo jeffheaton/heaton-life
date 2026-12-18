@@ -1,0 +1,59 @@
+{
+  "family": "lenia-classic",
+  "spec_version": "0.17.0",
+  "tier": "epsilon",
+  "epsilon": 1e-06,
+  "catalog": {
+    "id": "chan-d6475252fc81b1c0",
+    "code": "O2u",
+    "source_index": 4,
+    "revision": "adfc542939266de7f4bb7ebb552e8499701ee107",
+    "crop": "crop.u8",
+    "width": 20,
+    "height": 20,
+    "origin_xy": [
+      118,
+      118
+    ]
+  },
+  "params": {
+    "radius": 13,
+    "mu": 0.15,
+    "sigma": 0.015,
+    "dt": 0.1,
+    "kernel_id": 1,
+    "growth_id": 1,
+    "weights": [
+      1.0
+    ],
+    "width": 256,
+    "height": 256,
+    "init": "array"
+  },
+  "checkpoints": [
+    {
+      "step": 0,
+      "shape": [
+        256,
+        256
+      ],
+      "file": "state_00000.f64"
+    },
+    {
+      "step": 1,
+      "shape": [
+        256,
+        256
+      ],
+      "file": "state_00001.f64"
+    },
+    {
+      "step": 10,
+      "shape": [
+        256,
+        256
+      ],
+      "file": "state_00010.f64"
+    }
+  ]
+}

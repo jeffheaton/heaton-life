@@ -10,15 +10,20 @@ import numpy as np
 from numpy.typing import NDArray
 
 
-def kernel_fft(kernel: NDArray[np.float64]) -> NDArray[np.complex128]:
+def kernel_fft(
+    kernel: NDArray[np.float64], *, axes: tuple[int, ...] = (-2, -1)
+) -> NDArray[np.complex128]:
     """Precompute the rFFT of a wrapped-coordinate kernel."""
-    result: NDArray[np.complex128] = np.fft.rfft2(kernel)
+    result: NDArray[np.complex128] = np.fft.rfftn(kernel, axes=axes)
     return result
 
 
 def fft_convolve(
-    field: NDArray[np.float64], kfft: NDArray[np.complex128]
+    field: NDArray[np.float64], kfft: NDArray[np.complex128], *, axes: tuple[int, ...] = (-2, -1)
 ) -> NDArray[np.float64]:
     """Circular convolution of a real field with a precomputed kernel spectrum."""
-    result: NDArray[np.float64] = np.fft.irfft2(np.fft.rfft2(field) * kfft, s=field.shape)
+    shape = tuple(field.shape[axis] for axis in axes)
+    result: NDArray[np.float64] = np.fft.irfftn(
+        np.fft.rfftn(field, axes=axes) * kfft, s=shape, axes=axes
+    )
     return result

@@ -269,10 +269,14 @@ def _parse(text: str) -> _Parsed:
     return _Parsed(declared_w, declared_h, rule, body, _is_extended(body, rule), bounded)
 
 
-def _walk(body: str, extended: bool) -> Iterator[tuple[int, int, int, int]]:
+def _walk(
+    body: str, extended: bool, *, chan_limit: int | None = None
+) -> Iterator[tuple[int, int, int, int]]:
     """The body as runs ``(x, y, length, state)`` in file order, dead runs (state 0)
     included, and last of all ``(0, rows, 0, -1)``: how many rows it has. Measuring and
-    decoding both read this, so they can't disagree, and neither holds more than a run."""
+    decoding both read this, so they can't disagree, and neither holds more than a run.
+    Chan's bounded cell strings require positive counts and use 255 for lower-case o.
+    The unbounded Life dialect retains its arbitrary-size counts and usual state 1."""
     x = y = count = 0
     prefix = ""  # a two-letter token's first letter, waiting for its second
     for ch in body:
@@ -283,14 +287,18 @@ def _walk(body: str, extended: bool) -> Iterator[tuple[int, int, int, int]]:
             yield x, y, length, _two_letter_state(prefix, ch)
             x, count, prefix = x + length, 0, ""
         elif ch.isdigit():
+            if chan_limit is not None and count == 0 and ch == "0":
+                raise ValueError("cells run count cannot start with zero")
             count = count * 10 + int(ch)
+            if chan_limit is not None and count > chan_limit:
+                raise ValueError("cells run exceeds dimension limit")
         elif ch == "b" or ch == "." or (not extended and ch == "B"):
             length = max(count, 1)
             yield x, y, length, 0
             x, count = x + length, 0
         elif ch == "o" or (not extended and ch == "O"):
             length = max(count, 1)
-            yield x, y, length, 1
+            yield x, y, length, 1 if chan_limit is None else 255
             x, count = x + length, 0
         elif extended and "A" <= ch <= "X":  # states 1..24 (B = 2, O = 15)
             length = max(count, 1)
@@ -301,6 +309,8 @@ def _walk(body: str, extended: bool) -> Iterator[tuple[int, int, int, int]]:
         elif ch == "$":
             x, y, count = 0, y + max(count, 1), 0
         elif ch == "!":
+            if chan_limit is not None and count:
+                raise ValueError("cells run count has no tag")
             break
         elif ch.isspace():
             continue

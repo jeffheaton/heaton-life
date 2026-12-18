@@ -19,3 +19,7 @@ vectors/** -text
 # .NET build embeds as resources: converted, a Windows checkout gives RuleTable.Text
 # CRLF there and LF everywhere else.
 *.rule -text
+
+# The manifest authenticates the original UTF-8 bytes, including Chan's CRLF lines.
+python/src/heaton_life/lenia/data/animals.json -text
+python/src/heaton_life/lenia/data/animals3D.json -text

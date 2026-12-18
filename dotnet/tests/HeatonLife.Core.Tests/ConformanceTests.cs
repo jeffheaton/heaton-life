@@ -80,10 +80,18 @@ namespace HeatonLife.Tests
         {
             double epsilon = root.GetProperty("epsilon").GetDouble();
             var p = root.GetProperty("params");
-            var sim = BuildFloatSim(family, p);
+            var checkpoints = root.GetProperty("checkpoints");
+            double[]? initial = null;
+            if (p.GetProperty("init").GetString() == "array")
+            {
+                var first = checkpoints[0];
+                Assert.Equal(0, first.GetProperty("step").GetInt32());
+                initial = ReadF64(Path.Combine(caseDir, first.GetProperty("file").GetString()!));
+            }
+            var sim = BuildFloatSim(family, p, initial);
 
             int current = 0;
-            foreach (var checkpoint in root.GetProperty("checkpoints").EnumerateArray())
+            foreach (var checkpoint in checkpoints.EnumerateArray())
             {
                 int step = checkpoint.GetProperty("step").GetInt32();
                 string file = checkpoint.GetProperty("file").GetString()!;
@@ -101,6 +109,8 @@ namespace HeatonLife.Tests
                 for (int i = 0; i < expected.Length; i++)
                 {
                     double diff = Math.Abs(actual[i] - expected[i]);
+                    if (!double.IsFinite(diff))
+                        throw new InvalidDataException($"{family}/{caseName}: nonfinite difference at {i}, step {step}");
                     if (diff > maxDiff)
                     {
                         maxDiff = diff;
@@ -149,8 +159,18 @@ namespace HeatonLife.Tests
             public Func<double[]> State { get; }
         }
 
-        /// <summary>Rebuild an ε-tier simulation from a vector's params (float families always rebuild; no array init).</summary>
-        private static FloatSim BuildFloatSim(string family, JsonElement p)
+        private static LeniaRule ClassicRule(JsonElement p, int radius, double mu, double sigma, double dt)
+        {
+            int kernel = p.TryGetProperty("kernel_id", out var kn) ? kn.GetInt32() : 2;
+            int growth = p.TryGetProperty("growth_id", out var gn) ? gn.GetInt32() : 2;
+            double[] weights = p.TryGetProperty("weights", out var bands)
+                ? bands.Deserialize<double[]>() ?? throw new InvalidDataException("Expected Lenia weights")
+                : new[] { 1.0 };
+            return LeniaRule.FromDt(radius, mu, sigma, dt, weights, kernel, growth);
+        }
+
+        /// <summary>Rebuild an ε-tier simulation, optionally from a generation-zero field.</summary>
+        private static FloatSim BuildFloatSim(string family, JsonElement p, double[]? initial)
         {
             string init = p.GetProperty("init").GetString()!;
             int width = p.GetProperty("width").GetInt32();
@@ -185,12 +205,14 @@ namespace HeatonLife.Tests
                         double dt = p.GetProperty("dt").GetDouble();
                         LeniaBase sim = family switch
                         {
-                            "lenia-classic" => new ClassicLenia(width, height, radius, mu, sigma, dt),
+                            "lenia-classic" => new ClassicLenia(width, height, ClassicRule(p, radius, mu, sigma, dt)),
                             "lenia-asymptotic" => new AsymptoticLenia(width, height, radius, mu, sigma, dt),
                             _ => new FlowLenia(
                                 width, height, radius, mu, sigma, dt, p.GetProperty("theta").GetDouble()),
                         };
-                        if (init == "blobs")
+                        if (initial != null)
+                            sim.SetState(initial);
+                        else if (init == "blobs")
                             sim.SeedBlobs(p.GetProperty("blobs").GetInt32(), p.GetProperty("seed").GetUInt32());
                         else if (init == "soup")
                             sim.SeedSoup(p.GetProperty("density").GetDouble(), p.GetProperty("seed").GetUInt32());

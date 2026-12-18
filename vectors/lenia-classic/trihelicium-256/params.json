@@ -1,0 +1,59 @@
+{
+  "family": "lenia-classic",
+  "spec_version": "0.17.0",
+  "tier": "epsilon",
+  "epsilon": 1e-06,
+  "catalog": {
+    "id": "chan-efffaf150324201b",
+    "code": "~H3p",
+    "source_index": 65,
+    "revision": "adfc542939266de7f4bb7ebb552e8499701ee107",
+    "crop": "crop.u8",
+    "width": 35,
+    "height": 25,
+    "origin_xy": [
+      110,
+      115
+    ]
+  },
+  "params": {
+    "radius": 13,
+    "mu": 0.46,
+    "sigma": 0.119,
+    "dt": 0.1,
+    "kernel_id": 3,
+    "growth_id": 3,
+    "weights": [
+      1.0
+    ],
+    "width": 256,
+    "height": 256,
+    "init": "array"
+  },
+  "checkpoints": [
+    {
+      "step": 0,
+      "shape": [
+        256,
+        256
+      ],
+      "file": "state_00000.f64"
+    },
+    {
+      "step": 1,
+      "shape": [
+        256,
+        256
+      ],
+      "file": "state_00001.f64"
+    },
+    {
+      "step": 10,
+      "shape": [
+        256,
+        256
+      ],
+      "file": "state_00010.f64"
+    }
+  ]
+}

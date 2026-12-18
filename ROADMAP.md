@@ -43,7 +43,7 @@ Built early on purpose: the playground is the library's first real consumer and 
 
 - `core/`: dt-scaled explicit Euler updates with spec'd operation order, 5-point Laplacian + torus gradient stencils, FFT convolution utility.
 - `rd/gray_scott.py` first (plain 5-point stencil — proves the continuous path without FFT), with named presets (mitosis, coral, worms…) — all verified pattern-forming.
-- `lenia/`: shared ring-kernel builder; `classic.py`, then `asymptotic.py` (same engine, different update), `flow.py` last (mass-conserving bilinear reintegration). Single-channel `(H, W)` state; the kernel/FFT utilities are channel-agnostic so multi-channel is a loop, not a rewrite.
+- `lenia/`: shared ring-kernel builder; `classic.py`, then `asymptotic.py` (same engine, different update), `flow.py` last (mass-conserving bilinear reintegration). Classic accepts ordered networks. A single field keeps its `(H, W)` shape.
 - Playground: stamp/seed paint tools, per-family preset dropdowns.
 
 ## Phase 5 — Fractals + deep zoom ✅
@@ -145,14 +145,92 @@ Heaton Life apps that use it (see [CHANGELOG.md](CHANGELOG.md)):
 - The evolver's restart search (PCG32 stream 2), per-state palettes, and a 22nd
   self-check, `hashlife`.
 
+## Classic Lenia catalog (unreleased)
+
+The [Classic catalog](spec/lenia-catalog.md) supports Chan JSON exchange
+and exact world checkpoints in Python and .NET. The PyQt and Unity browsers
+let users preview and stamp creatures. All 530 pinned records
+passed the first-step reference comparison. The 13 selected for generation
+10 also passed. The [intro notebook](python/examples/heaton_life_intro.ipynb)
+shows how to reproduce Hydrogeminium and reset its world.
+
+## Lenia editing and preservation (unreleased)
+
+[Phase 2](spec/lenia-experiments.md) adds transactional edits for all three
+families, rule-aware timeline frames, undoable stamp choices and a shared
+`.hlenia` format. See the [experiment checks](docs/audits/lenia-experiments.md)
+for the 530-record exchange and the generation-150 edit to Orbium.
+
+## Lenia behavior and comparisons (unreleased)
+
+[Phase 3](spec/lenia-behavior.md) adds field diagnostics, movement and mass
+measurements, component tracking, CSV and linked comparisons. The
+[validation report](docs/audits/lenia-behavior.md) covers all 530 entries
+and the two Orbium runs at generations 150 through 200.
+
+## Lenia discovery (unreleased)
+
+[Phase 4](spec/lenia-search.md) adds reproducible sweeps, evolutionary
+search, perturbation checks and resumable archives. Python, .NET and the
+Unity app share a [reference fixture](vectors/lenia-search/README.md).
+The [audit](docs/audits/lenia-search.md) covers the full Classic catalog
+and the first longer mover search.
+
+## Lenia discovery and verification (unreleased)
+
+Phase 9A–9D adds [boundary-aware measurements and challenges](spec/lenia-validation.md),
+[archive review and exchange](spec/lenia-discovery.md), and
+[adaptive optimization](spec/lenia-optimization.md) across Python and .NET.
+PyQt and Unity use those libraries. The [Mac audit](docs/audits/lenia-discovery.md)
+covers all 530 Classic starts.
+
+Phase 9E brings [extended Flow](spec/lenia-flow-search.md) and
+[3D Classic](spec/lenia-volume-search.md) to the same discovery workflow.
+The [verification record](docs/audits/lenia-spatial-search.md) covers
+Chan's catalogs, Plantec transport and cross-application resume.
+
+Phase 9F adds [custom Flow courses](spec/lenia-custom-course.md). Python,
+.NET, PyQt and Unity train a shared rule on captured layouts and compare
+the winner with the baseline on unseen layouts. See the [Mac results](docs/audits/lenia-custom-course.md).
+Physical mobile validation remains open.
+
+## Expanded Lenia (unreleased)
+
+[Phase 5](spec/lenia-expanded.md) adds multiple kernels and coupled channels
+to Classic in both libraries and the Unity app. The [audit](docs/audits/lenia-expanded.md)
+covers 357 Expanded records, all 530 Classic creatures and portable network edits.
+
+## Lenia research (unreleased)
+
+[Phase 8](spec/lenia-research.md) adds 36 volumetric Classic creatures,
+a two-channel Flow training task and paired replays. Python also exposes
+directional derivatives for smooth scalar 2D Classic steps. See the
+[compatibility and training results](docs/audits/lenia-research.md).
+Larger obstacle sets and physical mobile testing remain open.
+
+## Lenia throughput (unreleased)
+
+[Phase 7](spec/lenia-performance.md) reuses transforms and trial storage,
+limits search workers by memory and schedules interactive Lenia work by
+cost. The [benchmark and compatibility report](docs/audits/lenia-performance.md)
+covers Classic, Expanded and Flow. Sustained physical mobile measurements
+remain open.
+
+## Flow-Lenia environments (unreleased)
+
+[Phase 6](spec/lenia-flow.md) adds coupled transport and local rule populations
+to Python, .NET and Unity. Both apps support wall and resource editing,
+replay, controlled trials and diffusion search. The [audit](docs/audits/lenia-flow.md)
+covers the Plantec and Chan reference fields and long-run mass conservation.
+
 ## Future work
 
 - Fractals: progressive refinement with cancellation in the playground; optional
   numba kernels; BLA for Julia and the Burning Ship; the Burning Ship past 1e290.
 - Zoom movies: log-polar strips, rotation, and motion blur (spec/zoom.md, "Not yet");
   rendering movies in the .NET port, where the Unity app would use them.
-- Boids spatial hash if flocks ever need >2k; Lenia multi-channel; Orbium and
-  friends as stampable Lenia creatures; MP4/GIF export buttons in the playground.
+- Evaluate demand and memory costs before extending Lenia beyond 3D.
+- Boids spatial hash for larger flocks and MP4/GIF export buttons in the playground.
 - A pattern catalog: a builder's parts bin and starters for every new family, which
   the apps' zoo categories and search would draw on; then builder conveniences that
   make the library a stronger substitute for scripting.

@@ -68,6 +68,10 @@ def _vector_params(family: str, params: dict[str, Any]) -> dict[str, Any]:
         defaults = {f.name: f.default for f in dataclasses.fields(BoidsParams)}
         if all(params[k] == defaults[k] for k in ("dimensions", "depth")):
             return {k: v for k, v in params.items() if k not in ("dimensions", "depth")}
+    if family.startswith("lenia-"):
+        # Legacy vectors predate optional Classic rule metadata.
+        defaults = {"weights": [1.0], "kernel_id": 2, "growth_id": 2}
+        return {k: v for k, v in params.items() if k not in defaults or v != defaults[k]}
     if family in ("lifelike", "wireworld", "generations"):
         # Grid runs from before topologies (spec/topology.md) carry neither key; the runners
         # read an absent shift as 0 and an absent axis as "x", so each is left out there.

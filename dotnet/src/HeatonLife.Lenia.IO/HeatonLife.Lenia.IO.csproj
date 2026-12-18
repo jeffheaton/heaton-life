@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>1.3.0</Version>
+    <Description>Classic Lenia catalog and Chan JSON import and export for HeatonLife.Core, including Bert Chan’s 2D and 3D creature collections.</Description>
+    <Authors>Jeff Heaton</Authors>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>heaton_life_icon.png</PackageIcon>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PackageLicenseExpression>Apache-2.0 AND MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/jeffheaton/heaton-life</RepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <CatalogData>../../../python/src/heaton_life/lenia/data</CatalogData>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../HeatonLife.Core/HeatonLife.Core.csproj" />
+    <Compile Include="../HeatonLife.Core/JsonInput.cs" Link="JsonInput.cs" />
+    <EmbeddedResource Include="$(CatalogData)/sample*.json;$(CatalogData)/animals.json;$(CatalogData)/animals3D.json;$(CatalogData)/manifest.json;$(CatalogData)/LICENSE.md"
+                      LogicalName="HeatonLife.Lenia.Data.%(Filename)%(Extension)" />
+    <None Include="$(CatalogData)/LICENSE.md" Pack="true" PackagePath="licenses/Chan/" />
+    <None Include="../../README.md" Pack="true" PackagePath="\" />
+    <None Include="../../../docs/heaton_life_icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(CatalogData)/learned-course.hlenia"
+                      LogicalName="HeatonLife.Lenia.Data.learned-course.hlenia" />
+  </ItemGroup>
+</Project>

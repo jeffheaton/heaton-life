@@ -5,6 +5,85 @@ number, and from 1.1.0 on each release ships both from one commit. Every entry a
 both unless it names a port. The spec version (the `spec_version` field of the conformance
 vectors) moves on its own; each release lists the one it implements.
 
+## Unreleased
+
+### Added
+
+- [Custom Flow courses](spec/lenia-custom-course.md) in Python, .NET,
+  PyQt and Unity. Fit one growth interaction, reserve independent test
+  layouts, replay both rules and exchange the recipe, fitted world and
+  per-trial measurements.
+
+- Creature search for [extended Flow](spec/lenia-flow-search.md) and
+  [3D Classic](spec/lenia-volume-search.md) in Python, .NET, PyQt and
+  Unity. HSEARCH4 resumes both profiles. Earlier recipes keep their
+  original archive versions.
+
+- Portable discovery in PyQt and Unity with animated galleries, lineage,
+  independent challenges, CSV reports and starting-pattern comparisons.
+  Python and .NET share adaptive MAP-Elites, two-parameter CMA-ME and
+  weighted objectives. Search files retain the original scoring version.
+- Wall-aware Flow measurements and sustained divider crossing in Python
+  and .NET. See the [discovery audit](docs/audits/lenia-discovery.md).
+
+- [3D Classic Lenia](spec/lenia-research.md) with all 36 of Chan’s 3D
+  specimens, orthogonal slices, maximum and opacity views, cuboid editing
+  and version 4 `.hlenia` saves. The 2D catalog retains all 530 creatures.
+- Paired Flow-Lenia course replays with a portable fitted rule and seven
+  layouts. Python adds deterministic training and separate derivatives for
+  smooth 2D Classic steps. See the [verification report](docs/audits/lenia-research.md).
+
+- [Lenia throughput benchmarks and worker budgets](spec/lenia-performance.md).
+  Reuse spectra, FFT scratch space and search resources. Unity schedules
+  expensive playback and previews on workers and limits history by device.
+  [Compatibility and timings](docs/audits/lenia-performance.md) include
+  all 530 Classic creatures.
+- [Flow-Lenia experiments](spec/lenia-flow.md) in Python, .NET and Unity.
+  Mix local rules, connect channels, paint obstacles and track sources
+  and sinks. Save and replay disturbances. Compare controls and search
+  for robustness, recovery or progress toward a target. Original Flow
+  settings and version 1 files remain supported. See the [audit](docs/audits/lenia-flow.md).
+- [Expanded Lenia](spec/lenia-expanded.md) in Python, .NET and Unity. Use
+  several kernels on one field or connect up to eight channels. Inspect,
+  edit, measure and search the full network. Existing single-kernel saves
+  and searches retain their original format. See the [compatibility report](docs/audits/lenia-expanded.md).
+- [Search for Lenia creatures](spec/lenia-search.md) in Classic, Asymptotic
+  and Flow. Explore a grid, evolve movers, oscillators or possible
+  replicators, check small perturbations and resume saved `.hsearch` runs.
+  The Python notebook and Unity's **Discover Lenia** show how to compare
+  results and reopen the original candidate cells in an editable world.
+- [Measure Lenia behavior](spec/lenia-behavior.md), inspect individual updates
+  and compare two independent runs from the same field. The PyQt playground
+  and Unity app include plots, cell probes, tracking and CSV export.
+- Flow brushes and display preserve raw density above one. The display
+  shows a scaled copy of the field.
+- Edit a running Classic, Asymptotic or Flow world with `reconfigure` in
+  Python or `Reconfigure` in .NET. Preserve both fields and clocks, restore
+  the matching rule when scrubbing and undo an adopted rule with its stamp.
+- Save and resume a [portable experiment](spec/lenia-experiments.md) with
+  the same full-precision rule and reset point in Python, .NET, PyQt and Unity.
+- [Classic Lenia creatures](spec/lenia-catalog.md) from Bert Chan's
+  [MIT-licensed catalog](python/src/heaton_life/lenia/data/LICENSE.md).
+  `LeniaCatalog` supports ID lookup, search, and individual or bulk Chan JSON
+  exchange. Python includes the data. In .NET the optional `HeatonLife.Lenia.IO`
+  package provides the reader, writer and catalog.
+- Classic rules support weighted rings. Choose a polynomial, exponential
+  or step kernel and polynomial, Gaussian or step growth. Native checkpoints
+  preserve the full rule, generation, live cells and reset cells. Chan JSON
+  stores an 8-bit starting pattern for a new world.
+- The PyQt playground can preview a creature, open it with its own rule or
+  stamp it with either the current or the specimen rule. Search for `O2v` to compare two records
+  with the same name and different time scales.
+
+### Compatibility
+
+The pinned 2D collection uses a single channel and a single kernel. Python
+and .NET reproduced all 530 initial fields exactly and round-tripped every
+record. All 530 first steps and all 13 selected tenth steps agreed with
+Chan's reference within an absolute error of 1e-6 per cell on a 256 × 256
+torus. These checks cover short runs. The importer skips the two SmoothLife
+and 16 Conway examples in the original file.
+
 ## 1.2.0 (2026-11-23)
 
 Implements spec version 0.16.0 (1.1.0 implemented 0.13.0). Every conformance vector that

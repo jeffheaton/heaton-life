@@ -15,6 +15,9 @@ namespace HeatonLife
         private readonly Dft1d _col;
         private readonly double[] _colRe;
         private readonly double[] _colIm;
+        // Read neighboring columns together to avoid a cache miss on every strided
+        // access. The row-then-column order and every butterfly stay unchanged.
+        internal const int Tile = 8;
 
         public int Width { get; }
         public int Height { get; }
@@ -25,8 +28,8 @@ namespace HeatonLife
             Height = height;
             _row = new Dft1d(width);
             _col = width == height ? _row : new Dft1d(height);
-            _colRe = new double[height];
-            _colIm = new double[height];
+            _colRe = new double[checked(height * Tile)];
+            _colIm = new double[checked(height * Tile)];
         }
 
         public void Forward(double[] re, double[] im) => Transform(re, im, inverse: false);
@@ -35,21 +38,42 @@ namespace HeatonLife
 
         private void Transform(double[] re, double[] im, bool inverse)
         {
+            TransformPlane(re, im, 0, inverse);
+        }
+
+        internal void TransformPlane(double[] re, double[] im, int offset, bool inverse)
+        {
             int w = Width, h = Height;
             for (int y = 0; y < h; y++)
-                _row.Transform(re, im, y * w, inverse);
-            for (int x = 0; x < w; x++)
+                _row.Transform(re, im, offset + y * w, inverse);
+            TransformAxis(re, im, offset, w, h, inverse, _col, _colRe, _colIm);
+        }
+
+        internal static void TransformAxis(double[] re, double[] im, int offset, int w, int h, bool inverse,
+            Dft1d axis, double[] real, double[] imaginary)
+        {
+            for (int x = 0; x < w; x += Tile)
             {
+                int count = Math.Min(Tile, w - x);
                 for (int y = 0; y < h; y++)
                 {
-                    _colRe[y] = re[y * w + x];
-                    _colIm[y] = im[y * w + x];
+                    int source = offset + y * w + x;
+                    for (int c = 0; c < count; c++)
+                    {
+                        real[c * h + y] = re[source + c];
+                        imaginary[c * h + y] = im[source + c];
+                    }
                 }
-                _col.Transform(_colRe, _colIm, 0, inverse);
+                for (int c = 0; c < count; c++)
+                    axis.Transform(real, imaginary, c * h, inverse);
                 for (int y = 0; y < h; y++)
                 {
-                    re[y * w + x] = _colRe[y];
-                    im[y * w + x] = _colIm[y];
+                    int target = offset + y * w + x;
+                    for (int c = 0; c < count; c++)
+                    {
+                        re[target + c] = real[c * h + y];
+                        im[target + c] = imaginary[c * h + y];
+                    }
                 }
             }
         }
@@ -83,15 +107,28 @@ namespace HeatonLife
             field.CopyTo(outRe);
             Array.Clear(scratchIm, 0, scratchIm.Length);
             plan.Forward(outRe, scratchIm);
+            ConvolveSpectrum(plan, outRe, scratchIm, kernelRe, kernelIm, outRe, scratchIm);
+        }
+
+        // A source with multiple outgoing interactions is transformed just once.
+        internal static void ConvolveSpectrum(Fft2Plan plan, double[] sourceRe, double[] sourceIm,
+            double[] kernelRe, double[] kernelIm, double[] outRe, double[] scratchIm)
+        {
+            Multiply(sourceRe, sourceIm, kernelRe, kernelIm, outRe, scratchIm);
+            plan.Inverse(outRe, scratchIm);
+            // outRe now holds the convolution; the ~1e-16 imaginary residue is discarded.
+        }
+
+        internal static void Multiply(double[] sourceRe, double[] sourceIm, double[] kernelRe,
+            double[] kernelIm, double[] outRe, double[] scratchIm)
+        {
             for (int i = 0; i < outRe.Length; i++)
             {
-                double a = outRe[i], b = scratchIm[i];
+                double a = sourceRe[i], b = sourceIm[i];
                 double c = kernelRe[i], d = kernelIm[i];
                 outRe[i] = a * c - b * d;
                 scratchIm[i] = a * d + b * c;
             }
-            plan.Inverse(outRe, scratchIm);
-            // outRe now holds the convolution; the ~1e-16 imaginary residue is discarded.
         }
     }
 
@@ -104,6 +141,8 @@ namespace HeatonLife
     {
         private readonly int _n;
         private readonly bool _pow2;
+        private readonly int[] _swaps = Array.Empty<int>();
+        private readonly int _swapCount;
         // Radix-2 twiddles: cos/sin(2πk/n) for k < n/2.
         private readonly double[] _cos = Array.Empty<double>();
         private readonly double[] _sin = Array.Empty<double>();
@@ -125,6 +164,17 @@ namespace HeatonLife
             _pow2 = (n & (n - 1)) == 0;
             if (_pow2)
             {
+                // Precompute the disjoint bit-reversal swaps once per transform length.
+                _swaps = new int[n];
+                for (int i = 1, j = 0; i < n; i++)
+                {
+                    int bit = n >> 1;
+                    for (; (j & bit) != 0; bit >>= 1) j ^= bit;
+                    j ^= bit;
+                    if (i >= j) continue;
+                    _swaps[_swapCount++] = i;
+                    _swaps[_swapCount++] = j;
+                }
                 _cos = new double[Math.Max(n / 2, 1)];
                 _sin = new double[Math.Max(n / 2, 1)];
                 for (int k = 0; k < n / 2; k++)
@@ -197,17 +247,11 @@ namespace HeatonLife
         private void ForwardPow2(double[] re, double[] im, int offset)
         {
             int n = _n;
-            for (int i = 1, j = 0; i < n; i++)
+            for (int p = 0; p < _swapCount; p += 2)
             {
-                int bit = n >> 1;
-                for (; (j & bit) != 0; bit >>= 1)
-                    j ^= bit;
-                j ^= bit;
-                if (i < j)
-                {
-                    (re[offset + i], re[offset + j]) = (re[offset + j], re[offset + i]);
-                    (im[offset + i], im[offset + j]) = (im[offset + j], im[offset + i]);
-                }
+                int a = offset + _swaps[p], b = offset + _swaps[p + 1];
+                (re[a], re[b]) = (re[b], re[a]);
+                (im[a], im[b]) = (im[b], im[a]);
             }
             for (int len = 2; len <= n; len <<= 1)
             {
@@ -236,8 +280,8 @@ namespace HeatonLife
         {
             int n = _n;
             int m = _inner!._n;
-            Array.Clear(_aRe, 0, m);
-            Array.Clear(_aIm, 0, m);
+            Array.Clear(_aRe, n, m - n);
+            Array.Clear(_aIm, n, m - n);
             for (int k = 0; k < n; k++)
             {
                 double xr = re[offset + k], xi = im[offset + k];

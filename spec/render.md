@@ -146,7 +146,8 @@ indexing rule), or raw RGB (passed through).
 | larger than life | `state * 255` with two states; with more, the state itself, 0 to S − 1 ([ltl.md](ltl.md#frames)) | index bytes |
 | mergelife | the RGB state itself | RGB |
 | gray-scott | `clip(V * 2.5, 0, 1)` | float |
-| lenia (all three) | the state itself | float |
+| lenia-classic, lenia-asymptotic | the state itself | float |
+| lenia-flow | raw density divided by max(1, peak density) for [display only](lenia-behavior.md#one-update) | float |
 | boids | soft-dot rasterization (below) | float |
 
 **Boids rasterization** (bit-exact): pixel = `trunc(position)` with floored

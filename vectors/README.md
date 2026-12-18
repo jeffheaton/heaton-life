@@ -2,6 +2,12 @@
 
 Golden test data shared by every implementation. Each language's test suite replays these files (`python/tests/`, `dotnet/tests/`), and the manually dispatched Build Library workflows run those suites before packaging; discrete CAs must match bit-for-bit, float families within the ε declared in the family's spec page.
 
+[Expanded Lenia](lenia-expanded/README.md) stores four small network records
+and their reference planes in one archive shared by Python, .NET and Unity.
+
+[Flow-Lenia](lenia-flow-environments/README.md) includes four upstream
+transport cases with density and local parameter fields.
+
 ## Layout
 
 ```

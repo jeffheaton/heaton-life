@@ -9,13 +9,14 @@ its name) and the whole of it as a tooltip.
 
 from __future__ import annotations
 
+import math
 import random
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from PyQt6.QtCore import QEvent, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QPalette
+from PyQt6.QtGui import QPalette, QStandardItemModel
 from PyQt6.QtWidgets import (
     QAbstractScrollArea,
     QAbstractSpinBox,
@@ -36,6 +37,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from heaton_life.lenia import LeniaRule
 from heaton_life.playground.model import FieldSpec
 
 DEBOUNCE_MS = 150
@@ -113,11 +115,16 @@ class FormScrollArea(QScrollArea):
 
 
 class ParamForm(QWidget):
+    edit_started = pyqtSignal()
     edited = pyqtSignal(dict)  # current values, debounced
+    invalid = pyqtSignal(str)
 
     def __init__(self, specs: list[FieldSpec], values: dict[str, Any]) -> None:
         super().__init__()
         self._specs = specs
+        self._by_name = {spec.name: spec for spec in specs}
+        self._period: QLineEdit | None = None
+        self._use_period = False
         self._widgets: dict[str, QWidget] = {}
         self._file_fields = {spec.name for spec in specs if spec.role == "file"}
         self._debounce = QTimer(self)
@@ -136,7 +143,7 @@ class ParamForm(QWidget):
             if spec.role == "readonly":
                 self._make_read_only(widget)
             field = widget
-            if spec.role == "seed":
+            if spec.role in ("seed", "seed32"):
                 dice = QPushButton("🎲")
                 dice.setToolTip("Randomize seed")
                 # Small, so the row is no taller than the others and the seed keeps its room.
@@ -144,23 +151,71 @@ class ParamForm(QWidget):
                 dice.setFixedWidth(dice.sizeHint().height() * 3 // 2)
                 dice.clicked.connect(self._randomize_seed(spec.name, spec.maximum))
                 field = self._with_button(widget, dice)
+                self._seed_button = dice
             elif spec.role == "file":
                 browse = QPushButton("Browse…")
                 browse.setToolTip("Choose a file")
                 browse.clicked.connect(self._browse_file(spec))
                 field = self._with_button(widget, browse)
+            if spec.role == "interval":
+                assert isinstance(widget, QLineEdit)
+                self._period = TextField()
+                self._period.setObjectName("timeSteps")
+                layout.addRow("Steps T", self._period)
+                widget.textEdited.connect(self._interval_edited)
+                self._period.textEdited.connect(self._period_edited)
             if self._is_wide(spec):
                 layout.addRow(labeled_above(spec.label, field))
             else:
                 layout.addRow(spec.label, field)
+        if self._period is not None:
+            self.set_values(values)
+
+    def _period_edited(self, text: str) -> None:
+        self._use_period = True
+        widget = self._widgets["dt"]
+        assert isinstance(widget, QLineEdit)
+        widget.setText(self._reciprocal(text))
+        self._touch()
+
+    def _interval_edited(self, text: str) -> None:
+        self._use_period = False
+        assert self._period is not None
+        self._period.setText(self._reciprocal(text))
+
+    @staticmethod
+    def _reciprocal(text: str) -> str:
+        try:
+            value = float(text)
+        except ValueError:
+            return ""
+        if not math.isfinite(value) or value <= 0:
+            return ""
+        return str(1 / value)
 
     # -- construction -------------------------------------------------------------------
 
     def _make_widget(self, spec: FieldSpec, value: Any) -> QWidget:
+        if spec.kind == "function":
+            combo = QComboBox()
+            for code, label in enumerate(spec.choices, 1):
+                combo.addItem(f"{code} · {label}", code)
+            combo.setCurrentIndex(int(value) - 1)
+            combo.currentIndexChanged.connect(self._touch)
+            return combo
         if spec.kind == "choice":
             combo = QComboBox()
             combo.addItems(list(spec.choices))
+            if spec.role == "start":
+                combo.addItem("Native cells")
+                model = combo.model()
+                assert isinstance(model, QStandardItemModel)
+                native = model.item(2)
+                assert native is not None
+                native.setEnabled(False)
             combo.setCurrentText(str(value))
+            if spec.role == "start":
+                combo.currentIndexChanged.connect(self._start_changed)
             combo.currentTextChanged.connect(self._touch)
             return combo
         if spec.kind == "bool":
@@ -168,7 +223,7 @@ class ParamForm(QWidget):
             check.setChecked(bool(value))
             check.toggled.connect(self._touch)
             return check
-        if spec.kind == "int":
+        if spec.kind == "int" and spec.role != "seed32":
             spin = QSpinBox()
             spin.setRange(int(spec.minimum), int(min(spec.maximum, 2_147_483_647)))
             spin.setValue(int(value))
@@ -182,7 +237,12 @@ class ParamForm(QWidget):
             dspin.setValue(float(value))
             dspin.valueChanged.connect(self._touch)
             return dspin
+        if spec.kind == "weights":
+            value = LeniaRule(weights=tuple(value)).weight_text
         edit = TextField(str(value))
+        if spec.kind == "weights":
+            edit.setMaxLength(4 * 1024 * 1024)
+            edit.setPlaceholderText("1, 0, 1/2")
         if spec.role == "file":
             # A path longer than the row shows its end, the file's name.
             edit.setMinimumWidth(edit.fontMetrics().averageCharWidth() * FILE_FIELD_CHARS)
@@ -197,7 +257,7 @@ class ParamForm(QWidget):
     def _is_wide(spec: FieldSpec) -> bool:
         """Whether the field takes a row of its own, under its label."""
         long_text = spec.kind == "str" and len(str(spec.default)) > WIDE_TEXT_CHARS
-        return spec.role == "file" or long_text
+        return spec.role == "file" or long_text or spec.kind == "weights"
 
     @staticmethod
     def _with_button(widget: QWidget, button: QPushButton) -> QWidget:
@@ -229,6 +289,10 @@ class ParamForm(QWidget):
     def _randomize_seed(self, name: str, maximum: float) -> Callable[[], None]:
         def apply() -> None:
             widget = self._widgets[name]
+            if isinstance(widget, QLineEdit):
+                widget.setText(str(random.randrange(int(maximum) + 1)))
+                self._touch()
+                return
             assert isinstance(widget, QSpinBox)
             widget.setValue(random.randrange(int(min(maximum, 2_147_483_647)) + 1))
 
@@ -265,12 +329,24 @@ class ParamForm(QWidget):
 
     # -- values -------------------------------------------------------------------------
 
+    def _start_changed(self, index: int) -> None:
+        # A native start lives outside parameter JSON. Only explicit loads may select it.
+        self._seed_button.setEnabled(index != 2)
+        for name in ("width", "height", "seed", "blobs", "density"):
+            if name in self._widgets:
+                self._widgets[name].setEnabled(index != 2)
+
     def values(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         for spec in self._specs:
             widget = self._widgets[spec.name]
             if isinstance(widget, QComboBox):
-                out[spec.name] = widget.currentText()
+                if spec.kind == "function":
+                    out[spec.name] = widget.currentData()
+                elif spec.role == "start" and widget.currentIndex() == 2:
+                    out[spec.name] = "array"
+                else:
+                    out[spec.name] = widget.currentText()
             elif isinstance(widget, QCheckBox):
                 out[spec.name] = widget.isChecked()
             elif isinstance(widget, QSpinBox):
@@ -278,11 +354,51 @@ class ParamForm(QWidget):
             elif isinstance(widget, QDoubleSpinBox):
                 out[spec.name] = round(widget.value(), 6)
             elif isinstance(widget, QLineEdit):
-                out[spec.name] = widget.text()
+                text = widget.text()
+                if spec.role == "seed32":
+                    if (
+                        not text.isascii()
+                        or not text.isdecimal()
+                        or len(text) > 10
+                        or int(text) > spec.maximum
+                    ):
+                        self.mark_error(spec.name)
+                        raise ValueError("Enter a seed between 0 and 4294967295.")
+                    out[spec.name] = int(text)
+                elif spec.kind == "weights":
+                    try:
+                        out[spec.name] = LeniaRule.parse_weights(text)
+                    except ValueError:
+                        self.mark_error(spec.name)
+                        raise
+                    out["ring_text"] = text
+                elif spec.kind == "precise":
+                    try:
+                        value = float(text)
+                        if not math.isfinite(value) or (spec.name != "mu" and value <= 0):
+                            raise ValueError
+                    except ValueError:
+                        self.mark_error(spec.name)
+                        raise ValueError(f"Enter a valid {spec.label}.") from None
+                    out[spec.name] = value
+                    if spec.role == "interval" and self._use_period:
+                        assert self._period is not None
+                        out["time_steps"] = float(self._period.text())
+                else:
+                    out[spec.name] = text
         return out
 
     def set_values(self, values: dict[str, Any]) -> None:
         """Programmatic update (presets) without triggering edits."""
+        if self._period is not None:
+            self._debounce.stop()
+        if self._period is not None and "dt" in values:
+            self._use_period = values.get("time_steps") is not None
+            self._period.setText(
+                str(values["time_steps"])
+                if self._use_period
+                else self._reciprocal(str(values["dt"]))
+            )
         for name, value in values.items():
             widget = self._widgets.get(name)
             if widget is None:
@@ -290,7 +406,17 @@ class ParamForm(QWidget):
             widget.blockSignals(True)
             try:
                 if isinstance(widget, QComboBox):
-                    widget.setCurrentText(str(value))
+                    spec = self._by_name[name]
+                    if spec.kind == "function":
+                        widget.setCurrentIndex(int(value) - 1)
+                    elif spec.role == "start":
+                        if value == "array":
+                            widget.setCurrentIndex(2)
+                        else:
+                            widget.setCurrentText(str(value))
+                        self._start_changed(widget.currentIndex())
+                    else:
+                        widget.setCurrentText(str(value))
                 elif isinstance(widget, QCheckBox):
                     widget.setChecked(bool(value))
                 elif isinstance(widget, QSpinBox):
@@ -298,6 +424,10 @@ class ParamForm(QWidget):
                 elif isinstance(widget, QDoubleSpinBox):
                     widget.setValue(float(value))
                 elif isinstance(widget, QLineEdit):
+                    if self._by_name[name].kind == "weights":
+                        value = (
+                            values.get("ring_text") or LeniaRule(weights=tuple(value)).weight_text
+                        )
                     widget.setText(str(value))
                     if name not in self._file_fields and not widget.hasFocus():
                         widget.setCursorPosition(0)  # too long for the field: its start
@@ -318,7 +448,21 @@ class ParamForm(QWidget):
     # -- internals ------------------------------------------------------------------------
 
     def _touch(self, *_args: object) -> None:
+        self.edit_started.emit()
         self._debounce.start()
 
+    def cancel_pending(self) -> None:
+        """Discard any delayed edit before replacing the world or restoring a frame."""
+        self._debounce.stop()
+
+    def flush(self) -> None:
+        """Finish a pending edit before a step, reset or save command."""
+        if self._debounce.isActive():
+            self._debounce.stop()
+            self._emit()
+
     def _emit(self) -> None:
-        self.edited.emit(self.values())
+        try:
+            self.edited.emit(self.values())
+        except ValueError as exc:
+            self.invalid.emit(str(exc))

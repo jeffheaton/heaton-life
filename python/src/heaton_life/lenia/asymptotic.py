@@ -10,6 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from heaton_life.lenia.base import LeniaBase, LeniaParams, make_lenia_params
+from heaton_life.lenia.diagnostics import LeniaDiagnostics
 
 
 class AsymptoticLenia(LeniaBase):
@@ -27,6 +28,8 @@ class AsymptoticLenia(LeniaBase):
         blobs: int = 40,
         density: float = 0.5,
         seed: int = 0,
+        time_steps: float | None = None,
+        ring_text: str | None = None,
     ) -> None:
         params, initial = make_lenia_params(
             LeniaParams,
@@ -39,11 +42,14 @@ class AsymptoticLenia(LeniaBase):
             blobs=blobs,
             density=density,
             seed=seed,
+            time_steps=time_steps,
+            ring_text=ring_text,
         )
         super().__init__(params, initial)
 
     @classmethod
     def from_params(cls, params: LeniaParams) -> AsymptoticLenia:
+        params.require_default_profile()
         if params.init == "array":
             raise ValueError("params with init='array' need the array: AsymptoticLenia(init=...)")
         return cls(
@@ -56,8 +62,19 @@ class AsymptoticLenia(LeniaBase):
             blobs=params.blobs,
             density=params.density,
             seed=params.seed,
+            time_steps=params.time_steps,
+            ring_text=params.ring_text,
         )
 
-    def _step_once(self) -> None:
-        target = (self._growth(self._potential()) + 1.0) / 2.0
-        self._state = self._state + self.params.dt * (target - self._state)
+    def _step_once(self, diagnose: bool = False, interaction: int = 0) -> LeniaDiagnostics | None:
+        potential = self._potential()
+        growth = self._growth(potential, reuse=not diagnose)
+        result = np.add(growth, 1.0, out=None if diagnose else growth)
+        result /= 2.0
+        result -= self._state
+        result *= self.params.dt
+        np.add(self._state, result, out=result)
+        if diagnose:
+            return self._diagnostics(potential, growth, result)
+        self._state = result
+        return None

@@ -13,6 +13,7 @@ on:
       # The conformance vectors the suite replays.
       - 'vectors/**'
       # Data files the assembly embeds or packs from the Python tree.
+      - 'python/src/heaton_life/lenia/data/**'
       - 'python/src/heaton_life/planet/data/**'
       - 'python/src/heaton_life/ca/rules/**'
       # Packed into the NuGet package.
@@ -23,6 +24,7 @@ on:
     paths:
       - 'dotnet/**'
       - 'vectors/**'
+      - 'python/src/heaton_life/lenia/data/**'
       - 'python/src/heaton_life/planet/data/**'
       - 'python/src/heaton_life/ca/rules/**'
       - 'docs/heaton_life_icon.png'
@@ -105,4 +107,6 @@ jobs:
       # What a release would publish: the package must pack, README and icon
       # included, on every platform it is built on.
       - name: Pack
-        run: dotnet pack dotnet/src/HeatonLife.Core/HeatonLife.Core.csproj -c Release --no-build -o "$RUNNER_TEMP/nupkgs"
+        run: |
+          dotnet pack dotnet/src/HeatonLife.Core/HeatonLife.Core.csproj -c Release --no-build -o "$RUNNER_TEMP/nupkgs"
+          dotnet pack dotnet/src/HeatonLife.Lenia.IO/HeatonLife.Lenia.IO.csproj -c Release --no-build -o "$RUNNER_TEMP/nupkgs"

@@ -12,7 +12,7 @@ There is a separate guide for [Windows and macOS](manual-app.md).
 
 - A **family** is a form of physics — MergeLife, Life-like, Generations, Wireworld, Classic Lenia, and so on. Each family is one tile in the New-world picker.
 - A **rule** is the set of constants inside a family: a Life-like rulestring such as `B3/S23`, a Generations rule such as `B2/S/C3`, a MergeLife rule code, a Cyclic state count. The same family with a different rule is a parallel universe — a pattern moved between rules usually dies within a step, and finding the ones that survive is half the fun.
-- A **world** is one live instance of a rule: its parameters, its starting seed, its current state, and its generation. It stays the same world through running, pausing, editing, and reloading.
+- A **world** runs one rule and keeps its parameters, starting seed or cells, current state, and generation. It stays the same world through running, pausing, editing, and reloading.
 
 For a grid simulation, you can often change the rule within its family. [Planets](#planets) uses a shared set of rules and measures age in years. You can change the starting conditions or intervene as the planet evolves.
 
@@ -23,7 +23,7 @@ The **worlds library** shows a card for each saved world. Choose a card to conti
 <img src="manual/mobile-library.jpg" alt="The worlds library on an iPhone" width="360">
 
 - **+ New world** — Opens the picker (next section).
-- **Import** — Choose a [pattern file](#importing-patterns) or a [planet checkpoint](#planets) to open as a new world.
+- **Import** — Choose a [pattern file](#importing-patterns), a [Lenia creature or Classic collection](#classic-lenia-creatures), a [Lenia experiment](#save-and-resume-a-live-experiment), or a [planet checkpoint](#planets) to open as a new world.
 - **☰** — Open **New World from Clipboard**, **Evolve MergeLife**, this **Heaton Life Manual**, or **About**. About includes the app and library build details, **Privacy Policy**, and **Planet data credits**.
 
 Use **★** to mark a favorite. Choose **…** to rename or duplicate a world, or to export a planet checkpoint. **×** deletes the world after confirmation. Deletion cannot be undone.
@@ -33,7 +33,7 @@ Use **★** to mark a favorite. Choose **…** to rename or duplicate a world, o
 **+ New world** opens a picker with five categories. Scroll down to [**Planets**](#planets) for a globe, or pick a family from the other four categories below.
 
 - **Cellular Automata** — MergeLife, Life-like, HashLife, Generations, Larger than Life, Rule Table, Elementary, Cyclic, and Wireworld.
-- **Continuous Fields** — Classic, Asymptotic, and Flow Lenia, plus Gray-Scott.
+- **Continuous Fields** — [Classic](#classic-lenia-creatures) (including [Expanded Lenia](#expanded-lenia)), Asymptotic, and Flow Lenia, plus Gray-Scott.
 - **Swarms** — Reynolds boids.
 - **Fractals** — Mandelbrot, Julia, Burning Ship, and Newton.
 
@@ -57,7 +57,194 @@ Tap a category, then a family. MergeLife opens a gallery of live previews so you
 | **Gray-Scott** | Reaction-diffusion chemistry: spots, stripes, dividing blobs. |
 | **Reynolds** | Boids — flocking agents with no grid at all, in two dimensions or three. |
 
-New worlds join your library automatically. Return to **Worlds** to save your progress. Grid worlds start with a shape that fits your screen.
+New worlds join your library automatically. Return to **Worlds** to save your progress. Most grid worlds start with a shape that fits your screen.
+
+## Classic Lenia Creatures
+
+1. Choose **+ New world → Continuous Fields → Classic → Creatures**. You can also open a featured creature directly or choose **Random world** for a fresh field of blobs.
+2. Search for `3GH2s` and tap **Hydrogeminium saliens** to preview it. The arrows beside **All categories** filter the list. On a narrow screen, tap **Back** to return to your filtered list. On a wide screen you can see the list and details side by side. **Cancel** leaves the library unchanged.
+3. Choose **Open world**. The creature starts at its original size, centered on a 256 × 256 grid that wraps at the edges. Try **Step** ten times, then **☰ → Reset to start position** to see the starting cells again.
+
+The 530 creatures share 439 distinct codes. Search for `O2v` to compare the two *Orbium virtualis* entries. They have different IDs, sizes, and time scales (T = 320 and T = 1280).
+
+### Experiment with the rule
+
+On a phone, tap **World** for settings and **Edit** for selection tools. On a tablet, use the settings panel and the floating edit bar. Scroll the settings to reach the rule controls.
+
+- **Rings** lists weights from the center outward. Hydrogeminium uses `11/12,11/12,1`.
+- Tap **Kernel** or **Growth** to cycle functions.
+- **T** is the number of steps per time unit and **dt** is the time per step. Edit either one and the other updates.
+
+Changing these settings keeps the current cells, generation, and reset point. Use **Undo** to restore the previous rule.
+
+### Expanded Lenia
+
+In **+ New world → Continuous Fields → Classic**, choose **Multiple kernels** to combine several responses on one field, or choose **Two channels** or **Three channels** to explore interacting fields. These examples come from Bert Chan. To try a second response on a creature you already have open, choose **Add a second kernel** in Classic settings. This duplicates its kernel so you can edit the copy.
+
+Try **Three channels** to see how one field affects another.
+
+1. On a phone, tap **World** and scroll to the channel controls. On a tablet, use the settings panel. Choose **Ch 2**. Drawing, picking, filling and behavior measurements now use channel 2. Switch **Composite** to **Solo** to see it alone. In the composite, channels 0, 1 and 2 appear in red, green and blue. **Gain** changes the selected channel’s brightness without altering the cells.
+2. In the matrix, rows are sources and columns are destinations. Tap the count in row 1, column 2 to select **Interaction #5**. Channel and interaction numbers start at zero. When a pair has several kernels, choose its count again to cycle through them.
+3. Open **Measure and compare… → Inspect**. Select a cell and use the field button to cycle through views. **Response** shows this kernel’s growth from channel 1. **Contribution** includes the time step and its share of the strength entering channel 2. **Change** shows the actual difference in channel 2 after combining all inputs and clipping the result to [0, 1].
+4. Return to settings, set **Strength** to `0` and inspect the same cell again. The response stays the same and the contribution drops to zero. **Undo** restores the original strength. A channel with no positive incoming strength keeps its cells.
+
+**From** and **To** change the selected interaction’s source and destination. **Radius ×** multiplies the base radius. **Kernel**, **Rings**, μ, σ and **Strength** also belong to that interaction. The base radius, **Growth** function and time step apply to the whole network. **Duplicate** and **Remove** change the number of interactions. The channel count is fixed when you open the world. The limits are 8 channels and 64 interactions. Settings show estimated memory use in MiB. A device can refuse a large network even if the grid fits, because each kernel needs memory. Try a smaller grid or fewer interactions before transferring a world to a phone.
+
+**Compare** can vary a parameter of the selected interaction while measuring the selected channel. In **Discover from here…**, choose **Score ch** and an interaction before setting the μ and σ ranges. Changing the interaction resets those ranges. The whole network runs during the search. Replay shows the scored channel and **Create as world** opens all channels.
+
+### Explore a 3D creature
+
+1. Open **New → Classic Lenia → 3D creatures**. Search for `chan3d-003` to start Diguttome saliens. The separate catalog has **36** specimens on 64 × 64 × 64 boards.
+2. Tap a slice to move the shared crosshairs. XY holds Z fixed, XZ holds Y fixed and YZ holds X fixed. On the fourth view, switch **Maximum** to **Volume** to see how nearer cells obscure deeper cells. **Axis** changes the viewing direction.
+3. Pause. Choose **Mark corner**, move the probe to the opposite corner and choose **Fill** with a density from 0 to 1. **Undo** restores the box. **Set start** sets the state to which **Reset** returns.
+4. Reopen the volume from **Worlds**. Use **Export** for an exact `.hlenia` copy, including the reset point. **Copy 3D** and **Export 3D JSON** round densities to 8 bits and need at least two Z layers. A 2D paste is rejected.
+
+History holds up to 12 entries depending on memory. Try the original 64³ size if an imported volume exceeds the device budget.
+
+### Compare a learned rule
+
+Open **New → Flow Lenia → Learned course**. The first example uses seed 73, held out during training. **Play** advances the baseline and fitted rule together. The gold cross marks the target. **Score** reports progress toward it over 32 steps as a fraction of the board diagonal. **Crossing** shows the fraction of mass currently past the wall.
+
+Use **Next** to reach the stress case, seed 131. The fitted rule moves closer but sends almost no mass through the distant opening. **Open fitted start as world** makes a separate editable experiment at generation zero. The initial demo uses the published fit. You can train another rule from the same layouts.
+
+The [Mac checks](audits/lenia-research.md) cover **530/530** original Classic creatures, **36/36** 3D specimens and both rules on all seven layouts. Phone and tablet layouts were exercised in the Mac Editor. Physical device performance remains unverified.
+
+### Train a rule on your own Flow layouts
+
+1. Start in **New → Flow Lenia → Learned course**. Use **Edit course** to try the published layouts or **New course** to start empty. In an extended Flow world, choose **Train course from here…** in the Flow search panel to capture its current state as the first layout.
+2. Choose **Add .hlenia…** to add saved extended Flow experiments. Use the same baseline rule throughout. Each layout retains its current generation, walls, local strengths, sources, sinks, mass counters and scheduled events. A different target alone cannot turn a training start into a held-out example.
+3. Use **Prev** and **Next** to set each target and split. Choose at least one training layout and one distinct held-out layout. Use **stress** for optional harder cases. Only training scores determine the winner.
+4. Choose the interaction, number of steps, objective and lists of μ and σ values. Start with two values in each list for four candidates. **Progress** measures movement toward the target. **Robustness** compares the response to an event-free control over time. **Recovery** compares them at the final step. Include scheduled disturbances to make the last two objectives useful.
+5. Choose **Train course**. The first replay shows the first held-out layout. Compare the baseline and fitted scores, then check the other layouts. Scores cover the entire trial even when replay is paused. A rule that gains distance can still miss the opening. A mass source can also improve the score without moving the original population.
+
+**Save .hcourse…** preserves the inputs for training again. **Export results CSV…** records every selection trial and both final runs per layout. **Export fitted .hlenia…** saves the selected layout at its captured generation. **Open fitted start as world** makes an editable copy. Keep fresh test cases aside if you use the results to tune the grid again.
+
+The [custom course checks](audits/lenia-custom-course.md) ran on the Mac only.
+
+On smaller screens scroll to the grid and training controls. Shorter runs use fewer updates. Start with small boards and check the trial count before training. Physical device performance is unverified.
+
+### Running large Lenia worlds
+
+Large steps run in the background. **Pause** lets the current generation
+finish. Resume to finish the step. A recorded step keeps its original
+length. Closing or saving can wait for work already in progress.
+
+On phones and tablets, Discover uses one search worker. The app budgets
+about 96 MiB for Lenia work. A 256 × 256 three-channel world with nine
+connections can fit in Inspect and still need more memory for comparison
+or discovery. For a smaller experiment, start a separate world and record
+the new dimensions. Changing the board size can change the outcome.
+
+Rotate the device while Inspect is open to reflow the controls. Leaving
+Inspect discards a pending preview.
+
+Undo and the timeline may keep fewer frames to leave room for simulation.
+If a tool cannot fit another copy of the world, the app reports that limit.
+Opening the tool never reduces precision or changes the size of the world.
+[Compatibility checks](audits/lenia-performance.md) cover all 530 Classic
+creatures, 357 Expanded records and four Flow cases.
+
+### Flow-Lenia experiments
+
+Choose **New world → Continuous Fields → Flow → Two populations**. Two disks share one density field. Each carries a different pair of kernel strengths. Choose **Clumping soup** for the original Flow settings.
+
+1. Tap **World** to open **Settings** on a phone, or use the dock on a tablet. In **Field**, choose **Population A** or **Population B** and draw where the disks meet. Switch to **Probe** to sample a cell. Cycle the layer button to compare **Identity** (the first strength’s share), **Density**, **Direction** and **Budget**. In an imported multichannel world, **Ch** selects the channel for Density, Direction, population brushes, probes and events. Identity and Budget combine the channels. Identity needs a world with local strengths.
+2. Choose **Wall** and draw a barrier. Matter stays on its side when a move hits the wall. Painting over an occupied cell removes that matter. **Erase wall** opens a gap. **Clear walls** leaves the removed matter out. **Source** and **Sink** add or remove matter on channel 0 each step. Check **In** and **Out** for the actual amounts.
+3. Choose **Set start**. In **Events**, select a disturbance, enter its generation and amount, then choose **Schedule**. Injection and drainage use zero-based X and Y. Noise uses a seed and covers the selected channel. An event for generation 3 appears at generation 4. Return to **Field** and choose **Replay**, then **Play** to repeat the schedule. **Clear events** also clears it for future replays.
+4. Try an obstacle on a copy. In **Search**, enter 16 steps and target (49, 32), choose **upper**, then **Evaluate**. The control keeps your painted walls and rates. The trial adds a barrier with an upper opening and runs the scheduled events. Clear events first to isolate the wall’s effect.
+5. Choose **robustness** for average similarity to the control, **recovery** for final similarity or **progress** for movement toward the target. A negative progress score means mass ended farther away on average. **Search** tries three diffusion values on open and upper layouts. It checks the winner on lower and center openings. **Open winner** starts a separate experiment with that setting.
+
+Use **Save experiment…** and **Import** to exchange the entire world, including local strengths, walls, rates, counters and the schedule. Extended Flow uses its own field tools and diffusion search. Partial clipboard and Zoo transfers, resizing and reseeding are unavailable for these worlds. See the [supported profiles](../spec/lenia-flow.md) and [reference results](audits/lenia-flow.md).
+
+### Save and resume a live experiment
+
+In **Classic**, **Asymptotic**, and **Flow → Clumping soup**, type a precise rule value or move its slider. Release the slider to apply one edit. You can edit during playback. Pause first to compare exactly the same generation before and after. The **Blobs** and **Density** controls take effect on the next reseed.
+
+Try **Orbium virtualis** with ID `chan-5eee3cb8e158551d` (T = 320). Pause at generation 150. In the world menu choose **Set start position = current state**. Change **Sigma** from `0.004` to `0.005`, advance to 200, then pause. Each run has its own undo point. **Undo** the run, then the rule change, to return to the original generation 150. **Redo** restores them. When recording, moving through the timeline restores the rule that belonged to each frame. Editing an earlier frame discards the later frames.
+
+- **Reset to start position** restores the chosen cells and generation under the current rule. Even if you changed the radius, the original seeded blobs keep their shape.
+- **Reseed** generates fresh cells and sets a new starting point. **Reopen original** opens a separate world from the built-in Classic catalog when the source is known.
+- **Save experiment…** writes a portable [`.hlenia` file](../spec/lenia-experiments.md). Use **Import** to resume in a new world. Python, .NET and the PyQt playground read the same file. It keeps the full rule, seed, source details when available, current and reset cells at full precision, and both generation counters. The undo stack and timeline stay in the running app.
+- Use **Export JSON** for a Classic creature that other Lenia tools can read. It rounds cells to eight bits and opens at generation zero.
+
+### Measure behavior and compare runs
+
+In the World settings of **Classic**, **Asymptotic** or **Flow → Clumping soup**, choose **Measure and compare…**. The live world pauses. Use the zoom button at the top to switch between 1× and 8×. The lab’s view and colors leave the cells alone.
+
+**Behavior** records the current field, then samples by generation while you play or step. Choose the plot label to cycle through mass, occupied area, peak, speed and orientation. **Follow** centers the display on a measurable moving body. A dash means there is too little history or the geometry is ambiguous. The center describes the whole field. Widely separated bodies can make it misleading.
+
+- Set the cadence, cell threshold and runaway fraction, then choose **New trace** to clear the old readings and start with those values. The initial settings measure every generation, count cells above 0.05 and flag runaway at 80% occupancy.
+- Choose **Extinct** or **Runaway** to toggle automatic pausing. Extinction here means no cells above the chosen threshold. Low values can remain. A long step can stop at a sample boundary.
+- **Export CSV** saves the retained samples. The plot shows up to 240. The trace retains up to 4,096 samples and may trim earlier when there are many bodies. Choose **Keep recording** to follow a live rule edit outside the lab. A new field, reset or timeline jump starts a fresh trace. Export before closing the world.
+
+**Inspect** previews the next update without advancing. Use the field button to cycle through the current cells, normalized kernel, potential, growth, change and next cells. Select a cell to see raw numbers. Growth describes the proposed response. Change shows how much the cell actually gained or lost. Flow also shows both velocity components and incoming mass. Flow density can exceed 1. Check the displayed scale when comparing brightness.
+
+**Compare** freezes the current field and copies it into A and B. Try **Orbium virtualis** with T = 320 at generation 150.
+
+1. Leave A at σ = 0.004. Select **Sigma**, enter `0.005` for B and choose **Set B**.
+2. **Play both** or **Step both** until generation 200. On a phone, tap **Showing A** or **Showing B** to switch views. Both runs keep advancing together. Larger tablets show both at once. At this point B has about 24.109 units of mass and 156 cells above 0.05. A has about 22.433 units and 141 cells. These are [short-run observations](audits/lenia-behavior.md).
+3. **Export both to CSV** records the two runs with an arm column. **Reset both** restores the shared field and each chosen rule. **Done** returns to the paused live world. Export before leaving Compare or starting another pair.
+
+The variable button also offers **dt**. **By generation** advances both by one. **By simulated time** takes B to the first reachable time at or beyond A’s. Compare the actual elapsed times shown. Use generation alignment if one A step would take more than 256 B steps. For single-channel, single-kernel rules, **Family** uses only the numeric field, with values in [0, 1], and starts both variants at generation zero with [shared defaults](../spec/lenia-behavior.md#controlled-comparisons). The original world and Zoo entry stay in their own family.
+
+### Discover Lenia
+
+Choose **Discover Lenia** on the home menu to begin with Orbium or pick a catalog creature. From a Classic, Asymptotic or Flow world, choose **Discover from here…** in World settings to capture the current rule, cells and generation. Your source stays intact.
+
+**3D Classic** — Choose **3D catalog…** in search setup or use **Discover from here…** in the 3D tools. Try Diguttome saliens (`chan3d-003`). The gallery shows a maximum projection along Z. During paired replay switch between XY, XZ and YZ. Speed uses motion in all three directions. Area counts occupied voxels, and bodies can touch diagonally across any seam. All 36 3D catalog entries participate in the duplicate check.
+
+**Extended Flow** — Choose **Discover from here…** in an experiment’s World settings. Choose the interaction to vary and the channel to measure. Trials advance all channels with the same walls, local strengths, resources, events and clock. Check whether a source keeps replenishing a candidate before interpreting survival. Only archives with matching environments can be compared for duplicate starts.
+
+Both searches vary μ and σ with optional starting density edits. Transport and kernel settings stay fixed. Pause or finish the search before replaying or exporting. For these profiles **Export start…** saves the entire `.hlenia` world in place of a cropped Zoo entry. Keep the `.hsearch` file to resume the search or review its lineage.
+
+On a small screen, begin with the 3 × 3 sweep and short horizons. A 64³ volume has 64 times as many density values as a 64 × 64 board. Check the estimated updates and worker count before starting. These layouts have been tested in the Mac Editor only.
+
+1. Try the **3 × 3** grid with zero extra rounds. Columns vary μ and rows vary σ while the starting cells stay fixed. Check the number of simulations and generation updates before choosing **Start search**. A 9 × 9 grid gives a finer view.
+2. Choose a mover, oscillator or replicator objective. Increase the horizon to watch longer. The warm-up skips the initial transient. The sampling interval must divide the warm-up and horizon. Extra rounds mutate rules and optionally starting cells. Each selection seed adds a disturbance per candidate. A single objective uses the lowest trial score.
+3. Select a finished cell. **E** means extinct, **X** expanded, **S** stationary and **M** moving. Change **Moving at speed ≥** to relabel results without repeating the search. Switch trials to inspect measurements. **Previous** and **Next** include offspring. **Elites** shows the highest positive score in each occupied bin. The original map uses speed and mean area.
+4. **Replay A/B** compares the original rule and the selected rule from the same candidate cells. Zoom and gain affect both previews. On phones the app evaluates one candidate at a time. Scroll to reach the controls below the grid. Tap the A/B label to switch previews on narrow screens. **Search nearby** narrows the ranges around your selection. **Create as world** opens its exact evaluated start in the ordinary editor.
+
+**Saved searches** lists completed and paused runs. Each search saves completed batches to its own `.hsearch` file under `lenia-searches`, separate from MergeLife finds. Leaving or suspending the app keeps completed batches. Resume to repeat any unfinished batch.
+
+For a broader search, switch **Original map** to **MAP-Elites** or **CMA-ME**. Choose two different behaviors for the axes. Adaptive bins move as batches finish. CMA-ME adapts μ and σ for the selected interaction. Leave the three weights at zero for the selected objective, or combine the weakest mover, oscillator and replicator scores with integer weights.
+
+Pause or finish the search. **Ranked gallery** shows animated starts. Pick a card and use **Review lineage** to visit a parent or descendant. A score gap of 0.001 or less is flagged for review. For ordinary 2D starts, **Add to Zoo** keeps the selection.
+
+Use **Run checks** to compare the selected start with its ancestor, damage, noise, an absorbing stripe (a plane in 3D) and unseen seeds. The default checks run at 8 and 16 updates for 3D, 32 and 128 for extended Flow, and 128 and 512 for earlier profiles. Inspect failures and individual measures even when the overall score is high. Shape periods and persistent daughter matches are screening results. The closest catalog start or saved search can reveal duplicates. Choose **Export CSV…** for trial details.
+
+**Export search…** saves a portable checkpoint. Use **Saved searches → Import…** to open a file. Use the system share sheet when exporting. Scroll to see trial rows and tap the A/B selector on narrow screens. Resume updates a private copy. Keep the original file with the CSV so the candidate IDs remain meaningful.
+
+The [Mac checks](audits/lenia-spatial-search.md) covered **530/530 Classic starts**, 543 evolved fields, **36/36 3D starts**, 60 additional 3D search fields and 16 extended Flow snapshots. The 3D and Classic fields use Bert Chan’s reference. Flow uses Plantec’s transport reference. Mobile layouts were exercised in the Mac Editor. Physical device performance remains unverified.
+
+### Stamp and save creatures
+
+Choose **Stamp a creature…** in settings or browse the catalog from **Zoo**. Choose **Stamp** and tap the grid to place a copy. An amber warning means the settings differ or are unknown. The world menu shows **Paste · Keep current rule** or **Paste · Use specimen rule**. Select that row to switch. With **Use specimen rule**, the rule changes when the stamp lands. Canceling the ghost leaves the world untouched. One **Undo** removes the stamp and restores the old rule. **New world** opens a separate copy with the specimen’s rule.
+
+Use **Select** to mark a rectangle, then **Zoo +** to save its cells at full precision with their rule. These captures appear in **Personal Zoo**, separate from the read-only catalog. Tap a capture to arm it for stamping, or choose **New world** or **Export JSON** below it. **Copy** followed by **Worlds → ☰ → New World from Clipboard** also starts a world from a selection.
+
+Expanded Lenia captures, clipboard selections, undo and timeline frames include every channel, even in **Solo**. Stamp into a world with the same family and channel count. If the counts differ, choose **New world** on the Zoo entry to open it separately.
+
+Classic worlds saved before the catalog was added keep their original settings with one ring, an exponential kernel, and Gaussian growth. Older Zoo captures labeled **Unknown settings** can still be stamped in a single-channel world. They have no recorded rule to export.
+
+### Catalog compatibility
+
+[Bert Chan’s catalog](https://github.com/Chakazul/Lenia/blob/adfc542939266de7f4bb7ebb552e8499701ee107/Python/animals.json) is included offline under the [MIT license](../python/src/heaton_life/lenia/data/LICENSE.md). All **530 Classic creatures** opened, exported to Chan JSON, and reopened with the same cells and rule. The 614 rows in the source file also include 66 headings and 18 examples the Classic reader skips (2 SmoothLife and 16 Conway).
+
+| Kernel | Growth | Creatures | Example |
+|---|---|---:|---|
+| Polynomial | Polynomial | 523 | Orbium (`O2u`) |
+| Exponential | Gaussian | 5 | Parorbium (`O4dp`) |
+| Step | Step | 2 | Discutium (`~S2p`) |
+
+Of these creatures, 402 use multiple rings. Python, .NET, and the Unity Editor reproduced the starting cells exactly. At generation 1 for all 530 creatures and generation 10 for 13 of them, every cell was within 0.000001 of Chan’s CPU reference. Long runs can diverge.
+
+The Pixel 10 and the iPhone and iPad simulators passed the same checks. Physical iPhone and iPad testing remains open. See the [test results and remaining limits](audits/lenia-catalog-1g.md).
+
+The [live editing checks](audits/lenia-experiments.md) also covered all 530 creatures. Both fields and every numeric rule value survived a Python → .NET → Unity → Python exchange exactly. The edited Orbium example matched Chan’s CPU calculation at generations 150, 151, and 200.
+
+The [Classic exchange format](../spec/lenia-catalog.md) describes one two-dimensional field and one kernel. [Expanded Lenia](#expanded-lenia) also opens individual [two-dimensional network records](../spec/lenia-expanded.md) with a shared base radius and growth function. The first kernel sets the time step. Asymptotic and Flow are separate families.
+
+The [Expanded Lenia reference checks](audits/lenia-expanded.md) covered **357 individual records** from Chan’s `found` files, separate from the Classic catalog. All 357 opened and round-tripped through JSON. Python, .NET and Unity matched all 369 tested fields after evolution within a per-cell tolerance of 10⁻⁶.
 
 ## Planets
 
@@ -124,7 +311,7 @@ The Settings page holds, from the top:
 - **Topology** — What lies past the edges, for Life-like, Generations, Larger than Life, Rule Table, and Wireworld: **Walls**, **Torus** (wrap around), **Klein** bottle, **Cross**-surface, or **Sphere** (square worlds), and for a torus or Klein bottle a shift along one pair of edges. **Apply** keeps the cells.
 - **Size** — Tap to change the world's **Width** and **Height**; one of the nine **Anchor** squares says where the old world sits in the new one. **Change Size** applies it.
 - **Reseed** (a fresh random start with the same rule) and **Defaults** (the family's defaults, keeping the size and topology).
-- **Export RLE** or **Export PNG ×4** (see [Exporting Patterns](#exporting-patterns)), and the family's parameter sliders.
+- **Export JSON** (Classic Lenia), **Export RLE**, or **Export PNG ×4** (see [Exporting Patterns](#exporting-patterns)), and the family's parameter sliders.
 
 The **☰** menu on the canvas holds whole-world actions and settings, each where it applies: **Rule lab — decode this rule** (MergeLife), **Track history** (Life-like), **Open as unbounded world**, **Pattern info**, **Show grid lines**, **Bold grid lines**, **Show crosshair**, **Invert colors**, **Show cell icons**, **Full screen**, **Select all cells**, the **Origin** row (**Set**, **Restore**, **Center**), **Paste mode**, **Paste point**, the paste rule, **Random fill**, **Step**, **Step base**, **Auto fit**, **Stop if dead**, **Set generation…**, the **Timeline** row, the **Undo memory**, **Timeline memory**, and **Timeline frames** steppers, **Reset to start position**, **Set start position = current state**, **Clear all cells**, **Fill all cells with current ink**, and **Save snapshot (PNG)**. These are explained in the sections below.
 
@@ -168,7 +355,7 @@ To erase, paint with the family's blank: the dead swatch, the lowest value, or *
 ### Select, Paste, Zoo, Undo
 
 - **Select** — Drag out a rectangle; drag its corners and edges (the handles) to resize it. Then **Copy**, **Cut**, **Fill**, **Clear**, **Zoo +** (save it to the zoo), **Shrink** (to the live cells inside), **Fit** (zoom to it), or **Deselect**. A second row turns (**CW**, **CCW**) and mirrors (**Flip H**, **Flip V**) the selection's cells, clears everything **Outside** it, fills it with a **Random** soup (Life-like, Generations, Larger than Life), or pastes the clipboard exactly into it (**Paste In**). **Advance** runs the selection alone one step, and **Advance Out** everything outside it. Copy also puts the pattern's RLE text on the clipboard for the families whose cells are states.
-- **Paste** — Arms a translucent ghost of the pattern. Tap to stamp it, as often as you like; drag to move the view. The paste row sets the **paste mode** (**Or**, **Copy**, **Xor**, or **And**, where the family offers them) and the **paste point** (which cell of the pattern you hold: **Middle** or a corner), turns and flips the pattern, and has **Cancel**. If Heaton Life's own clipboard is empty, Paste reads RLE text from the system clipboard — so a pattern copied from LifeWiki in your browser pastes right in. Patterns never cross families (a message explains a refusal); they may cross rules within a family, and the ghost turns amber with a ⚠ note naming the pattern's rule. **Use Its Rule** beside the note switches the world to that rule.
+- **Paste** — Arms a translucent ghost of the pattern. Tap to stamp it as often as you like. Drag to move the view. Use the paste row to set the mode (**Or**, **Copy**, **Xor**, or **And**, where available), hold the pattern by its **Middle** or a corner, turn it, flip it, or **Cancel**. You can paste RLE text copied from LifeWiki or a single Chan JSON creature in a Classic world. Patterns stay within their family. An amber ghost warns of different or unknown settings. Life-like and MergeLife offer **Use Its Rule**. Lenia uses the [paste rule choice](#stamp-and-save-creatures) in the world menu. Unknown settings always keep the current rule.
 - **Zoo** — The family's pattern library: built-ins (Life's spaceships, oscillators, still lifes, methuselahs, and Gosper gun; HighLife's replicator; Wireworld's clock and diode) plus your saved selections, marked "yours". Patterns from other rules are listed under **Other rules — may not survive here**. Tap a card to arm it for pasting; **×** deletes your own.
 - **Undo** and **Redo** — Step back and forward through everything you've done: strokes, stamps, clears, rule and setting changes, resets, selections, and runs (Play to Pause is one step). How far back you can go is set by **Undo memory** in the ☰ menu (128 MB unless you change it).
 
@@ -199,6 +386,8 @@ Heaton Life reads the pattern formats used across the Life community (for exampl
 
 | Format | File endings | Opens as |
 |---|---|---|
+| [Lenia experiment](#save-and-resume-a-live-experiment) | `.hlenia`, `.hlenia.gz` | A Classic, Asymptotic, or Flow world with both its current field and reset point |
+| [Classic Lenia](#classic-lenia-creatures) | `.json`, `.json.gz` | One Classic or Expanded Lenia creature, or a Classic collection to browse |
 | RLE | `.rle`, `.txt` | A world of its rule's family: Life-like, Generations, Larger than Life, Rule Table, or Wireworld |
 | Macrocell | `.mc`, `.mc.gz` | An unbounded world |
 | Plaintext | `.cells` | Life-like |
@@ -216,12 +405,17 @@ The ways in:
 3. **MENU > New World from Clipboard**: copy a pattern's text — a LifeWiki code block, a forum post — or a selection in Heaton Life, and it becomes a world of its own.
 4. **Paste inside a world**: copy a pattern's RLE text, then use the edit bar's **Paste** tool in a matching world to stamp it wherever you like.
 
-A very large pattern asks whether to open in HashLife or as a grid world; one too large for any grid can open only in HashLife. A file's name, author, and comments stay with its world: **Pattern info** in the ☰ menu shows them.
+**Classic Lenia.** Use **Import** in the app if your system doesn’t offer to open a JSON file in Heaton Life. For copied JSON, use **Worlds → ☰ → New World from Clipboard**. A single Classic or Expanded Lenia creature opens directly. A Classic collection lets you pick one. The reader accepts up to 4 MiB of uncompressed JSON and 4,096 rows, including headings. If a creature needs more room, the app asks before opening a larger world, subject to device limits.
+
+A very large Life pattern may offer a choice of HashLife or a grid world. Only HashLife can open patterns too large for a grid. Check **Pattern info** in the ☰ menu for any details saved with a pattern, such as its name, author, and comments.
 
 ## Exporting Patterns
 
+- **Classic Lenia** — In **Creatures**, **Export selected** saves the original creature and **Export matches** saves the entire filtered list. In a world, **Export JSON** saves the current cells and rule. A standard Classic export keeps the original rectangle while all activity fits inside it, then uses the full grid. Expanded Lenia exports all channels at full grid size. Both round cells to eight bits. Use [Save experiment…](#save-and-resume-a-live-experiment) for full precision. On the save screen, choose where to keep the file. **Copy JSON** puts one creature or the current world on the clipboard.
 - **Export RLE** (in the world's settings) writes a Life-like, Generations, Larger than Life, Rule Table, Wireworld, or Cyclic world's live cells as a pattern file; **Export RLE** and **Export .mc** (Macrocell, with its timeline) do the same in an unbounded world. After saving, your device's file picker offers to save a copy wherever you like — on Android, that is the way to get a file out of the app.
 - **Export PNG ×4** (MergeLife) saves the world's lattice as a PNG at four times its size, which can be imported again as a world. It goes to the Snapshots folder.
+
+**Sharing a creature or resuming a world?** Chan JSON rounds cells to 8 bits and starts a new world at generation zero. Keep the world in your library to resume with full precision, its generation, and its reset point. A selection copied in the app keeps its exact values internally. The system clipboard receives 8-bit JSON when possible. If a step size can’t be represented exactly as 1/T or the JSON exceeds 4 MiB, keep the native world or Zoo capture.
 
 ## Snapshots
 

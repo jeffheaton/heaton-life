@@ -24,7 +24,7 @@ A pattern is `(family, width, height, cells, rule)`:
 | ltl | byte 0..S−1 ([ltl.md](ltl.md), Larger than Life) | 0 (dead) | 0 (dead) |
 | ruletable ([ruletable.md](ruletable.md)) | byte 0..S−1 | 0 | 0 |
 | mergelife | RGB byte triple | — (opaque only) | (0, 0, 0) black |
-| lenia (each variant its own family) | float64 [0,1] | 0.0 | 0.0 |
+| lenia (each variant its own family) | float64, Classic [0,1], Flow ≥ 0, Asymptotic finite | 0.0 | 0.0 |
 | gray-scott | (u, v) float64 pair | — (opaque only) | (1.0, 0.0) substrate |
 
   Elementary, boids, and fractals have no patterns (a space-time diagram, a
@@ -137,8 +137,14 @@ header's rule is followed by the world's suffix in canonical form, `x = 30, y = 
 B3/S23:T30,20` for a 30 × 20 torus, and the body is unchanged; without one, no suffix is
 written.
 
-MergeLife, Lenia, and Gray-Scott patterns are **not RLE-representable**; they
-travel as raw cell payloads (the catalog/zoo container format, app-level).
+MergeLife, Lenia, and Gray-Scott patterns travel as raw cell payloads in the
+app's native containers. [Chan's catalog](lenia-catalog.md) has a separate
+8-bit encoding for Lenia starts. It cannot preserve an arbitrary float64 world.
+New Lenia captures carry the complete rule, including θ for Flow. Each variant
+remains its own family. A mismatch within that family is a warning when
+pasting. Choose to keep the current rule or [adopt the captured rule](lenia-experiments.md)
+as part of the stamp. Opening the capture as a new world uses its own rule.
+A legacy capture without a rule can only keep the destination rule when stamped.
 
 ## RLE in the unbounded universe
 

@@ -11,7 +11,7 @@ from typing import Literal, get_type_hints
 
 from heaton_life.core.params import Params
 
-Kind = Literal["int", "float", "str", "bool", "choice"]
+Kind = Literal["int", "float", "str", "bool", "choice", "function", "weights", "precise"]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -40,11 +40,17 @@ def field_specs(params_cls: type[Params]) -> list[FieldSpec]:
     specs: list[FieldSpec] = []
     for f in dataclasses.fields(params_cls):
         meta = f.metadata
+        if meta.get("hidden"):
+            continue
         hint = hints.get(f.name, str)
         choices = tuple(str(c) for c in meta.get("choices", ()))
         kind: Kind
         if choices:
-            kind = "choice"
+            kind = "function" if hint is int else "choice"
+        elif meta.get("role") == "weights":
+            kind = "weights"
+        elif meta.get("role") in ("interval", "exact"):
+            kind = "precise"
         elif hint is bool:
             kind = "bool"
         elif hint is int:
