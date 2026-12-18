@@ -23,7 +23,7 @@ The **worlds library** shows a card for each saved world. Choose a card to conti
 <img src="manual/mobile-library.jpg" alt="The worlds library on an iPhone" width="360">
 
 - **+ New world** — Opens the picker (next section).
-- **Import** — Choose a [pattern file](#importing-patterns), a [Lenia creature or Classic collection](#classic-lenia-creatures), a [Lenia experiment](#save-and-resume-a-live-experiment), or a [planet checkpoint](#planets) to open as a new world.
+- **Import** — Choose a [file type](#importing-patterns), **Open any file** to let Heaton Life identify it, or **From clipboard** to make a world from a copied pattern.
 - **☰** — Open **New World from Clipboard**, **Evolve MergeLife**, this **Heaton Life Manual**, or **About**. About includes the app and library build details, **Privacy Policy**, and **Planet data credits**.
 
 Use **★** to mark a favorite. Choose **…** to rename or duplicate a world, or to export a planet checkpoint. Choose **×** and then **Delete** to remove a world permanently. To delete several worlds, check **Don't ask again for 10 minutes** before choosing **Delete**. Each **×** then deletes a world immediately until the 10 minutes are up or you quit the app. Choosing **Keep** leaves confirmations on.
@@ -183,7 +183,7 @@ Try **Orbium virtualis** with ID `chan-5eee3cb8e158551d` (T = 320). Pause at gen
 
 - **Reset to start position** restores the chosen cells and generation under the current rule. Even if you changed the radius, the original seeded blobs keep their shape.
 - **Reseed** generates fresh cells and sets a new starting point. **Reopen original** opens a separate world from the built-in Classic catalog when the source is known.
-- **Save experiment…** writes a portable [`.hlenia` file](../spec/lenia-experiments.md). Use **Import** to resume in a new world. Python, .NET and the PyQt playground read the same file. It keeps the full rule, seed, source details when available, current and reset cells at full precision, and both generation counters. The undo stack and timeline stay in the running app.
+- **Save experiment…** writes a portable [`.hlenia` file](../spec/lenia-experiments.md). Use **Worlds → Import → Lenia experiments** to resume in a new world. Python, .NET and the PyQt playground read the same file. It keeps the full rule, seed, source details when available, current and reset cells at full precision, and both generation counters. The undo stack and timeline stay in the running app.
 - Use **Export JSON** for a Classic creature that other Lenia tools can read. It rounds cells to eight bits and opens at generation zero.
 
 ### Measure behavior and compare runs
@@ -330,7 +330,7 @@ If ground crews lose contact, gray satellites keep moving overhead. Without repl
 
 Use **Rewind** to revisit an earlier point. To try again from the opening conditions, use **☰ → Reset world…**. A dated Earth returns to its original date. You can revisit earlier runs under **Journal → Saved histories**.
 
-To continue elsewhere, return to **Worlds** and choose **… → Export current checkpoint…** on the planet's card. Save the JSON file with your device’s file picker. On the other device, choose **Import** on Worlds to create a separate world. A checkpoint recreates the current run from its starting conditions and actions. Other saved histories and local Journal snapshots stay on the original device.
+To continue elsewhere, return to **Worlds** and choose **… → Export current checkpoint…** on the planet's card. Save the JSON file with your device’s file picker. On the other device, choose **Worlds → Import → Planets** and select the checkpoint to create a separate world. A checkpoint recreates the current run from its starting conditions and actions. Other saved histories and local Journal snapshots stay on the original device.
 
 A long history can take time to reopen. The loading screen shows the planet’s age as it replays. You can cancel while it runs. If **Earlier save restored** appears, check the age before continuing. The app opened the most recent checkpoint it could read. Later changes may be missing.
 
@@ -430,7 +430,13 @@ The plane also runs History and Super rules (type one into the Rule field and th
 
 ## Importing Patterns
 
-Heaton Life reads the pattern formats used across the Life community (for example, patterns downloaded from LifeWiki), recognizing each by its content, and opens each as a world of the right family:
+On **Worlds**, choose **Import**. Each tile shows what opens and which file endings to look for. If you're unsure, choose **Open any file**. For patterns to try, follow the links under **Where to find patterns** to [LifeWiki](https://conwaylife.com/wiki), [Golly patterns](https://github.com/GollyGang/supplemental-patterns), or [Bert Chan's Lenia collection](https://github.com/Chakazul/Lenia/blob/adfc542939266de7f4bb7ebb552e8499701ee107/Python/animals.json).
+
+**Patterns create new worlds.** Importing a pattern again creates another copy. To continue a saved world, choose its card on **Worlds**. For a ZIP or Classic Lenia collection, only the pattern or creature you choose becomes a world.
+
+**Lenia experiments** also opens saved searches (`.hsearch`) and training courses (`.hcourse`) in their own tools. Choose **Create as world** for a search result or **Open fitted start as world** for a trained course when you want an editable world.
+
+Heaton Life recognizes patterns by their contents. A [planet checkpoint](#planets) and a Lenia creature both use JSON, so either can appear in the file picker.
 
 | Format | File endings | Opens as |
 |---|---|---|
@@ -448,12 +454,12 @@ Heaton Life reads the pattern formats used across the Life community (for exampl
 
 The ways in:
 
-1. **Import** on the library screen opens your device's file picker — the **Files** app on iPhone and iPad, the system document picker on Android — so a pattern you downloaded in your browser is one tap away. (Android shows every file, because pattern files have no registered file type; picking something that isn't a pattern simply reports an error.)
+1. **Worlds → Import** — Tap a file tile to open Files on iPhone or iPad, or the system picker on Android. Android may show extra files because many pattern formats have no registered file type.
 2. **Share to Heaton Life** (iPhone and iPad): from the Files app, Safari, or Mail, share an `.rle`, `.txt`, `.mc`, `.cells`, `.lif`, `.life`, `.mcl`, `.rule`, or `.png` file and choose **Heaton Life** — it opens as a new world.
 3. **MENU > New World from Clipboard**: copy a pattern's text — a LifeWiki code block, a forum post — or a selection in Heaton Life, and it becomes a world of its own.
 4. **Paste inside a world**: copy a pattern's RLE text, then use the edit bar's **Paste** tool in a matching world to stamp it wherever you like.
 
-**Classic Lenia.** Use **Import** in the app if your system doesn’t offer to open a JSON file in Heaton Life. For copied JSON, use **Worlds → ☰ → New World from Clipboard**. A single Classic or Expanded Lenia creature opens directly. A Classic collection lets you pick one. The reader accepts up to 4 MiB of uncompressed JSON and 4,096 rows, including headings. If a creature needs more room, the app asks before opening a larger world, subject to device limits.
+**Classic Lenia.** Use **Worlds → Import → Lenia creatures** if your system doesn’t offer to open a JSON file in Heaton Life. For copied JSON, use **Worlds → ☰ → New World from Clipboard**. A single Classic or Expanded Lenia creature opens directly. A Classic collection lets you pick one. The reader accepts up to 4 MiB of uncompressed JSON and 4,096 rows, including headings. If a creature needs more room, the app asks before opening a larger world, subject to device limits.
 
 A very large Life pattern may offer a choice of HashLife or a grid world. Only HashLife can open patterns too large for a grid. Check **Pattern info** in the ☰ menu for any details saved with a pattern, such as its name, author, and comments.
 
