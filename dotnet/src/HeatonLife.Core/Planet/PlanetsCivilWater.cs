@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>One civil diversion's observed flow, measured as a share of local water access on equal-area land cells.</summary>
-    public readonly struct PlanetsCivilWaterTransfer
+    public readonly partial struct PlanetsCivilWaterTransfer
     {
         public long Year { get; }
         public long FirstNeedYear { get; }
@@ -61,7 +61,7 @@ namespace HeatonLife.Planet
         private const double CivilWaterEdgeFraction = .25, MinimumWaterFlow = 1e-12;
 
         // Physical works are at fixed coordinates. A new settlement on a vacated parcel must arrange its own transfer.
-        private sealed class CivilDiversion
+        private sealed partial class CivilDiversion
         {
             internal readonly PlanetsSettlement From, To;
             internal readonly int Source, Target;

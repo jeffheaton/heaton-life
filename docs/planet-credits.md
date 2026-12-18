@@ -9,9 +9,9 @@ Each world opens on a dated surface with a living ecosystem. The planet clock sh
 | World | Geological date | Planet clock | Mean surface temperature at opening | Exposed land on the simulation grid |
 | --- | --- | --- | --- | --- |
 | Snowball Earth | Marinoan glaciation, 640 million years ago | 3.90 billion years | −13.1 °C | 17.9% |
-| Earth 1 · Pangaea | Early Triassic, 250 million years ago | 4.29 billion years | 28.5 °C | 29.8% |
-| Earth 2 · Age of Dinosaurs | Late Jurassic, 150 million years ago | 4.39 billion years | 24.5 °C | 32.4% |
-| Earth 3 · Early Modern Geography | Early Miocene, 20 million years ago | 4.52 billion years | 24.1 °C | 31.8% |
+| Pangaea | Early Triassic, 250 million years ago | 4.29 billion years | 28.5 °C | 29.8% |
+| Age of Dinosaurs | Late Jurassic, 150 million years ago | 4.39 billion years | 24.5 °C | 32.4% |
+| Early Modern Geography | Early Miocene, 20 million years ago | 4.52 billion years | 24.1 °C | 31.8% |
 | Modern Earth · 2026 | 2026 | 4.54 billion years | 14.8 °C | 29.4% |
 
 **Snowball Earth.** Ice stretches into the tropics during the late Cryogenian. Look for bacteria, archaea, algae and grazing protists sheltering in the ocean. The opening represents one possible distribution of glacial refuges. Fossils from the late Marinoan include algae in marine deposits in what is now South China. The model starts about five million years before the end of the glaciation and evolves freely from there. [Marine refuges during the Marinoan](https://doi.org/10.1038/s41467-023-37172-x)

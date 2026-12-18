@@ -87,6 +87,7 @@ namespace HeatonLife.Planet
                 }
                 societies.CurrentLevel = Math.Max(societies.CurrentLevel, site.CurrentLevel);
             }
+            societies.ResolveGridLosses(when);
         }
 
         internal int InterruptServices(PlanetsDisasterReport report)
@@ -113,6 +114,7 @@ namespace HeatonLife.Planet
                 {
                     double latitude = Math.Abs((2.0 * (site.Region / Sectors) + 1) / (RegionCount / Sectors) - 1);
                     double damage = .05 * Math.Max(0, latitude - (.80 - .15 * report.Setting));
+                    damage = site.Industry.SpendGridParts(damage);
                     site.Industry.TripStormGrid(site.CurrentLevel, damage, report.Year);
                     if (!site.FarmCrewUnavailable(report.Year))
                         societies.Report(report.Year, site, site.Industry.ObservedStormLevel(),
@@ -122,6 +124,7 @@ namespace HeatonLife.Planet
                 }
                 societies.CurrentLevel = Math.Max(societies.CurrentLevel, site.CurrentLevel);
             }
+            societies.ResolveGridLosses(report.Year);
             report.Outages.ObserveLinks(this, report.Year);
             return affected.Count;
         }
@@ -170,6 +173,7 @@ namespace HeatonLife.Planet
 
                 var pairs = new List<(PlanetsSettlement First, PlanetsSettlement Second)>();
                 var reservations = new List<PlanetsIndustry.CivilianTerminalReserve>();
+                var funded = new List<PlanetsSettlement>();
                 try
                 {
                     foreach (var site in societies.Settlements)
@@ -179,13 +183,21 @@ namespace HeatonLife.Planet
                         var peer = societies.SiteInRegion(site, outage.PreviousPeer);
                         if (peer == null || !demand.ContainsKey(peer) || outages.OriginalSite(peer)?.PreviousPeer != site.Region) continue;
                         pairs.Add((site, peer));
+                        int before = reservations.Count;
                         PlanetsIndustry.ReserveDistrictTerminals(site.Industry, peer.Industry, light, reservations);
+                        if (reservations.Count > before)
+                        {
+                            funded.Add(site);
+                            funded.Add(peer);
+                        }
                     }
 
                     foreach (var site in societies.Settlements)
                         if (demand.TryGetValue(site, out double next))
                             site.Industry.MakeCivilianContacts(Math.Max(.002, 2 * next), light);
                     TradeCivilianContacts(demand, shift);
+                    foreach (var site in funded)
+                        SeekRemoteContacts(societies, site, demand[site], year, demand, shift);
                     shift.MeasureStock(demand);
                 }
                 finally
@@ -201,6 +213,21 @@ namespace HeatonLife.Planet
                     societies.CurrentLevel = 0;
                     foreach (var site in societies.Settlements)
                     {
+                        if (site.Industry.GridRepairWork > 0 && outages.OriginalSite(site) != null &&
+                            !site.FarmCrewUnavailable(year) && RegionInhabitants(site) > 0 &&
+                            societies.HasSatelliteService(site.CivilizationId))
+                        {
+                            // Only after paying for local services. A repair completed now
+                            // can restart at the next annual power check.
+                            foreach (var (source, distance) in OrbitalSources(societies, site, 1, false))
+                            {
+                                if (demand.ContainsKey(source) && source.Industry.SendGridCrew(site.Industry, distance))
+                                {
+                                    societies.RecordSatelliteUse(year, "repair", source, site);
+                                    break;
+                                }
+                            }
+                        }
                         if (site.Industry.TracksStormLevel && !site.FarmCrewUnavailable(year))
                             societies.Report(year, site, site.Industry.ObservedStormLevel(),
                                 "Crews checked local electricity and exchanged messages where both terminals worked.");
@@ -305,6 +332,22 @@ namespace HeatonLife.Planet
             ore -= .25 * work;
         }
 
+        // A working district can dispatch one outside shift per damaged grid.
+        // Bill the traveling crew, parts and haul in the donor's population units.
+        internal bool SendGridCrew(PlanetsIndustry target, int distance)
+        {
+            if (PowerConsumed <= 0 || PacketsReceived <= 0 || Population <= 0 || target.Population <= 0) return false;
+            double scale = target.Population / Population;
+            double work = Math.Min(.005, target.GridRepairWork) * scale;
+            work = Math.Min(work, Math.Min(AvailableFittingLabor, 4 * AvailableShopOre));
+            work = Math.Min(work, freight / distance);
+            if (work <= 0 || !PayDesignWork(work, .25 * work)) return false;
+            freight = Math.Max(0, freight - distance * work);
+            target.GridRepairWork -= work / scale;
+            if (target.GridRepairWork <= 1e-12) target.GridRepairWork = 0;
+            return true;
+        }
+
         // Operating a small local load uses the surviving plant and an annual paid crew.
         // A working terminal needs a second paid crew and an operating partner.
         internal void OperateCivilianPower(PlanetsSettlement site, double previousLoad, double light, bool inhabited, long year = -1)
@@ -325,7 +368,7 @@ namespace HeatonLife.Planet
 
         internal void ClearCivilianNetworkShift(long year)
         {
-            serviceBudget = null;
+            ClearServiceBudget();
             messageShiftYear = year;
             ElectronicReadings = ComputerOperations = PacketsReceived = PacketsSent = 0;
             LastPacketPeer = -1;

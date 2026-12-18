@@ -38,6 +38,9 @@ namespace HeatonLife.Tests
                     Assert.Equal(session.OpeningYear, c.AdministrationSinceYear);
                     Assert.Equal((1, 9, 0), (c.AdministrationNumber, c.AdministrationPeak, c.PreviousPeak));
                     Assert.Null(c.PreviousEndYear);
+                    Assert.Equal(session.OpeningYear, c.UrbanSinceYear);
+                    Assert.Equal((1, 9, 0), (c.UrbanPeriodNumber, c.UrbanPeak, c.PreviousUrbanPeak));
+                    Assert.Null(c.PreviousUrbanEndYear);
                 });
                 Assert.Equal(row.GetProperty("levels").EnumerateArray().Select(z => z.GetInt32()),
                     snapshot.CivilizationLevels.Select(c => c.CurrentLevel));
@@ -81,7 +84,8 @@ namespace HeatonLife.Tests
             culture.Remove(0);
             Assert.Equal(0, town.KnowledgeLevel);
             PlanetsCivilizationLevels Expected(int level, long? activeSince = null) =>
-                new(1, 9, level, level, activeSince, previousEnd: 1_000_003, administrationNumber: 1, previousPeak: 9);
+                new(1, 9, level, level, activeSince, previousEnd: 1_000_003, administrationNumber: 1, previousPeak: 9,
+                    previousUrbanEnd: 2, urbanPeriodNumber: 1, previousUrbanPeak: 9);
             Assert.Equal(Expected(1, 1),
                 Assert.Single(culture.ObserveLevels(new[] { new PlanetsSettlementSnapshot(colony, 1, 1_000_003) })));
             Assert.Equal(Expected(0),
@@ -109,6 +113,8 @@ namespace HeatonLife.Tests
                 PlanetsCivilizationLevels Observe(long year) =>
                     Assert.Single(culture.ObserveLevels(sites.Select(s => new PlanetsSettlementSnapshot(s, 1, year)).ToArray()));
                 PlanetsCivilizationLevels row = default;
+                var urban = file.RootElement.GetProperty("urban_periods");
+                int reading = 0;
                 foreach (var data in file.RootElement.GetProperty("changes").EnumerateArray())
                 {
                     long year = data[0].GetInt64();
@@ -118,18 +124,44 @@ namespace HeatonLife.Tests
                         Observe(year); // A partial view must not commit a midyear collapse.
                     }
                     row = Observe(year);
+                    // Year 2 replaces the only active town without a year-long gap.
+                    Assert.Equal(row.CurrentLevel > 0 ? 1L : (long?)null, row.ActiveSinceYear);
                     Assert.Equal(data[2].GetInt32(), row.AdministrationNumber);
                     Assert.Equal(data[3].Deserialize<long?>(), row.AdministrationSinceYear);
                     Assert.Equal(data[4].GetInt32(), row.AdministrationPeak);
                     Assert.Equal(data[5].Deserialize<long?>(), row.PreviousEndYear);
                     Assert.Equal(data[6].GetInt32(), row.PreviousPeak);
+                    var cities = urban[reading++];
+                    Assert.Equal(year, cities[0].GetInt64());
+                    Assert.Equal(cities[1].GetInt32(), row.UrbanPeriodNumber);
+                    Assert.Equal(cities[2].Deserialize<long?>(), row.UrbanSinceYear);
+                    Assert.Equal(cities[3].GetInt32(), row.UrbanPeak);
+                    Assert.Equal(cities[4].Deserialize<long?>(), row.PreviousUrbanEndYear);
+                    Assert.Equal(cities[5].GetInt32(), row.PreviousUrbanPeak);
                 }
+                Assert.Equal(urban.GetArrayLength(), reading);
                 culture.Remove(1);
                 culture.Remove(0);
                 Assert.Equal(row, Assert.Single(culture.ObserveLevels(System.Array.Empty<PlanetsSettlementSnapshot>())));
                 Assert.Equal(9, row.PeakLevel);
                 Assert.Single(culture.Civilizations);
             }
+        }
+
+        [Fact]
+        public void TransientCityDoesNotSplitOrRaiseTheGovernmentPeak()
+        {
+            var culture = new PlanetsSocieties(1);
+            var town = culture.Add(0, 0, 1, "Birds");
+            culture.Report(1, town, 3, "Farm");
+            culture.Report(2, town, 4, "Trial city");
+            culture.Report(2, town, 3, "Lost funding");
+            var row = Assert.Single(culture.ObserveLevels(new[] { new PlanetsSettlementSnapshot(town, 1, 2) }));
+            Assert.Equal(1, row.AdministrationNumber);
+            Assert.Equal(1, row.AdministrationSinceYear);
+            Assert.Equal(3, row.AdministrationPeak);
+            Assert.Equal(4, row.PeakLevel);
+            Assert.Equal(0, row.UrbanPeriodNumber);
         }
 
         [Fact]

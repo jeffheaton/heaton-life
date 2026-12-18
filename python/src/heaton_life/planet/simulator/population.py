@@ -11,6 +11,7 @@ from heaton_life.core import detmath
 
 from ..demography import GROUPS
 from ..summation import ordered_sum
+from .food_types import shore_grazer_id
 
 _GENERATION_YEARS = dict(zip(GROUPS[6:], (1, 4, 3, 9, 4, 12), strict=True))
 
@@ -156,7 +157,7 @@ class PlanetsDemography:
             return body.animal.species_id
         if body.population is web.grazers:
             return web.grazer_species_id
-        return 4_000_000 + body.population.births
+        return shore_grazer_id(body.population)
 
     def update(self, web, year, shock=False):
         if web.societies is None:
@@ -263,14 +264,15 @@ class PlanetsDemography:
         scale = row.scale[i] if isinstance(row.scale, np.ndarray) else row.scale
         return self._species_biomass(pop, row, i) * scale
 
-    def _move_biomass(self, pop, row, region, delta):
-        """Move this species while preserving the habitat's demographic capacity and its peers."""
+    def _move_biomass(self, pop, row, region, delta, *, founding):
+        """Adjust local shares. Ordinary relief moves preserve existing plot capacities."""
         before = pop.stock[region]
         after = before + delta
         original = self._species_biomass(pop, row, region)
-        if not isinstance(row.scale, np.ndarray):
-            row.scale = np.full(len(pop.stock), row.scale, dtype=float)
-        capacity = original * row.scale[region]
+        if not founding:
+            if not isinstance(row.scale, np.ndarray):
+                row.scale = np.full(len(pop.stock), row.scale, dtype=float)
+            capacity = original * row.scale[region]
         for other in self.cohorts[pop]:
             if other.share is not None:
                 biomass = before * other.share[region] + (delta if other is row else 0.0)
@@ -278,22 +280,29 @@ class PlanetsDemography:
             other.previous[region] = after
         pop.stock[region] = after
         remaining = original + delta
-        if remaining > 0:
+        if not founding and remaining > 0:
             row.scale[region] = capacity / remaining
 
-    def move_settled_residents(self, web, source, target, people):
-        """Relocate whole residents and their own food and biomass between established settlements."""
+    def move_settled_residents(self, web, source, target, people, *, founding=False):
+        """Relocate whole residents with their own food, biomass and teaching staff."""
         origin, departing = self.settlement_cohort(web, source)
         destination, arriving = self.settlement_cohort(web, target)
         i, j = source.region, target.region
         fraction = people / int(departing.counts[i])
         biomass = self._species_biomass(origin, departing, i) * fraction
-        site_mass = source.stock * fraction
+        site_mass = biomass if founding else source.stock * fraction
         food_from, food_to = source.household_food, target.household_food
         food = food_from * site_mass
         to_stock = target.stock
-        self._move_biomass(origin, departing, i, -biomass)
-        self._move_biomass(destination, arriving, j, biomass)
+        self._move_biomass(origin, departing, i, -biomass, founding=founding)
+        self._move_biomass(destination, arriving, j, biomass, founding=founding)
+        if founding and isinstance(departing.scale, np.ndarray):
+            # Preserve local capacity and bring the travelers' share from home.
+            arriving.scale[j] = (
+                (to_stock * arriving.scale[j] + biomass * departing.scale[i]) / (to_stock + biomass)
+                if to_stock > 0
+                else departing.scale[i]
+            )
         departing.counts[i] -= people
         arriving.counts[j] += people
         helpers, apprentices = source.trained_helpers * fraction, source.apprentices * fraction

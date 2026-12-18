@@ -528,9 +528,13 @@ def main() -> None:
         write_planets_demographics,
         write_planets_disaster_settings,
         write_planets_megadrought,
+        write_planets_orbits,
         write_planets_population_census,
+        write_planets_satellite_coordination,
         write_planets_seed_dispersal,
         write_planets_settlement_migration,
+        write_planets_sheltered_prey,
+        write_planets_shore_industry,
         write_planets_snowball_climate,
         write_planets_solar_storm,
         write_planets_surface_light,
@@ -545,6 +549,8 @@ def main() -> None:
     write_planets_water_delivery(VECTOR_ROOT)
     write_planets_seed_dispersal(VECTOR_ROOT)
     write_planets_demographics(VECTOR_ROOT)
+    write_planets_orbits(VECTOR_ROOT)
+    write_planets_satellite_coordination(VECTOR_ROOT)
     write_planets_population_census(VECTOR_ROOT)
     write_planets_climate_case(VECTOR_ROOT)
     write_planets_snowball_climate(VECTOR_ROOT)
@@ -560,6 +566,8 @@ def main() -> None:
     write_planets_crossings(VECTOR_ROOT)
     write_planets_territory(VECTOR_ROOT)
     write_planets_settlement_migration(VECTOR_ROOT)
+    write_planets_sheltered_prey(VECTOR_ROOT)
+    write_planets_shore_industry(VECTOR_ROOT)
 
     # -- lifelike ------------------------------------------------------------------
     pattern, _ = rle_decode(GLIDER_RLE)

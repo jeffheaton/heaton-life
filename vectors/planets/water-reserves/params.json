@@ -39,14 +39,14 @@
     {
       "capacity_years": 0,
       "year100_populations": [
-        1920659,
-        6251365,
-        7568404
+        1875076,
+        5615629,
+        7504822
       ],
       "final_populations": [
-        268760,
-        1699164,
-        6485950
+        259591,
+        1596421,
+        6471289
       ],
       "reserve_empty_year": null,
       "first_delivery_from_5793": 118
@@ -54,14 +54,14 @@
     {
       "capacity_years": 3,
       "year100_populations": [
-        2527734,
-        11367946,
-        7568404
+        2518054,
+        10228391,
+        7504822
       ],
       "final_populations": [
-        635958,
-        5631337,
-        7312294
+        616083,
+        5299474,
+        7295302
       ],
       "reserve_empty_year": 104,
       "first_delivery_from_5793": 118

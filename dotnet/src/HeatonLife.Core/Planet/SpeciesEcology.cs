@@ -5,7 +5,7 @@ using System.Linq;
 namespace HeatonLife.Planet
 {
     /// <summary>Measured residents in a region who belong to a civilization other than its governing society.</summary>
-    public sealed class SurveyedCivicPopulation
+    public sealed partial class SurveyedCivicPopulation
     {
         public int region, society;
         public long individuals;
@@ -13,7 +13,7 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>A representative species in a regional opening. The stock selects an existing material reservoir.</summary>
-    public sealed class SpeciesTemplate
+    public sealed partial class SpeciesTemplate
     {
         public string name = "", group = "", stock = "", habit = "any";
         public double weight = 1;

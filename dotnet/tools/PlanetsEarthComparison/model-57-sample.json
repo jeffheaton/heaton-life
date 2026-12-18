@@ -1,0 +1,35 @@
+{
+  "description": "Solar Earth at 4.54 billion years using the model 57 starter. Histories include the ten-check species measure and dated network service.",
+  "model": "planets-coastal/57",
+  "continuity": true,
+  "sample": [
+    {
+      "seed": 20053,
+      "arm": "fixed",
+      "qualified_groups": [],
+      "closures": 0,
+      "history_sha256": "bda1dedfba9e9c2842f0c97b7553129c4750a11f5e78493809d7e793311784b7"
+    },
+    {
+      "seed": 20053,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [],
+      "closures": 0,
+      "history_sha256": "bda1dedfba9e9c2842f0c97b7553129c4750a11f5e78493809d7e793311784b7"
+    },
+    {
+      "seed": 20005,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [
+        "Amphibians",
+        "Birds",
+        "Mammals",
+        "Reptiles"
+      ],
+      "closures": 0,
+      "history_sha256": "ff7122cfc89fa1748da8ed2d94e0499111efb7dabe172e029ed119bd8ca6acb3"
+    }
+  ]
+}

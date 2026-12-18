@@ -111,7 +111,7 @@ namespace HeatonLife.Planet
             int i = target.Region;
             double sample = Math.Min(.01 * target.Stock, .10 * Math.Max(0, crop.Stock[i] - viableStock));
             if (sample < .10 * pupils) return false;
-            crop.Stock[i] -= sample;
+            crop.Harvest(i, sample);
             double seed = Math.Min(.5 * sample, Math.Max(0, .4 * target.Stock - target.Nursery));
             double harvest = sample - seed;
             target.Nursery += seed;

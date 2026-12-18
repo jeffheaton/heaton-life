@@ -42,6 +42,55 @@ namespace HeatonLife.Tests
         }
 
         [Fact]
+        public void MigrationAndIndependentTownsMatchTheSharedMap()
+        {
+            string path = Path.Combine(TestPaths.VectorRoot(), "planets", "civilization-clock", "params.json");
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            var data = doc.RootElement;
+            var world = PlanetsSession.Create(data.GetProperty("starter").GetString()!,
+                data.GetProperty("seed").GetInt32());
+            int species = data.GetProperty("species").GetInt32();
+            foreach (var step in data.GetProperty("range").EnumerateArray())
+            {
+                world.AdvanceTo(step.GetProperty("year").GetInt64());
+                var land = world.InspectRegions().Where(r => r.DepthKm <= 0).ToArray();
+                Assert.Equal(step.GetProperty("occupied").EnumerateArray().Select(r => r.GetInt32()),
+                    land.Where(r => r.Populations.Any(p => p.SpeciesId == species && p.Individuals > 0))
+                        .Select(r => r.Region));
+                var towns = land.SelectMany(r => r.Settlements).Where(t =>
+                    t.SpeciesId == species && t.Inhabitants > 0 && t.CurrentLevel > 0);
+                Assert.Equal(step.GetProperty("towns").EnumerateArray()
+                        .Select(t => (t[0].GetInt32(), t[1].GetInt32(), t[2].GetInt32())),
+                    towns.Select(t => (t.Region, t.CivilizationId, t.CurrentLevel)));
+            }
+        }
+
+        private static void CheckPackets(PlanetsSession session, int species)
+        {
+            var web = session.World.FoodWeb!;
+            // Check the actual endpoints, even if the original farming settlement is offline.
+            void CheckMessage(PlanetsSettlement sender, PlanetsSettlement receiver)
+            {
+                var port = sender.Industry;
+                Assert.Equal(session.AgeYears, port.LastMessageYear);
+                Assert.True(port.PowerConsumed > 0 && port.ComputerOperations > 0);
+                Assert.True(port.PacketsSent > 0 && port.PacketsReceived > 0);
+                Assert.Equal(receiver.Region, port.LastPacketPeer);
+                Assert.True(port.SentPacketValue > 0);
+                Assert.Equal(port.SentPacketValue, receiver.Industry.LastPacketValue);
+            }
+            foreach (var (from, to) in web.WorkingDigitalPairs())
+            {
+                var origin = web.Societies!.Settlements.Single(t => t.Region == from && t.SpeciesId == species);
+                var peer = web.Societies.SiteInRegion(origin, to);
+                Assert.NotNull(peer);
+                Assert.NotSame(origin, peer);
+                CheckMessage(origin, peer);
+                CheckMessage(peer, origin);
+            }
+        }
+
+        [Fact]
         public void ShortWorkshopsMatchTheSharedHistoryEvenWhenSkipped()
         {
             string path = Path.Combine(TestPaths.VectorRoot(), "planets", "civilization-clock", "params.json");
@@ -55,6 +104,8 @@ namespace HeatonLife.Tests
             int species = data.GetProperty("species").GetInt32();
             int region = data.GetProperty("region").GetInt32();
             long first = data.GetProperty("first_online").GetInt64();
+            long outage = data.GetProperty("first_outage").GetInt64();
+            long recovery = data.GetProperty("first_recovery").GetInt64();
             int exchanges = 0;
             foreach (var step in data.GetProperty("steps").EnumerateArray())
             {
@@ -65,6 +116,16 @@ namespace HeatonLife.Tests
                 Assert.Equal(step.GetProperty("knowledge").GetInt32(), view.KnowledgeLevel);
                 Assert.Equal(step.GetProperty("peak").GetInt32(), view.PeakLevel);
                 Assert.Equal(step.GetProperty("people").GetInt64(), view.IntelligentPopulation);
+                var local = view.Settlements.Single(t => t.Region == region && t.SpeciesId == species);
+                var rates = step.GetProperty("local");
+                Assert.Equal(rates.GetProperty("residents").GetInt64(), local.Inhabitants);
+                Assert.Equal(rates.GetProperty("capacity").GetInt64(), local.CarryingCapacity);
+                Assert.Equal(rates.GetProperty("births").GetDouble(), local.BirthsPerThousand, 12);
+                Assert.Equal(rates.GetProperty("deaths").GetDouble(), local.DeathsPerThousand, 12);
+                Assert.Equal(rates.GetProperty("reserve").GetDouble(), local.PlanetaryReadiness, 12);
+                Assert.Equal(rates.GetProperty("ready").GetBoolean(), local.PlanetaryLinkReady);
+                Assert.Equal(rates.GetProperty("coordinated_links").GetInt32(), local.CoordinatedLinks);
+                Assert.Equal(rates.GetProperty("coordinated_reach").GetInt32(), local.CoordinatedReach);
                 var web = session.World.FoodWeb!;
                 var pairs = step.GetProperty("pairs");
                 Assert.Equal(pairs.GetArrayLength(), view.WorkingDigitalLinks);
@@ -96,25 +157,14 @@ namespace HeatonLife.Tests
                         Assert.True(site.ProductiveHarvests >= 2);
                     }
                 }
-                if (session.AgeYears >= first && session.AgeYears <= first + 164)
+                bool online = (session.AgeYears >= first && session.AgeYears < outage) || session.AgeYears >= recovery;
+                Assert.Equal(online, pairs.GetArrayLength() > 0);
+                if (online)
                 {
-                    // Do not count a retained display level as a new message.
-                    var peer = web.Societies.SiteInRegion(home, home.Industry.LastPacketPeer);
-                    Assert.NotNull(peer);
-                    Assert.NotSame(home, peer);
-                    void CheckMessage(PlanetsSettlement sender, PlanetsSettlement receiver)
-                    {
-                        var port = sender.Industry;
-                        Assert.Equal(session.AgeYears, port.LastMessageYear);
-                        Assert.True(port.PowerConsumed > 0 && port.ComputerOperations > 0);
-                        Assert.True(port.PacketsSent > 0 && port.PacketsReceived > 0);
-                        Assert.Equal(receiver.Region, port.LastPacketPeer);
-                        Assert.True(port.SentPacketValue > 0);
-                        Assert.Equal(port.SentPacketValue, receiver.Industry.LastPacketValue);
-                    }
-                    CheckMessage(home, peer);
-                    CheckMessage(peer, home);
-                    if (exchanges < 11) Assert.Equal(first + exchanges, session.AgeYears);
+                    CheckPackets(session, species);
+                    if (exchanges < 2) Assert.Equal(first + exchanges, session.AgeYears);
+                    else if (exchanges == 3) Assert.Equal(outage - 1, session.AgeYears);
+                    else if (exchanges >= 4 && exchanges < 22) Assert.Equal(recovery + exchanges - 4, session.AgeYears);
                     exchanges++;
                 }
                 var granary = step.GetProperty("granary");
@@ -172,9 +222,10 @@ namespace HeatonLife.Tests
                 }
             }
 
-            Assert.Equal(14, exchanges); // Opening through year 10, then years 23, 100 and 164.
-            Assert.Equal(9, session.Snapshot().PeakLevel);
-            Assert.Equal(0, session.Snapshot().WorkingDigitalLinks);
+            Assert.True(exchanges >= 31); // Opening, 18 consecutive years of recovery and later maintenance.
+            Assert.Contains(data.GetProperty("steps").EnumerateArray(), step => step.GetProperty("year").GetInt64() == outage - 1);
+            Assert.Equal(10, session.Snapshot().PeakLevel);
+            Assert.Equal(1, session.Snapshot().WorkingDigitalLinks);
             var jump = Create();
             jump.AdvanceTo(session.AgeYears);
             Assert.Equal(session.World.BiosphereHistory, jump.World.BiosphereHistory);
@@ -224,6 +275,72 @@ namespace HeatonLife.Tests
                     Assert.InRange(Math.Abs(target - actual), 0, Math.Max(absolute, relative * Math.Abs(target)));
                 }
             }
+        }
+
+        [Fact]
+        public void SharedShoreKilnSuppliesSubmergedGenerators()
+        {
+            string path = Path.Combine(TestPaths.VectorRoot(), "planets", "shore-industry", "params.json");
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            var shore = doc.RootElement;
+            Assert.Equal(PlanetsSession.Model, shore.GetProperty("spec_version").GetString());
+            var session = PlanetsSession.Create(shore.GetProperty("starter").GetString()!,
+                shore.GetProperty("seed").GetInt32());
+            int civilization = shore.GetProperty("civilization").GetInt32();
+            int species = shore.GetProperty("species").GetInt32();
+            int region = shore.GetProperty("region").GetInt32();
+            foreach (var step in shore.GetProperty("steps").EnumerateArray())
+            {
+                session.AdvanceTo(step.GetProperty("year").GetInt64());
+                var view = session.Snapshot();
+                var town = session.World.FoodWeb!.Societies!.Settlements.Single(t =>
+                    t.CivilizationId == civilization && t.Region == region);
+                Assert.Equal(species, town.SpeciesId);
+                Assert.Equal(step.GetProperty("colonies").EnumerateArray().Select(t =>
+                    (t[0].GetInt32(), t[1].GetInt32(), t[2].GetInt32(), t[3].GetInt64())),
+                    view.Settlements.Where(t => t.SpeciesId == species && t.FoundedByMigrants)
+                        .Select(t => (t.Region, t.CivilizationId, t.CurrentLevel, t.Inhabitants)));
+                Assert.Equal(step.GetProperty("level").GetInt32(), town.CurrentLevel);
+                Assert.Equal(step.GetProperty("peak").GetInt32(), town.PeakLevel);
+                Assert.Equal(step.GetProperty("world_level").GetInt32(), view.CurrentLevel);
+                Assert.Equal(step.GetProperty("world_peak").GetInt32(), view.PeakLevel);
+                var kiln = town.Industry.Metalworking!;
+                var ledger = town.Industry.ElectricalMaterials!;
+                Assert.Equal(shore.GetProperty("shore_region").GetInt32(), kiln.ShoreRegion);
+                var first = step.GetProperty("first_firing");
+                Assert.Equal(first.ValueKind == JsonValueKind.Null ? null : first.GetInt64(), kiln.FirstFiringYear);
+                Assert.Equal(step.GetProperty("first_generator").GetInt64(), ledger.FirstGeneratorYear);
+                Assert.Equal(step.GetProperty("freight").GetDouble(), kiln.ShoreFreightUsed);
+                Assert.Equal(step.GetProperty("fuel_gathered").GetDouble(), kiln.FuelGathered);
+                Assert.Equal(step.GetProperty("fuel_burned").GetDouble(), kiln.FuelBurned);
+                Assert.Equal(step.GetProperty("fired").GetDouble(), kiln.FiredCeramic);
+                Assert.Equal(step.GetProperty("stock").GetDouble(), kiln.InsulatorMass);
+                Assert.Equal(step.GetProperty("used").GetDouble(), ledger.InsulationMass);
+                Assert.Equal(step.GetProperty("unfilled").GetDouble(), ledger.UnfilledInsulator);
+                Assert.Equal(step.GetProperty("bought").GetDouble(), ledger.InsulatorBought);
+                Assert.Equal(step.GetProperty("sold").GetDouble(), ledger.InsulatorSold);
+                if (town.PeakLevel < 8)
+                {
+                    Assert.Equal(0, ledger.InsulatorBought);
+                    Assert.Equal(0, ledger.InsulatorSold);
+                }
+                var smelt = step.GetProperty("first_smelt");
+                Assert.Equal(smelt.ValueKind == JsonValueKind.Null ? null : smelt.GetInt64(), kiln.FirstSmeltYear);
+                Assert.Equal(step.GetProperty("smelted").GetDouble(), kiln.SmeltedMetal);
+                Assert.Equal(step.GetProperty("recycled").GetDouble(), kiln.RecycledMetal);
+                Assert.Equal(step.GetProperty("conductors").GetDouble(), kiln.ConductorMass);
+                Assert.Equal(step.GetProperty("operations").GetInt32(), town.Industry.ComputerOperations);
+                var pairs = step.GetProperty("pairs");
+                Assert.Equal(pairs.GetArrayLength(), view.WorkingDigitalLinks);
+                Assert.Equal(pairs.EnumerateArray().Select(pair => (pair[0].GetInt32(), pair[1].GetInt32())),
+                    session.World.FoodWeb.WorkingDigitalPairs());
+                CheckPackets(session, species);
+                Assert.Equal(step.GetProperty("power").GetDouble(), town.Industry.PowerGenerated);
+            }
+            var expeditions = session.World.FoodWeb!.Societies!.Migrations.Where(m => m.SpeciesId == species && m.IsFounding);
+            Assert.Equal(shore.GetProperty("expeditions").EnumerateArray().Select(m =>
+                (m[0].GetInt64(), m[1].GetInt32(), m[2].GetInt32(), m[3].GetInt64(), m[4].GetInt64(), m[5].GetInt64())),
+                expeditions.Select(m => (m.Year, m.FromRegion, m.ToRegion, m.TargetBefore, m.Individuals, m.TargetAfter)));
         }
     }
 }

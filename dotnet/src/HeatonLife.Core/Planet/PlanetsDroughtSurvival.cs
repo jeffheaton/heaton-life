@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>One settlement's annual emergency food and water balance, measured after deliveries.</summary>
-    public readonly struct PlanetsDroughtSurvival
+    public readonly partial struct PlanetsDroughtSurvival
     {
         public long Year { get; }
         public int Region { get; }
@@ -164,6 +164,7 @@ namespace HeatonLife.Planet
             }
             if (lostResidents)
             {
+                societies.ResolveGridLosses(year);
                 UpdatePopulationCounts(shock: true);
                 societies.CurrentLevel = 0;
                 foreach (var site in societies.Settlements) societies.CurrentLevel = Math.Max(societies.CurrentLevel, site.CurrentLevel);

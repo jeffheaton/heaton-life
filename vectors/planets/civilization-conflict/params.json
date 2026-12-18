@@ -15,9 +15,9 @@
       ],
       "events": [],
       "populations": [
-        3334522,
-        78111295,
-        7621426
+        3330824,
+        76481133,
+        7562876
       ],
       "nuclear_disasters": 0,
       "clock_stops": [],
@@ -35,9 +35,9 @@
       ],
       "events": [],
       "populations": [
-        510456,
-        20528581,
-        6456176
+        476066,
+        19425971,
+        6497499
       ],
       "nuclear_disasters": 0,
       "clock_stops": [],
@@ -65,28 +65,28 @@
           "year": 4,
           "phase": "clash",
           "reason": "persistent_claim",
-          "first_deaths": 1699,
-          "second_deaths": 6797
+          "first_deaths": 1683,
+          "second_deaths": 6733
         },
         {
           "year": 7,
           "phase": "ceasefire",
           "reason": "negotiated",
-          "first_deaths": 4395,
-          "second_deaths": 17582
+          "first_deaths": 4362,
+          "second_deaths": 17448
         },
         {
           "year": 10,
           "phase": "peace",
           "reason": "truce_held",
-          "first_deaths": 4395,
-          "second_deaths": 17582
+          "first_deaths": 4362,
+          "second_deaths": 17448
         }
       ],
       "populations": [
-        331442,
-        28490778,
-        6456176
+        296384,
+        26976805,
+        6497499
       ],
       "nuclear_disasters": 0,
       "clock_stops": [],
@@ -114,63 +114,63 @@
           "year": 4,
           "phase": "clash",
           "reason": "persistent_claim",
-          "first_deaths": 1699,
-          "second_deaths": 6797
+          "first_deaths": 1683,
+          "second_deaths": 6733
         },
         {
           "year": 7,
           "phase": "war",
           "reason": "failed_talks",
-          "first_deaths": 8713,
-          "second_deaths": 34854
+          "first_deaths": 8640,
+          "second_deaths": 34559
         },
         {
           "year": 8,
           "phase": "war_year",
           "reason": "continuing_claim",
-          "first_deaths": 12455,
-          "second_deaths": 49820
+          "first_deaths": 12341,
+          "second_deaths": 49362
         },
         {
           "year": 9,
           "phase": "war_year",
           "reason": "continuing_claim",
-          "first_deaths": 15713,
-          "second_deaths": 62854
+          "first_deaths": 15559,
+          "second_deaths": 62233
         },
         {
           "year": 10,
           "phase": "war_year",
           "reason": "continuing_claim",
-          "first_deaths": 18566,
-          "second_deaths": 74264
+          "first_deaths": 18372,
+          "second_deaths": 73483
         },
         {
           "year": 11,
           "phase": "war_year",
           "reason": "continuing_claim",
-          "first_deaths": 21077,
-          "second_deaths": 84307
+          "first_deaths": 20844,
+          "second_deaths": 83371
         },
         {
           "year": 12,
           "phase": "ceasefire",
           "reason": "provisions_exhausted",
-          "first_deaths": 21077,
-          "second_deaths": 84307
+          "first_deaths": 20844,
+          "second_deaths": 83371
         },
         {
           "year": 15,
           "phase": "peace",
           "reason": "truce_held",
-          "first_deaths": 21077,
-          "second_deaths": 84307
+          "first_deaths": 20844,
+          "second_deaths": 83371
         }
       ],
       "populations": [
-        395318,
-        25543682,
-        6456176
+        368965,
+        24180694,
+        6497499
       ],
       "nuclear_disasters": 0,
       "clock_stops": [
@@ -206,56 +206,56 @@
           "year": 4,
           "phase": "clash",
           "reason": "persistent_claim",
-          "first_deaths": 1699,
-          "second_deaths": 6797
+          "first_deaths": 1683,
+          "second_deaths": 6733
         },
         {
           "year": 7,
           "phase": "war",
           "reason": "failed_talks",
-          "first_deaths": 8713,
-          "second_deaths": 34854
+          "first_deaths": 8640,
+          "second_deaths": 34559
         },
         {
           "year": 8,
           "phase": "war_year",
           "reason": "continuing_claim",
-          "first_deaths": 12455,
-          "second_deaths": 49820
+          "first_deaths": 12341,
+          "second_deaths": 49362
         },
         {
           "year": 9,
           "phase": "war_year",
           "reason": "continuing_claim",
-          "first_deaths": 15713,
-          "second_deaths": 62854
+          "first_deaths": 15559,
+          "second_deaths": 62233
         },
         {
           "year": 10,
           "phase": "nuclear",
           "reason": "prolonged_war",
-          "first_deaths": 18566,
-          "second_deaths": 74264
+          "first_deaths": 18372,
+          "second_deaths": 73483
         },
         {
           "year": 10,
           "phase": "ceasefire",
           "reason": "nuclear_exhaustion",
-          "first_deaths": 18566,
-          "second_deaths": 74264
+          "first_deaths": 18372,
+          "second_deaths": 73483
         },
         {
           "year": 11,
           "phase": "peace",
           "reason": "capacity_lost",
-          "first_deaths": 18566,
-          "second_deaths": 74264
+          "first_deaths": 18372,
+          "second_deaths": 73483
         }
       ],
       "populations": [
-        196937,
-        22963165,
-        3179363
+        181990,
+        21658698,
+        3083060
       ],
       "nuclear_disasters": 1,
       "clock_stops": [

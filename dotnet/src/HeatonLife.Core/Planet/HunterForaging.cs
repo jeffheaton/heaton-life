@@ -61,7 +61,7 @@ namespace HeatonLife.Planet
             foraging.FocalRegion = region;
         }
 
-        private sealed class ForagingState
+        private sealed partial class ForagingState
         {
             public readonly double[] Demand, Allocation;
             public readonly HunterRoutes[] Routes;
@@ -77,7 +77,7 @@ namespace HeatonLife.Planet
             }
         }
 
-        private sealed class HunterRoutes
+        private sealed partial class HunterRoutes
         {
             // All arrays are reused. A home remembers at most the four edges of its grid region.
             public readonly int[] Direction, LastSuccess;

@@ -1,0 +1,605 @@
+{
+  "starter": "solar-earth",
+  "seed": 20005,
+  "spec_version": "planets-coastal/58",
+  "civilization": 3,
+  "species": 29,
+  "region": 566,
+  "shore_region": 565,
+  "expeditions": [
+    [
+      1248001400,
+      566,
+      518,
+      590068,
+      935106,
+      1525174
+    ],
+    [
+      1248012405,
+      566,
+      564,
+      0,
+      934733,
+      934733
+    ]
+  ],
+  "steps": [
+    {
+      "year": 1248012035,
+      "level": 6,
+      "peak": 6,
+      "world_level": 6,
+      "world_peak": 6,
+      "bought": 0.0,
+      "sold": 0.0,
+      "colonies": [
+        [
+          518,
+          3,
+          2,
+          4151004
+        ]
+      ],
+      "first_firing": null,
+      "first_smelt": null,
+      "smelted": 0.0,
+      "recycled": 0.0,
+      "conductors": 1.016176756308804e-09,
+      "operations": 0,
+      "pairs": [],
+      "first_generator": -1,
+      "freight": 8.637855747449118e-10,
+      "fuel_gathered": 3.481720316664106e-09,
+      "fuel_burned": 0.0,
+      "fired": 0.0,
+      "stock": 0.0,
+      "used": 0.0,
+      "unfilled": 3.4551422989796474e-10,
+      "power": 0.0
+    },
+    {
+      "year": 1248012129,
+      "level": 6,
+      "peak": 6,
+      "world_level": 6,
+      "world_peak": 6,
+      "bought": 0.0,
+      "sold": 0.0,
+      "colonies": [
+        [
+          518,
+          3,
+          2,
+          4173715
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": null,
+      "smelted": 0.0,
+      "recycled": 0.0,
+      "conductors": 1.133911742377054e-09,
+      "operations": 0,
+      "pairs": [],
+      "first_generator": -1,
+      "freight": 2.159343641927756e-09,
+      "fuel_gathered": 7.227566496273989e-09,
+      "fuel_burned": 2.172593477598402e-09,
+      "fired": 3.316936607020461e-10,
+      "stock": 3.316936607020461e-10,
+      "used": 0.0,
+      "unfilled": 5.385210189027316e-11,
+      "power": 0.0
+    },
+    {
+      "year": 1248012222,
+      "level": 6,
+      "peak": 6,
+      "world_level": 6,
+      "world_peak": 6,
+      "bought": 0.0,
+      "sold": 0.0,
+      "colonies": [
+        [
+          518,
+          3,
+          2,
+          4192641
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": null,
+      "smelted": 0.0,
+      "recycled": 0.0,
+      "conductors": 5.228253595553902e-10,
+      "operations": 0,
+      "pairs": [],
+      "first_generator": 1248012222,
+      "freight": 2.504169652804486e-09,
+      "fuel_gathered": 7.227566496273989e-09,
+      "fuel_burned": 2.899391390933436e-09,
+      "fired": 4.302153780953975e-10,
+      "stock": 9.852171739335138e-11,
+      "used": 3.3169366070204616e-10,
+      "unfilled": 0,
+      "power": 0.0
+    },
+    {
+      "year": 1248012314,
+      "level": 6,
+      "peak": 6,
+      "world_level": 6,
+      "world_peak": 6,
+      "bought": 0.0,
+      "sold": 0.0,
+      "colonies": [
+        [
+          518,
+          3,
+          2,
+          4208437
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": null,
+      "smelted": 0.0,
+      "recycled": 5.85317811633871e-11,
+      "conductors": 6.731579982052327e-10,
+      "operations": 0,
+      "pairs": [],
+      "first_generator": 1248012222,
+      "freight": 5.128767742326585e-09,
+      "fuel_gathered": 1.4987390987151456e-08,
+      "fuel_burned": 4.509918313872634e-09,
+      "fired": 6.708443749750252e-10,
+      "stock": 2.406289968796277e-10,
+      "used": 4.302153780953975e-10,
+      "unfilled": 1.5258535067502043e-10,
+      "power": 0.004349050060675349
+    },
+    {
+      "year": 1248012405,
+      "level": 7,
+      "peak": 7,
+      "world_level": 7,
+      "world_peak": 7,
+      "bought": 0.0,
+      "sold": 0.0,
+      "colonies": [
+        [
+          518,
+          3,
+          2,
+          4221652
+        ],
+        [
+          564,
+          3,
+          0,
+          934733
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 1.1655358304292298e-10,
+      "recycled": 1.2536490415615005e-10,
+      "conductors": 3.528212535232258e-10,
+      "operations": 0,
+      "pairs": [],
+      "first_generator": 1248012222,
+      "freight": 7.898947570234589e-09,
+      "fuel_gathered": 2.1092818570779865e-08,
+      "fuel_burned": 8.566126584755957e-09,
+      "fired": 9.792275082106584e-10,
+      "stock": 3.0838313323563325e-10,
+      "used": 6.708443749750252e-10,
+      "unfilled": 0,
+      "power": 0.0049658594327659615
+    },
+    {
+      "year": 1248012534,
+      "level": 8,
+      "peak": 8,
+      "world_level": 8,
+      "world_peak": 8,
+      "bought": 0.0,
+      "sold": 0.0,
+      "colonies": [
+        [
+          518,
+          3,
+          2,
+          4237139
+        ],
+        [
+          564,
+          3,
+          0,
+          889432
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 5.78961829689721e-10,
+      "recycled": 4.3929985783551904e-10,
+      "conductors": 7.394569077962129e-10,
+      "operations": 0,
+      "pairs": [],
+      "first_generator": 1248012222,
+      "freight": 1.5237067383117083e-08,
+      "fuel_gathered": 5.218236979085692e-08,
+      "fuel_burned": 2.0234183946227384e-08,
+      "fired": 1.571842332560777e-09,
+      "stock": 5.09973585693592e-10,
+      "used": 1.0618687468671851e-09,
+      "unfilled": 0,
+      "power": 0.007517093351446243
+    },
+    {
+      "year": 1248012569,
+      "level": 8,
+      "peak": 8,
+      "world_level": 8,
+      "world_peak": 8,
+      "bought": 0.0,
+      "sold": 0.0,
+      "colonies": [
+        [
+          518,
+          3,
+          2,
+          4240915
+        ],
+        [
+          564,
+          3,
+          0,
+          899324
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 2.5507511227890484e-09,
+      "recycled": 1.49541566324123e-09,
+      "conductors": 9.39772078618863e-10,
+      "operations": 3,
+      "pairs": [],
+      "first_generator": 1248012222,
+      "freight": 3.742904555761715e-08,
+      "fuel_gathered": 1.1452647671051805e-07,
+      "fuel_burned": 6.461812200798296e-08,
+      "fired": 3.162938181481897e-09,
+      "stock": 3.4852935887748383e-10,
+      "used": 2.8144088226044126e-09,
+      "unfilled": 0,
+      "power": 0.015146252649734999
+    },
+    {
+      "year": 1248012618,
+      "level": 8,
+      "peak": 8,
+      "world_level": 8,
+      "world_peak": 8,
+      "bought": 0.0,
+      "sold": 0.0,
+      "colonies": [
+        [
+          518,
+          3,
+          3,
+          4246405
+        ],
+        [
+          564,
+          3,
+          0,
+          925734
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 4.4304317196213694e-09,
+      "recycled": 3.549206454210459e-09,
+      "conductors": 8.522971200210219e-10,
+      "operations": 3,
+      "pairs": [],
+      "first_generator": 1248012222,
+      "freight": 5.8017006298140183e-08,
+      "fuel_gathered": 1.838829635900531e-07,
+      "fuel_burned": 1.1070882408572627e-07,
+      "fired": 5.151588585335815e-09,
+      "stock": 2.789560068051241e-10,
+      "used": 4.872632578530689e-09,
+      "unfilled": 0,
+      "power": 0.01649519330863925
+    },
+    {
+      "year": 1248012660,
+      "level": 8,
+      "peak": 8,
+      "world_level": 8,
+      "world_peak": 8,
+      "bought": 0.0,
+      "sold": 0.0,
+      "colonies": [
+        [
+          518,
+          3,
+          4,
+          4258874
+        ],
+        [
+          564,
+          4,
+          3,
+          965517
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 5.793681750204475e-09,
+      "recycled": 5.397800970508421e-09,
+      "conductors": 7.925299514890942e-10,
+      "operations": 3,
+      "pairs": [],
+      "first_generator": 1248012222,
+      "freight": 7.385015500471482e-08,
+      "fuel_gathered": 2.39485065777409e-07,
+      "fuel_burned": 1.4545255259361746e-07,
+      "fired": 6.851470295292137e-09,
+      "stock": 2.7419681141027853e-10,
+      "used": 6.5772734838818525e-09,
+      "unfilled": 0,
+      "power": 0.01622253260796165
+    },
+    {
+      "year": 1248012841,
+      "level": 8,
+      "peak": 8,
+      "world_level": 8,
+      "world_peak": 8,
+      "bought": 0.0,
+      "sold": 1.0455630996507133e-10,
+      "colonies": [
+        [
+          518,
+          3,
+          6,
+          4358899
+        ],
+        [
+          564,
+          4,
+          3,
+          1947390
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 1.09534303471929e-08,
+      "recycled": 1.2975786874554963e-08,
+      "conductors": 8.057902788624167e-10,
+      "operations": 3,
+      "pairs": [],
+      "first_generator": 1248012222,
+      "freight": 1.3812846488296223e-07,
+      "fuel_gathered": 4.462143918363526e-07,
+      "fuel_burned": 2.767100536611461e-07,
+      "fired": 1.3797525654070649e-08,
+      "stock": 3.1536781553915467e-10,
+      "used": 1.3377601528566409e-08,
+      "unfilled": 0,
+      "power": 0.01623387886879396
+    },
+    {
+      "year": 1248012842,
+      "level": 9,
+      "peak": 9,
+      "world_level": 9,
+      "world_peak": 9,
+      "bought": 0.0,
+      "sold": 1.2448208201347355e-10,
+      "colonies": [
+        [
+          518,
+          3,
+          9,
+          4359737
+        ],
+        [
+          564,
+          4,
+          3,
+          1953446
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 1.1255486851270143e-08,
+      "recycled": 1.3253986034239923e-08,
+      "conductors": 7.97638749868504e-10,
+      "operations": 6,
+      "pairs": [
+        [
+          518,
+          566
+        ]
+      ],
+      "first_generator": 1248012222,
+      "freight": 1.4122597053324924e-07,
+      "fuel_gathered": 4.5432873944660786e-07,
+      "fuel_burned": 2.8346248683229615e-07,
+      "fired": 1.4056838795706929e-08,
+      "stock": 2.6187319438983664e-10,
+      "used": 1.3670483519303607e-08,
+      "unfilled": 0,
+      "power": 0.020535443163868537
+    },
+    {
+      "year": 1248012843,
+      "level": 9,
+      "peak": 9,
+      "world_level": 9,
+      "world_peak": 9,
+      "bought": 0.0,
+      "sold": 1.4469288744446584e-10,
+      "colonies": [
+        [
+          518,
+          3,
+          9,
+          4360033
+        ],
+        [
+          564,
+          4,
+          3,
+          1959503
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 1.151504811582183e-08,
+      "recycled": 1.3538254196791762e-08,
+      "conductors": 6.166322965602792e-10,
+      "operations": 6,
+      "pairs": [
+        [
+          518,
+          566
+        ]
+      ],
+      "first_generator": 1248012222,
+      "freight": 1.440896530269987e-07,
+      "fuel_gathered": 4.6188434083826925e-07,
+      "fuel_burned": 2.896670683916542e-07,
+      "fired": 1.4337371174492566e-08,
+      "stock": 2.5764703024582147e-10,
+      "used": 1.393503125680227e-08,
+      "unfilled": 0,
+      "power": 0.021232770564655074
+    },
+    {
+      "year": 1248012940,
+      "level": 9,
+      "peak": 9,
+      "world_level": 9,
+      "world_peak": 9,
+      "bought": 0.0,
+      "sold": 7.332036760460154e-10,
+      "colonies": [
+        [
+          518,
+          3,
+          9,
+          4502212
+        ],
+        [
+          564,
+          4,
+          3,
+          2536047
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 1.3218160176287304e-08,
+      "recycled": 1.6655498961511226e-08,
+      "conductors": 8.468685884813408e-10,
+      "operations": 3,
+      "pairs": [
+        [
+          518,
+          566
+        ]
+      ],
+      "first_generator": 1248012222,
+      "freight": 1.6893901267614846e-07,
+      "fuel_gathered": 5.44408390955828e-07,
+      "fuel_burned": 3.400057708752112e-07,
+      "fired": 1.750004811602254e-08,
+      "stock": 2.805104436413036e-10,
+      "used": 1.6486333996335206e-08,
+      "unfilled": 0,
+      "power": 0.004848561850824421
+    },
+    {
+      "year": 1248012941,
+      "level": 7,
+      "peak": 9,
+      "world_level": 7,
+      "world_peak": 9,
+      "bought": 0.0,
+      "sold": 7.332036760460154e-10,
+      "colonies": [
+        [
+          518,
+          3,
+          7,
+          4503626
+        ],
+        [
+          564,
+          4,
+          3,
+          2541713
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 1.3218160176287304e-08,
+      "recycled": 1.6655498961511226e-08,
+      "conductors": 8.468685884813408e-10,
+      "operations": 0,
+      "pairs": [],
+      "first_generator": 1248012222,
+      "freight": 1.6893901267614846e-07,
+      "fuel_gathered": 5.44408390955828e-07,
+      "fuel_burned": 3.400057708752112e-07,
+      "fired": 1.750004811602254e-08,
+      "stock": 2.805104436413036e-10,
+      "used": 1.6486333996335206e-08,
+      "unfilled": 0,
+      "power": 0.0
+    },
+    {
+      "year": 1248174830,
+      "level": 2,
+      "peak": 9,
+      "world_level": 8,
+      "world_peak": 9,
+      "bought": 0.0,
+      "sold": 2.0599785214996464e-09,
+      "colonies": [
+        [
+          518,
+          3,
+          6,
+          4756901
+        ],
+        [
+          564,
+          4,
+          8,
+          521469665
+        ]
+      ],
+      "first_firing": 1248012129,
+      "first_smelt": 1248012405,
+      "smelted": 1.3942385078559644e-08,
+      "recycled": 1.9684963846156644e-08,
+      "conductors": 2.388836665517023e-10,
+      "operations": 0,
+      "pairs": [],
+      "first_generator": 1248012222,
+      "freight": 1.9709704063777475e-07,
+      "fuel_gathered": 6.458206205443225e-07,
+      "fuel_burned": 3.802083145469019e-07,
+      "fired": 2.1279624804541545e-08,
+      "stock": 1.1536336519452181e-14,
+      "used": 1.921963474670535e-08,
+      "unfilled": 0,
+      "power": 0
+    }
+  ]
+}

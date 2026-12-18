@@ -6,7 +6,7 @@ namespace HeatonLife.Planet
     public sealed partial class PlanetsFoodWeb
     {
         // A casualty leaves an observed local ceiling, shared by successive or overlapping injuries.
-        private sealed class RecoveringPlants
+        private sealed partial class RecoveringPlants
         {
             internal double Ceiling, AnchorStock, LastStock, Rate;
             internal long AnchorYear, LastYear;

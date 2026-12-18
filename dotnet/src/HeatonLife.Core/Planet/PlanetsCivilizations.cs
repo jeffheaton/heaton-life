@@ -7,7 +7,7 @@ using System.Numerics;
 namespace HeatonLife.Planet
 {
     /// <summary>Durable affiliation. The founding site is recorded once, even if the community moves or disappears.</summary>
-    public sealed class PlanetsCivilization
+    public sealed partial class PlanetsCivilization
     {
         public int Id { get; }
         public string Name { get; }
@@ -15,18 +15,22 @@ namespace HeatonLife.Planet
         public int FoundingRegion { get; }
         public long FoundedYear { get; }
 
-        internal PlanetsCivilization(int id, string name, PlanetsSettlement site, long year)
+        /// <summary>The sponsoring government when a distant colony became independent.</summary>
+        public int? ParentCivilizationId { get; }
+
+        internal PlanetsCivilization(int id, string name, PlanetsSettlement site, long year, int? parentId = null)
         {
             Id = id;
             Name = name;
             FounderSpeciesId = site.SpeciesId;
             FoundingRegion = site.Region;
             FoundedYear = year;
+            ParentCivilizationId = parentId;
         }
     }
 
     /// <summary>A count of residents who belong to one civilization, independent of the settlement's governor.</summary>
-    public readonly struct PlanetsCivilizationResidents
+    public readonly partial struct PlanetsCivilizationResidents
     {
         public int CivilizationId { get; }
         public string CivilizationName { get; }
@@ -39,6 +43,7 @@ namespace HeatonLife.Planet
     public sealed partial class PlanetsSettlement
     {
         internal PlanetsCivilization Civilization { get; set; } = null!;
+        internal bool DistantColony;
         public int CivilizationId => Civilization.Id;
         public string CivilizationName => Civilization.Name;
 
@@ -139,12 +144,37 @@ namespace HeatonLife.Planet
                 if (earliest != null) return earliest.Civilization;
             }
 
+            return RecordCivilization(site, year, surveyName);
+        }
+
+        private bool IsolatedColony(PlanetsSettlement site)
+        {
+            if (!site.DistantColony || !site.FoundedByMigrants || site.Stock <= 0 ||
+                site.LocalLevel < 3 || site.ManagedHarvest <= 0) return false;
+
+            bool Contact(int region)
+            {
+                var other = SiteInRegion(site, region);
+                return other != null && other.CivilizationId == site.CivilizationId &&
+                    other.Stock > 0 && other.CurrentLevel > 0;
+            }
+
+            foreach (int i in adjacentRegions![site.Region])
+                if (Contact(i)) return false;
+            foreach (var trade in site.Industry.Shipments())
+                if (Contact(trade.Peer)) return false;
+            return true;
+        }
+
+        private PlanetsCivilization RecordCivilization(PlanetsSettlement site, long year, string? surveyName,
+            int? parentId = null)
+        {
             string name = surveyName ?? (site.Group + " · region " + site.Region.ToString(CultureInfo.InvariantCulture));
             int id = civilizations.Count + 1;
             if (surveyName == null && civilizationNames.Contains(name))
                 name += " (#" + id.ToString(CultureInfo.InvariantCulture) + ")";
             civilizationNames.Add(name);
-            var civilization = new PlanetsCivilization(id, name, site, year);
+            var civilization = new PlanetsCivilization(id, name, site, year, parentId);
             civilizations.Add(civilization);
             histories.Add(new CivilizationHistory());
             if (surveyName != null) surveyedCivilizations.Add(surveyName, civilization);

@@ -377,6 +377,8 @@ class ImpactRules:
                 )
             self.societies.current_level = max(self.societies.current_level, site.current_level)
 
+        self.societies.resolve_grid_losses(when)
+
     def occupied_drought_sites(self, footprint):
         if self.societies is None:
             return []
@@ -463,4 +465,5 @@ class ImpactRules:
             if not pop.is_established(site.region):
                 culture.report(when, site, 0, cause)
                 culture.remove(k)
+        culture.resolve_grid_losses(when)
         culture.current_level = max((s.current_level for s in culture.settlements), default=0)

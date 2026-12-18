@@ -11,8 +11,40 @@ namespace HeatonLife.Planet
     {
         // A change to the rules, order, default parameters, or numerical meaning of a replay
         // needs a new model ID and an explicit decision on support for older replay recipes.
-        public const string Model = "planets-coastal/42";
-        internal const string OriginalModel = "planets-coastal/42-original-weathering";
+        public const string Model = "planets-coastal/58";
+        internal const string OriginalModel = "planets-coastal/58-original-weathering";
+        private const string BeforeGridRenewalModel = "planets-coastal/57";
+        private const string BeforeGridRenewalOriginalModel = "planets-coastal/57-original-weathering";
+        private const string BeforeSatelliteAidModel = "planets-coastal/56";
+        private const string BeforeSatelliteAidOriginalModel = "planets-coastal/56-original-weathering";
+        private const string BeforeOrbitModel = "planets-coastal/55";
+        private const string BeforeOrbitOriginalModel = "planets-coastal/55-original-weathering";
+        private const string BeforeRemoteSeatsModel = "planets-coastal/54";
+        private const string BeforeRemoteSeatsOriginalModel = "planets-coastal/54-original-weathering";
+        private const string BeforeShoreSmeltingModel = "planets-coastal/53";
+        private const string BeforeShoreSmeltingOriginalModel = "planets-coastal/53-original-weathering";
+        private const string BeforeWaterRoutesModel = "planets-coastal/52";
+        private const string BeforeWaterRoutesOriginalModel = "planets-coastal/52-original-weathering";
+        private const string BeforeShoreKilnsModel = "planets-coastal/51";
+        private const string BeforeShoreKilnsOriginalModel = "planets-coastal/51-original-weathering";
+        private const string BeforeForageBalanceModel = "planets-coastal/50";
+        private const string BeforeForageBalanceOriginalModel = "planets-coastal/50-original-weathering";
+        private const string BeforeLocalReplantingModel = "planets-coastal/49";
+        private const string BeforeLocalReplantingOriginalModel = "planets-coastal/49-original-weathering";
+        private const string BeforeFarmExpansionModel = "planets-coastal/48";
+        private const string BeforeFarmExpansionOriginalModel = "planets-coastal/48-original-weathering";
+        private const string BeforeCoordinationModel = "planets-coastal/47";
+        private const string BeforeCoordinationOriginalModel = "planets-coastal/47-original-weathering";
+        private const string BeforeDemographicsModel = "planets-coastal/46";
+        private const string BeforeDemographicsOriginalModel = "planets-coastal/46-original-weathering";
+        private const string BeforeSharedHarvestModel = "planets-coastal/45";
+        private const string BeforeSharedHarvestOriginalModel = "planets-coastal/45-original-weathering";
+        private const string BeforeForageModel = "planets-coastal/44";
+        private const string BeforeForageOriginalModel = "planets-coastal/44-original-weathering";
+        private const string BeforeRangeModel = "planets-coastal/43";
+        private const string BeforeRangeOriginalModel = "planets-coastal/43-original-weathering";
+        private const string BeforeColonizationModel = "planets-coastal/42";
+        private const string BeforeColonizationOriginalModel = "planets-coastal/42-original-weathering";
         private const string BeforeRenewalModel = "planets-coastal/41";
         private const string BeforeRenewalOriginalModel = "planets-coastal/41-original-weathering";
         private const string BeforeSuccessionModel = "planets-coastal/40";
@@ -421,6 +453,22 @@ namespace HeatonLife.Planet
                 recipe.ModelId == BeforeCivilizationClockModel || recipe.ModelId == BeforeCivilizationClockOriginalModel ||
                 recipe.ModelId == BeforeEducationModel || recipe.ModelId == BeforeEducationOriginalModel ||
                 recipe.ModelId == BeforeScientificExchangeModel || recipe.ModelId == BeforeScientificExchangeOriginalModel ||
+                recipe.ModelId == BeforeGridRenewalModel || recipe.ModelId == BeforeGridRenewalOriginalModel ||
+                recipe.ModelId == BeforeSatelliteAidModel || recipe.ModelId == BeforeSatelliteAidOriginalModel ||
+                recipe.ModelId == BeforeOrbitModel || recipe.ModelId == BeforeOrbitOriginalModel ||
+                recipe.ModelId == BeforeRemoteSeatsModel || recipe.ModelId == BeforeRemoteSeatsOriginalModel ||
+                recipe.ModelId == BeforeShoreSmeltingModel || recipe.ModelId == BeforeShoreSmeltingOriginalModel ||
+                recipe.ModelId == BeforeWaterRoutesModel || recipe.ModelId == BeforeWaterRoutesOriginalModel ||
+                recipe.ModelId == BeforeShoreKilnsModel || recipe.ModelId == BeforeShoreKilnsOriginalModel ||
+                recipe.ModelId == BeforeForageBalanceModel || recipe.ModelId == BeforeForageBalanceOriginalModel ||
+                recipe.ModelId == BeforeLocalReplantingModel || recipe.ModelId == BeforeLocalReplantingOriginalModel ||
+                recipe.ModelId == BeforeFarmExpansionModel || recipe.ModelId == BeforeFarmExpansionOriginalModel ||
+                recipe.ModelId == BeforeCoordinationModel || recipe.ModelId == BeforeCoordinationOriginalModel ||
+                recipe.ModelId == BeforeDemographicsModel || recipe.ModelId == BeforeDemographicsOriginalModel ||
+                recipe.ModelId == BeforeSharedHarvestModel || recipe.ModelId == BeforeSharedHarvestOriginalModel ||
+                recipe.ModelId == BeforeForageModel || recipe.ModelId == BeforeForageOriginalModel ||
+                recipe.ModelId == BeforeRangeModel || recipe.ModelId == BeforeRangeOriginalModel ||
+                recipe.ModelId == BeforeColonizationModel || recipe.ModelId == BeforeColonizationOriginalModel ||
                 recipe.ModelId == BeforeRenewalModel || recipe.ModelId == BeforeRenewalOriginalModel ||
                 recipe.ModelId == BeforeSuccessionModel || recipe.ModelId == BeforeSuccessionOriginalModel ||
                 recipe.ModelId == BeforeUpkeepModel || recipe.ModelId == BeforeUpkeepOriginalModel ||

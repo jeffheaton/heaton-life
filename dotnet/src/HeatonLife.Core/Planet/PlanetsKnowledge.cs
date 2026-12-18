@@ -28,27 +28,41 @@ namespace HeatonLife.Planet
         /// <summary>Best year-end operation of the most recently ended administration.</summary>
         public int PreviousPeak { get; }
 
+        /// <summary>First year of uninterrupted city activity, bounded by the opening survey.</summary>
+        public long? UrbanSinceYear { get; }
+        /// <summary>First year without an operating city after the last urban period.</summary>
+        public long? PreviousUrbanEndYear { get; }
+        /// <summary>Urban periods started, including the current one if active.</summary>
+        public int UrbanPeriodNumber { get; }
+        /// <summary>Highest year-end operation of the current urban period, zero if inactive.</summary>
+        public int UrbanPeak { get; }
+        /// <summary>Highest year-end operation of the last completed urban period.</summary>
+        public int PreviousUrbanPeak { get; }
+
         internal PlanetsCivilizationLevels(int id, int peak, int knowledge, int current, long? activeSince = null,
             long? administrationSince = null, long? previousEnd = null, int administrationNumber = 0,
-            int administrationPeak = 0, int previousPeak = 0)
+            int administrationPeak = 0, int previousPeak = 0, long? urbanSince = null,
+            long? previousUrbanEnd = null, int urbanPeriodNumber = 0, int urbanPeak = 0, int previousUrbanPeak = 0)
         {
             (CivilizationId, PeakLevel, KnowledgeLevel, CurrentLevel, ActiveSinceYear) =
                 (id, peak, knowledge, current, activeSince);
             (AdministrationSinceYear, PreviousEndYear, AdministrationNumber, AdministrationPeak, PreviousPeak) =
                 (administrationSince, previousEnd, administrationNumber, administrationPeak, previousPeak);
+            (UrbanSinceYear, PreviousUrbanEndYear, UrbanPeriodNumber, UrbanPeak, PreviousUrbanPeak) =
+                (urbanSince, previousUrbanEnd, urbanPeriodNumber, urbanPeak, previousUrbanPeak);
         }
     }
 
     public sealed partial class PlanetsSocieties
     {
-        private struct Administration
+        private partial struct OperatingPeriod
         {
             internal long? Since, PreviousEnd;
             internal int Number, Peak, PreviousPeak;
 
-            internal void Settle(long year, int level)
+            internal void Settle(long year, int level, int minimumLevel)
             {
-                if (level >= 3)
+                if (level >= minimumLevel)
                 {
                     if (!Since.HasValue)
                     {
@@ -68,16 +82,21 @@ namespace HeatonLife.Planet
         }
 
         // Count occupied levels so each change costs at most one pass over the tech ladder.
-        private sealed class CivilizationHistory
+        private sealed partial class CivilizationHistory
         {
             private readonly int[] counts = new int[11];
-            private Administration administration;
+            private OperatingPeriod administration, urban;
             private long year = -1;
             private int highest, peak;
             private long? activeSince;
 
             internal bool AdministrationChanged(long since) => (administration.Since ?? year) > since;
-            internal void Settle() => administration.Settle(year, highest);
+            internal void Settle()
+            {
+                if (highest == 0) activeSince = null;
+                administration.Settle(year, highest, 3);
+                urban.Settle(year, highest, 4);
+            }
 
             internal void Change(long at, int previous, int level)
             {
@@ -95,16 +114,18 @@ namespace HeatonLife.Planet
                 }
                 highest = Math.Max(highest, level);
                 while (highest > 0 && counts[highest] == 0) highest--;
-                if (highest == 0) activeSince = null;
                 peak = Math.Max(peak, level);
             }
 
             internal PlanetsCivilizationLevels Observe(int id, int knowledge, int current)
             {
                 var projected = administration;
-                projected.Settle(year, current);
+                projected.Settle(year, current, 3);
+                var cities = urban;
+                cities.Settle(year, current, 4);
                 return new PlanetsCivilizationLevels(id, peak, knowledge, current, current > 0 ? activeSince : null,
-                    projected.Since, projected.PreviousEnd, projected.Number, projected.Peak, projected.PreviousPeak);
+                    projected.Since, projected.PreviousEnd, projected.Number, projected.Peak, projected.PreviousPeak,
+                    cities.Since, cities.PreviousEnd, cities.Number, cities.Peak, cities.PreviousPeak);
             }
         }
 

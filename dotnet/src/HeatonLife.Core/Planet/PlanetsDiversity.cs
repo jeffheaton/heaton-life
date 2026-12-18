@@ -5,7 +5,7 @@ namespace HeatonLife.Planet
 {
     /// <summary>Compact, inherited body plans. Ecological work uses the numeric traits;
     /// the public group name describes the anatomy to observers.</summary>
-    public sealed class PlanetsAnimal
+    public sealed partial class PlanetsAnimal
     {
         public string Group { get; }
         public string Trait { get; }
@@ -86,7 +86,7 @@ namespace HeatonLife.Planet
         }
     }
 
-    public sealed class PlanetsDiversity
+    public sealed partial class PlanetsDiversity
     {
         private readonly PlanetsAnimal[] animals;
         public IReadOnlyList<PlanetsAnimal> Animals => animals;
@@ -265,6 +265,22 @@ namespace HeatonLife.Planet
             prey.Reproduction[region] = Math.Max(0, prey.Reproduction[region] - eaten);
         }
 
+        internal bool ProvisionedGrowers(PlanetsAnimal animal, int i, double stock, double budget)
+        {
+            if (societies == null || !animal.Population.Established[i]) return false;
+            var site = societies.At(animal.CultureSlot * RegionCount + i);
+            if (site == null || site.SpeciesId != animal.SpeciesId || site.CurrentLevel < 3 ||
+                site.ProductiveHarvests < 2 || ShortOfFood(site.HouseholdFood) ||
+                .91 * site.TrainedHelpers < .002 * stock || !CanCultivateSeed(site, stock)) return false;
+            double needs = stock * (animal.Upkeep + animal.AddedDevelopmentCost);
+            if (GrazingYield * site.ManagedHarvest - site.FieldTending < needs) return false;
+            double sun = initialFlux * (1 + brightening * (year / 1_000_000L)) * light[i];
+            double sunlight = Math.Min(1, sun * exposed[regionBand[i]]);
+            double capacity = .8 * Math.Min(site.Nursery, stock) * sunlight;
+            double cultivated = Math.Min(budget, capacity * Math.Min(1, 2 * diversity!.Moisture[i]));
+            return CropCoversNeeds(site, stock, cultivated, needs);
+        }
+
         private void FeedLandBody(ShoreFoodWeb shore, PlanetsDiversity land, PlanetsAnimal animal)
         {
             var pop = animal.Population;
@@ -301,6 +317,16 @@ namespace HeatonLife.Planet
                 if (habitat <= 0) { pop.Stock[i] = pop.LocalGrowth[i] = 0; continue; }
                 // Only exposed parts of each stock can be found; a scarce plant or grazer
                 // survives in root stores or crevices. No competing strategy can eat the same biomass.
+                double accessible = plants;
+                if (shore.Tended[i] && plants < founderStock && shore.Plants.Population.Established[i])
+                    accessible *= plants / founderStock;
+                if (plants > 0 && ProvisionedGrowers(animal, i, stock, shore.FieldBudget[i]))
+                {
+                    accessible = Math.Min(accessible, land.PlantProduction[i]);
+                    shore.ForageCeiling[i] = Math.Max(shore.ForageCeiling[i], plants);
+                }
+                double sheltered = plants - accessible;
+                plants = accessible;
                 double eatenPlant = GrazerIntake(.22 * plants, stock * plantRate, true);
                 double eatenPrey = GrazerIntake(.25 * prey, stock * preyRate, true);
                 double extraPlants = 0, extraPrey = 0;
@@ -342,6 +368,7 @@ namespace HeatonLife.Planet
                     DebitGroundPrey(forager, i, insectsEaten - secondary - late);
                 }
                 double tendedPlants = plantsAfterWildMeal - shore.Plants.Population.Stock[i];
+                shore.Plants.Population.Stock[i] += sheltered;
                 shore.Plants.Population.LocalGrowth[i] = Math.Max(0, shore.Plants.Population.LocalGrowth[i] - tendedPlants);
                 land.PlantProduction[i] = Math.Max(0, land.PlantProduction[i] - tendedPlants);
                 shore.Grazers.Population.LocalGrowth[i] = Math.Max(0, shore.Grazers.Population.LocalGrowth[i] -
@@ -448,7 +475,7 @@ namespace HeatonLife.Planet
             if (target.ParentSlot == -1)
             {
                 var grazers = shore.Grazers.Population;
-                return (new StructuralBrood(900_000 + grazers.Births, grazers, land.ShoreReproduction), default, default);
+                return (new StructuralBrood(ShoreGrazerId(grazers), grazers, land.ShoreReproduction), default, default);
             }
 
             bool fromWater = target.ParentSlot == -2;

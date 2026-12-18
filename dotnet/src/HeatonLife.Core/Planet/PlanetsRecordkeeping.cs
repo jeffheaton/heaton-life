@@ -4,9 +4,9 @@ namespace HeatonLife.Planet
 {
     /// <summary>Clerks record payroll stores in absolute biomass and supplier deliveries per resident.
     /// A new cohort can read a tally only if its predecessors trained a successor.</summary>
-    public sealed class PlanetsRecordkeeping
+    public sealed partial class PlanetsRecordkeeping
     {
-        private struct Tally
+        private partial struct Tally
         {
             public int Peer;
             public bool Food;

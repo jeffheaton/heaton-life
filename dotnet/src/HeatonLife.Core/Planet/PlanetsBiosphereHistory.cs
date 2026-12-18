@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>The planetary census of living biomass, species and intelligent individuals (spec/planets.md).</summary>
-    public readonly struct PlanetsBiosphereSample
+    public readonly partial struct PlanetsBiosphereSample
     {
         public long Year { get; }
         public double Biomass { get; }
@@ -38,11 +38,15 @@ namespace HeatonLife.Planet
         // bacteria and archaea. The corresponding surveyed stock in spec/planets.md is
         // already normalized across the entire grid, as are all other planetary stocks.
         private const double MicrobialCarbonMetricTonsPerStock = 77e9 / 0.026245996719751606;
-        private readonly List<PlanetsBiosphereSample> biosphereSamples = new List<PlanetsBiosphereSample>();
+        private readonly PlanetsBiosphereLog biosphereSamples = new();
 
         /// <summary>The opening, completed ecology updates, impacts and annual impact-winter losses.
         /// Multiple changes at the same age share one observation of the resulting state.</summary>
-        public IReadOnlyList<PlanetsBiosphereSample> BiosphereHistory { get; }
+        public IReadOnlyList<PlanetsBiosphereSample> BiosphereHistory => biosphereSamples;
+
+        /// <summary>Capture all observations for a display frame, including the current
+        /// partial year. Later clock changes leave this view unchanged (spec/planets.md).</summary>
+        public IReadOnlyList<PlanetsBiosphereSample> CaptureBiosphereHistory() => biosphereSamples.Capture();
 
         private bool transientCensus;
         private static readonly long[] SettlementCheckpoints = { 1, 10, 100, 1000 };
@@ -63,20 +67,21 @@ namespace HeatonLife.Planet
         /// reached, the site is one endpoint of a working link or null if every link is offline.</summary>
         public event Action<long, PlanetsSettlement?>? DigitalNetworkObserved;
 
-        private void ObserveDigitalNetwork(long year)
+        private void ObserveDigitalNetwork(long year, bool refreshSpaceflight = true)
         {
+            if (refreshSpaceflight) FoodWeb?.Societies?.RefreshSatellites(year);
             if (DigitalNetworkObserved != null && FoodWeb?.Societies?.PeakLevel >= 9)
                 DigitalNetworkObserved(year, FoodWeb.FirstWorkingDigitalSite());
         }
 
-        private PlanetsBiosphereSample RecordBiosphere(long year)
+        private PlanetsBiosphereSample RecordBiosphere(long year, bool observeNetwork = true, bool transient = false)
         {
-            ObserveDigitalNetwork(year);
+            if (observeNetwork) ObserveDigitalNetwork(year, refreshSpaceflight: !transient);
             transientCensus = false;
             var sample = CensusBasalLife(year);
             int last = biosphereSamples.Count - 1;
             if (FoodWeb != null) sample = FoodWeb.IncludeRegionalLife(sample, last >= 0 ? biosphereSamples[last] : null);
-            if (last >= 0 && biosphereSamples[last].Year == year) biosphereSamples[last] = sample;
+            if (last >= 0 && biosphereSamples[last].Year == year) biosphereSamples.ReplaceLast(sample);
             else biosphereSamples.Add(sample);
             return sample;
         }
@@ -122,9 +127,16 @@ namespace HeatonLife.Planet
         private int regionalLivingSpecies;
         private int plantStockIndex = -1, algaeStockIndex = -1;
 
+        private void RefreshHarvest(FoodWebPopulation producer)
+        {
+            if (!producer.StockCensusDirty) return;
+            RefreshStockCensus(producer);
+        }
+
         // Refresh biomass after a local harvest without advancing the population clock.
         private void RefreshStockCensus(FoodWebPopulation plants)
         {
+            plants.StockCensusDirty = false;
             if (censusSlots.TryGetValue(plants, out var slot))
             {
                 foreach (var species in slot.Species)

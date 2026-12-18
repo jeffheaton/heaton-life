@@ -481,7 +481,9 @@ class PlanetsWorkshopMaintenance:
             site.buildable_units(machining_labor, metal_per_part),
         )
         order = min(max(0, stock_goal - self.spare_parts), min(bench_capacity, metal_budget))
-        self.parts_made = min(order, site.available_power / power_per_part)
+        # A busy spare bench must leave power for the line it is servicing.
+        line_power = min(0.5 * site.available_power, 0.32 * installed_machine / 0.55)
+        self.parts_made = min(order, (site.available_power - line_power) / power_per_part)
         if self.parts_made > 0 and site.pay_design_work(
             self.parts_made * machining_labor, self.parts_made * metal_per_part
         ):
@@ -1110,10 +1112,16 @@ class PlanetsMetalworking:
         self.seasoned_fuel = 0.0
         self.green_fuel = 0.0
         self.hearth_capacity = 0.0
+        self.shore_region = -1
+        self.shore_origin = -1
+        self.shore_freight_used = 0.0
         self.last_work_year: int | None = None
         self.requested_year: int | None = None
         self.quoted_metal = 0.0
         self.quoted_insulation = 0.0
+        self.scrap_metal = 0.0
+        self.recycled_metal = 0.0
+        self.regulator_metal = 0.0
         self.native_metal_recovered = 0.0
         self.smelted_metal = 0.0
         self.fired_ceramic = 0.0
@@ -1122,6 +1130,10 @@ class PlanetsMetalworking:
         self.first_cold_worked_year: int | None = None
         self.first_firing_year: int | None = None
         self.first_smelt_year: int | None = None
+
+    @property
+    def has_shore_kiln(self) -> bool:
+        return self.shore_region >= 0 and self.hearth_capacity > 0
 
 
 class PlanetsPrecisionDesign:

@@ -6,7 +6,7 @@ namespace HeatonLife.Planet
 {
     /// <summary>A dated regional survey from which the normal model can run forward and replay.</summary>
     [Serializable]
-    public sealed class RegionalOpening
+    public sealed partial class RegionalOpening
     {
         public long age_years, biosphere_duration_years;
         public double greenhouse_k = 33;

@@ -4,12 +4,69 @@ import json
 import math
 from pathlib import Path
 
-from heaton_life.planet import PlanetConfig, load_starter
+import pytest
+from solar_fixture import solar_config
+
+from heaton_life.planet import PlanetConfig, PlanetsSession, config_from_dict, load_starter
 from heaton_life.planet.simulator.food_web import PlanetsFoodWeb
 from heaton_life.planet.simulator.inheritance import (
     PlanetsInheritance,
     PlanetsInheritanceTrait,
 )
+
+
+def test_ground_invertebrate_has_the_living_shore_grazer_as_parent() -> None:
+    config = PlanetsSession.create("solar-earth", 20005).initial_conditions
+    config.bands, config.sectors = 8, 16
+    session = PlanetsSession.create(config, 20005)
+    web = session.world.food_web
+    births = []
+    web.land_species_changed.append(births.append)
+    session.advance_to(1_003_000_000)
+    (birth,) = (e for e in births if e.kind == "founder" and e.group == "Invertebrates")
+    assert (birth.species_id, birth.region, birth.parent_id) == (1_000_016, 56, 4_000_001)
+    assert birth.parent_id == web.diversity.animals[0].parent_id
+    assert any(p.species_id == birth.parent_id for p in session.snapshot().populations)
+
+
+def test_surveyed_marine_grazer_uses_its_census_identity_only_for_its_own_origin() -> None:
+    session = load_starter("earth-pangaea")
+    web = session.world.food_web
+    parent = next(p for p in session.snapshot().populations if p.name == "Seafloor bivalve")
+    assert web.grazer_species_id == parent.species_id
+    # A new founder arrives before the next census refresh.
+    web.grazers.births += 1
+    assert web.grazer_species_id == 4
+
+
+def test_a_derived_animal_pays_for_the_founder_of_a_new_body_plan() -> None:
+    config = solar_config()
+    config.bands, config.sectors = 8, 16
+    session = PlanetsSession.create(config, 20050, model=PlanetsSession.ORIGINAL_MODEL)
+    web = session.world.food_web
+    year = 2_094_000_000
+    births = []
+
+    def observe(birth):
+        if birth.kind != "founder" or birth.inherited or web.inheritance is None:
+            return
+        parent = next((a for a in web.inheritance.animals if a.species_id == birth.parent_id), None)
+        if parent is None:
+            return
+        child = next(a for a in web.diversity.animals if a.species_id == birth.species_id)
+        assert parent.is_inherited
+        assert (parent.group, child.group) == ("Reptiles", "Birds")
+        assert child.parent_id == parent.species_id
+        assert parent.population.stock[birth.donor_region] == (
+            birth.parent_stock_before - birth.donor_debit
+        )
+        assert child.population.stock[birth.region] == birth.founder_biomass
+        assert birth.donor_debit == birth.founder_biomass == 0.0001 / web.region_count
+        births.append((birth.year, birth.donor_region, birth.region))
+
+    web.land_species_changed.append(observe)
+    session.advance_to(year)
+    assert births == [(year, 77, 77)]
 
 
 def test_inherited_swimmer_reports_the_lesson_that_enabled_its_first_wedge() -> None:
@@ -130,7 +187,8 @@ def test_workshop_spends_available_surplus_once_and_ignores_rounding_dust() -> N
 def test_hunting_and_workshop_orders_respect_the_regional_food_budget() -> None:
     path = Path(__file__).resolve().parents[3] / "vectors/planets/mature-sheltered-prey/params.json"
     case = json.loads(path.read_text())
-    session = load_starter(case["starter"], seed=case["seed"])
+    survey = config_from_dict(json.loads(path.with_name("pangaea-8x16.json").read_text()))
+    session = PlanetsSession.create(survey, case["seed"])
     for row in case["checks"]:
         session.advance_to(session.opening_year + row["elapsed_myr"] * 1_000_000)
         site = next(
@@ -147,9 +205,18 @@ def test_hunting_and_workshop_orders_respect_the_regional_food_budget() -> None:
         assert site.cooperative_catch == site.cooperative_cost == 0
         assert session.snapshot().intelligent_population == row["intelligent_population"]
 
-    # The next two orders occur on a smaller map with a real working supply chain.
-    case = case["workshops"]
-    session = load_starter(case["starter"], seed=case["seed"])
+
+@pytest.mark.parametrize(
+    "scenario", ["survey_workshops", pytest.param("workshops", marks=pytest.mark.slow)]
+)
+def test_mixed_harvest_and_exhausted_freight(scenario: str) -> None:
+    path = Path(__file__).resolve().parents[3] / "vectors/planets/mature-sheltered-prey/params.json"
+    case = json.loads(path.read_text())[scenario]
+    if scenario == "survey_workshops":
+        survey = config_from_dict(json.loads(path.with_name("pangaea-8x16.json").read_text()))
+        session = PlanetsSession.create(survey, case["seed"])
+    else:
+        session = load_starter(case["starter"], seed=case["seed"])
     batch = case["food_press"]
     session.advance_to(session.opening_year + batch["elapsed_years"])
     site = next(

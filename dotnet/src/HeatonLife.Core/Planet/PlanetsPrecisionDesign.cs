@@ -5,7 +5,7 @@ namespace HeatonLife.Planet
     /// <summary>A gauge maker measures the dimensional change of finished stock. A successor
     /// learns the gauge setting, cuts contacts for another socket and checks them for a running
     /// fit. All dimensions and shop inputs are relative simulation measures.</summary>
-    public sealed class PlanetsPrecisionDesign
+    public sealed partial class PlanetsPrecisionDesign
     {
         private long year, instructorYear = -1, pupilYear = -1;
         private double referenceSetting, measuredYield;

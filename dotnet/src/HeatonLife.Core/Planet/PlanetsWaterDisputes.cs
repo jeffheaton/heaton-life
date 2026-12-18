@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>A decision over a running diversion and its two participating settlements (spec/planets.md).</summary>
-    public sealed class PlanetsWaterDisputeEvent
+    public sealed partial class PlanetsWaterDisputeEvent
     {
         public long Year { get; }
         public long StartedYear { get; }
@@ -52,7 +52,7 @@ namespace HeatonLife.Planet
         }
     }
 
-    internal sealed class PlanetsWaterClaim
+    internal sealed partial class PlanetsWaterClaim
     {
         internal readonly PlanetsExchangeRecord Route;
         internal readonly PlanetsSettlement Source, Target;

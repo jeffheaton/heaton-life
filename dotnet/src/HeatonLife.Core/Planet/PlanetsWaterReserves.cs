@@ -5,7 +5,7 @@ namespace HeatonLife.Planet
 {
     /// <summary>One regional household water balance. Quantities are water-access years on the shared
     /// water ledger; divide by BasicFreshwater for years of full basic drinking supply.</summary>
-    public readonly struct PlanetsWaterReserveReading
+    public readonly partial struct PlanetsWaterReserveReading
     {
         public long Year { get; }
         public int Region { get; }
@@ -28,7 +28,7 @@ namespace HeatonLife.Planet
 
     public sealed partial class PlanetsEcology
     {
-        private sealed class RegionalWaterStore
+        private sealed partial class RegionalWaterStore
         {
             internal PlanetsWaterReserveReading Last;
             internal double Local, Rate, Deficit;

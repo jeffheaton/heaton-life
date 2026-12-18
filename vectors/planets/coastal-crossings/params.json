@@ -3,55 +3,63 @@
   "seed": 20005,
   "cases": [
     {
-      "year": 1240000000,
-      "through": 1290000000,
+      "year": 1045000000,
+      "through": 1095000000,
       "kind": "land_bridge",
-      "region": 874,
-      "bank_a": 873,
-      "bank_b": 875,
+      "region": 314,
+      "bank_a": 266,
+      "bank_b": 362,
       "arrivals": [
-        {
-          "group": "Plants",
-          "species_id": 0,
-          "from_region": 873,
-          "to_region": 875,
-          "year": 1246000000,
-          "established_year": 1274000000
-        },
         {
           "group": "Invertebrates",
           "species_id": 1000016,
-          "from_region": 875,
-          "to_region": 873,
-          "year": 1262000000,
-          "established_year": 1275000000
+          "from_region": 362,
+          "to_region": 266,
+          "year": 1054005000,
+          "established_year": 1054025000
+        },
+        {
+          "group": "Invertebrates",
+          "species_id": 2000018,
+          "from_region": 362,
+          "to_region": 266,
+          "year": 1062002500,
+          "established_year": 1062005000
+        },
+        {
+          "group": "Invertebrates",
+          "species_id": 2000025,
+          "from_region": 362,
+          "to_region": 266,
+          "year": 1072000500,
+          "established_year": 1072002000
         }
       ]
     },
     {
-      "year": 1750000000,
-      "through": 1800000000,
+      "year": 1450000000,
+      "through": 1500000000,
       "kind": "land_bridge",
-      "region": 511,
-      "bank_a": 510,
-      "bank_b": 512,
+      "region": 717,
+      "bank_a": 669,
+      "bank_b": 765,
       "arrivals": []
     },
     {
-      "year": 1750000000,
-      "through": 1800000000,
+      "year": 1450000000,
+      "through": 1500000000,
       "kind": "sea_channel",
-      "region": 325,
-      "bank_a": 324,
-      "bank_b": 326,
+      "region": 765,
+      "bank_a": 717,
+      "bank_b": 813,
       "arrivals": [
         {
-          "group": "Invertebrates",
-          "species_id": 1,
-          "from_region": 326,
-          "to_region": 324,
-          "year": 1766000000,
-          "established_year": 1778000000
+          "group": "Algae",
+          "species_id": 0,
+          "from_region": 717,
+          "to_region": 813,
+          "year": 1473000000,
+          "established_year": 1484000000
         }
       ]
     }

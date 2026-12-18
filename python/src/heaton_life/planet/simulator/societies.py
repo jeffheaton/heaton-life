@@ -14,14 +14,28 @@ from .civil_water import PlanetsCivilWaterTransfer
 from .crafts import _covers_order
 from .distant_food import _DONOR_RESERVE, _RELIEF_TARGET, DistantFood, PlanetsDistantFoodRelief
 from .foraging import PlanetsLearnedForaging
+from .habitat import MILLION
 from .industry import PlanetsFoodPress, PlanetsIndustry, PlanetsWorkshopCrew
-from .migration import PlanetsSettlementMigration
+from .migration import (
+    PlanetsSettlementMigration,
+    found_outpost,
+    is_swimmer,
+    outpost_return,
+    short_of_food,
+)
+from .orbital_trade import supply_remote_contacts
+from .orbits import Spaceflight
 from .seaway import local_destination
 from .tool_practice import ToolPractice
 
 if TYPE_CHECKING:
     from .session import PlanetsSettlementSnapshot
 
+_SHARED_RESERVE = (
+    "Crews across the region coordinated emergency repairs on at least three working links. "
+    "Each settlement used spare solar power to recycle worn contacts and stock replacement parts."
+)
+_LOST_RESERVE = "The backup network lost a ready district. Digital service continues here."
 _CARRY_FRACTION = 0.04
 _YEARS_PER_LOST_LEVEL = 75
 _PREPARATION_YEARS = {3: 1000, 4: 500, 5: 250, 6: 50, 7: 25, 8: 5}
@@ -55,6 +69,7 @@ class PlanetsCivilization:
     founder_species_id: int
     founding_region: int
     founded_year: int
+    parent_civilization_id: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,18 +86,23 @@ class PlanetsCivilizationLevels:
     administration_number: int = 0
     administration_peak: int = 0
     previous_peak: int = 0
+    urban_since_year: int | None = None
+    previous_urban_end_year: int | None = None
+    urban_period_number: int = 0
+    urban_peak: int = 0
+    previous_urban_peak: int = 0
 
 
 @dataclass(slots=True)
-class _Administration:
+class _OperatingPeriod:
     since: int | None = None
     previous_end: int | None = None
     number: int = 0
     peak: int = 0
     previous_peak: int = 0
 
-    def settle(self, year: int, level: int) -> None:
-        if level >= 3:
+    def settle(self, year: int, level: int, minimum_level: int) -> None:
+        if level >= minimum_level:
             if self.since is None:
                 self.since = year
                 self.number += 1
@@ -97,16 +117,23 @@ class _CivilizationHistory:
     """Count occupied levels so each change costs at most one pass over the tech ladder."""
 
     counts: list[int] = field(default_factory=lambda: [0] * 11)
-    administration: _Administration = field(default_factory=_Administration)
+    administration: _OperatingPeriod = field(default_factory=_OperatingPeriod)
+    urban: _OperatingPeriod = field(default_factory=_OperatingPeriod)
     year: int = -1
     highest: int = 0
     peak: int = 0
     active_since: int | None = None
 
+    def settle(self) -> None:
+        if self.highest == 0:
+            self.active_since = None
+        self.administration.settle(self.year, self.highest, 3)
+        self.urban.settle(self.year, self.highest, 4)
+
     def change(self, year: int, previous: int, level: int) -> None:
         # Keep this year's result open for other settlements changing on the same date.
         if year > self.year:
-            self.administration.settle(self.year, self.highest)
+            self.settle()
             self.year = year
         if previous > 0:
             self.counts[previous] -= 1
@@ -117,13 +144,13 @@ class _CivilizationHistory:
         self.highest = max(self.highest, level)
         while self.highest and not self.counts[self.highest]:
             self.highest -= 1
-        if self.highest == 0:
-            self.active_since = None
         self.peak = max(self.peak, level)
 
     def observe(self, identity: int, known: int, current: int) -> PlanetsCivilizationLevels:
         administration = replace(self.administration)
-        administration.settle(self.year, current)
+        administration.settle(self.year, current, 3)
+        urban = replace(self.urban)
+        urban.settle(self.year, current, 4)
         return PlanetsCivilizationLevels(
             identity,
             self.peak,
@@ -135,6 +162,11 @@ class _CivilizationHistory:
             administration.number,
             administration.peak,
             administration.previous_peak,
+            urban.since,
+            urban.previous_end,
+            urban.number,
+            urban.peak,
+            urban.previous_peak,
         )
 
 
@@ -146,11 +178,13 @@ class PlanetsCivilizationResidents:
     civilization_name: str
     inhabitants: int
 
-    def with_count(self, count: int):
+    def with_count(self, count: int) -> "PlanetsCivilizationResidents":
         return PlanetsCivilizationResidents(self.civilization_id, self.civilization_name, count)
 
 
-def _apportion_civic(census, total):
+def _apportion_civic(
+    census: tuple[PlanetsCivilizationResidents, ...], total: int
+) -> tuple[PlanetsCivilizationResidents, ...]:
     """Use exact largest remainders; census order (civilization ID) breaks ties."""
     surveyed = ordered_sum(row.inhabitants for row in census)
     if total == surveyed:
@@ -206,8 +240,18 @@ class PlanetsSettlement:
         self.reserve = 0.0
         self._household_food = None
         self.drought_death_remainder = 0.0
+        self.projected_residents = 0
+        self.resident_fraction = 0.0
         self.last_drought_survival_year = -1
         self.last_migration_assessment = -1
+        self.last_departure_year = -1
+        self.founded_by_migrants = False
+        self.founding_feed = 0.0
+        self.feed_rounds = 0
+        self._distant_colony = False
+        self._planetary_partner: PlanetsSettlement | None = None
+        self.coordinated_links = 0
+        self.coordinated_reach = 0
         self.migration_shortage = None
         self.nursery = 0.0
         self.managed_harvest = 0.0
@@ -231,6 +275,8 @@ class PlanetsSettlement:
         self._lost_farm_income = 0.0
         self._keeping_farms = False
         self._local_support = 0
+        self._next_planting: int | None = None
+        self.retained_farm_level = 0
         self.industry = PlanetsIndustry()
         self.food_press = None
         self.learned_foraging = None
@@ -253,7 +299,15 @@ class PlanetsSettlement:
         self.species_id = species_id
         self.group = group
         self.civilization = civilization
-        self._civic_census = ()
+        self._civic_census: tuple[PlanetsCivilizationResidents, ...] = ()
+
+    @property
+    def planetary_readiness(self) -> float:
+        return self.industry.planetary_readiness
+
+    @property
+    def planetary_link_ready(self) -> bool:
+        return self._planetary_partner is not None
 
     @property
     def workshop_pupils(self) -> float:
@@ -291,11 +345,25 @@ class PlanetsSettlement:
         if self.stock > 0 and self.renewal_surplus > 0:
             self._lost_farm_income += 0.4 * max(0.0, previous - self.managed_harvest) / self.stock
 
-    def renew_farming(self, year: int, *, surveyed: bool = False) -> None:
+    def renew_farming(
+        self, year: int, *, surveyed: bool = False, peer: "PlanetsSettlement | None" = None
+    ) -> None:
         """Project trained organizers from demonstrated work, independent of observation dates."""
         self.renewal_surplus = 0.0
         self._lost_farm_income = 0.0
+        self._next_planting = None
         if self.current_level < 3:
+            self._keeping_farms = False
+            self.retained_farm_level = 0
+            self._local_support = 0
+            if (
+                self.current_level == 2
+                and self.peak_level >= 3
+                and self.managed_crop
+                and self.productive_harvests == 1
+                and self.managed_harvest > 0
+            ):
+                self._next_planting = year + 100
             self._farm_lapse = None
             return
         if self._farm_lapse is None:
@@ -311,6 +379,7 @@ class PlanetsSettlement:
         self._farm_lapse = year + years + 1
         self._local_support = 0
         self._keeping_farms = False
+        self.retained_farm_level = 0
         # A second crew can take over the fields as the first retires.
         replacements = share * (0.05 - 0.03 * support)
         pupils = (
@@ -338,6 +407,27 @@ class PlanetsSettlement:
             seats = share * (0.06 + 0.015 * min(1.0, surplus / 0.10))
             classes = min(pupils / self.stock, seats) / replacements
             missed = 1 / (1 + classes * classes)
+            # Use the peer's paid shift, independent of the order towns publish their new levels.
+            port = self.industry.regional_port
+            partner = peer.industry.regional_port if peer is not None else None
+            if (
+                port is not None
+                and port.operating
+                and port.students > 0
+                and classes >= 2
+                and surplus - 0.04 * replacements > 0.01
+                and peer is not None
+                and partner is not None
+                and partner.operating
+                and self.industry.last_packet_peer == peer.region
+                and peer.industry.last_packet_peer == self.region
+            ):
+                free = max(0.0, partner.technicians - partner.fitting_time)
+                instructors = free * peer.industry._site_population
+                remote = min(classes, instructors / (replacements * self.stock))
+                if remote > 0:
+                    self.renewal_surplus -= 0.04 * replacements
+                    missed /= 1 + remote * remote
             attrition = -detmath.log(1 - (0.05 - 0.03 * support) * missed)
             self._farm_lapse = year + 1 + int(25 * detmath.log(share / 0.002) / attrition)
             return
@@ -366,14 +456,56 @@ class PlanetsSettlement:
         cohorts = int(extra / fee)
         return self._local_support + 25 * cohorts, fee * cohorts
 
-    def lose_farming(self, year: int) -> int:
+    def _fund_farmers(self, year: int, level: int) -> bool:
+        # Reserve whole cohorts through the next ordinary harvest, once per payroll.
+        cohorts = 1 + (MILLION - year % MILLION) // 25
+        cost = 0.04 * 0.002 * self.stock * 0.02 * cohorts
+        if self.reserve - cost < 0.05 * self.stock:
+            return False
+        self.reserve -= cost
+        self._farm_lapse = year + 25 * cohorts
+        self._keeping_farms = True
+        self.retained_farm_level = min(6, level)
+        return True
+
+    def replant(self, web, year: int) -> None:
+        self._next_planting = None
+        if not web.try_local_harvest(self, year):
+            return
+        if self.productive_harvests == 1:
+            self._next_planting = year + 100
+        elif self.local_level == 3:
+            if not self._fund_farmers(year, 3):
+                self.local_level = 2
+                self.paid_labor = self.paid_cargo = 0.0
+                return
+            web.societies.report(year, self, 3, "Local farmers replanted and earned two harvests.")
+
+    def lose_farming(self, year: int, web=None) -> int:
         self._farm_lapse = None
+        may_restart = (
+            self.managed_crop
+            and not self._keeping_farms
+            and self.productive_harvests >= 2
+            and self.managed_harvest > 0.15 * self.stock
+        )
+        continued = (
+            web is not None
+            and may_restart
+            and self.available_network_surplus > 0.01
+            and self.can_replant()
+            and web.can_continue_farm(self)
+            and self._fund_farmers(year, self.current_level)
+        )
         self.renewal_surplus = 0.0
         self._lost_farm_income = 0.0
         if self.food_press is not None:
             self.food_press.local_batch = False
         self.age_knowledge(year)
         self.industry.close_administration(year)
+        if continued:
+            self.local_level = 3
+            return 3
         years, cost = self.farm_endowment()
         if years:
             self.reserve -= cost
@@ -382,7 +514,10 @@ class PlanetsSettlement:
             self._keeping_farms = True
             self.local_level = 3
             return 3
+        if may_restart and self.peak_level >= 3 and self.reserve > 0.05 * self.stock:
+            self._next_planting = year + 100
         self._recovered = True
+        self.retained_farm_level = 0
         self._keeping_farms = False
         self._local_support = 0
         self.productive_harvests = 0
@@ -453,15 +588,21 @@ class PlanetsSettlement:
             )
         return _apportion_civic(self._civic_census, inhabitants)
 
-    def set_civic_census(self, rows):
-        rows = tuple(
+    def set_civic_census(self, rows: Iterable[PlanetsCivilizationResidents]) -> None:
+        active = tuple(
             sorted((r for r in rows if r.inhabitants > 0), key=lambda r: r.civilization_id)
         )
         self._civic_census = (
-            () if len(rows) == 1 and rows[0].civilization_id == self.civilization_id else rows
+            () if len(active) == 1 and active[0].civilization_id == self.civilization_id else active
         )
 
-    def move_civic_residents(self, destination, source_before, destination_before, moving):
+    def move_civic_residents(
+        self,
+        destination: "PlanetsSettlement",
+        source_before: int,
+        destination_before: int,
+        moving: int,
+    ) -> None:
         if (
             not self._civic_census
             and not destination._civic_census
@@ -512,9 +653,11 @@ class PlanetsSettlement:
 class PlanetsSocieties:
     def __init__(self, slots, web=None):
         self._web = web
+        self.spaceflight = Spaceflight()
         self._civilizations = []
         self._histories: list[_CivilizationHistory] = []
         self._survey_societies = {}
+        self._grid_losses: set[int] = set()
         self._civil_water_transfers = deque(maxlen=512)
         self.civil_water_transferred = []
         self._drought_survival = deque(maxlen=512)
@@ -605,7 +748,7 @@ class PlanetsSocieties:
     def record_opening_administrations(self) -> None:
         # The opening already existed before any player action that same year.
         for history in self._histories:
-            history.administration.settle(history.year, history.highest)
+            history.settle()
 
     def add(self, key, region, species_id, group, *, founder=None, survey_name=None):
         if key >= len(self.index):
@@ -628,11 +771,20 @@ class PlanetsSocieties:
         if civilization is None:
             civilization = self._record_civilization(species_id, group, region, survey_name)
         site = PlanetsSettlement(key, region, species_id, group, civilization)
+        site._distant_colony = (
+            founder is not None
+            and self._web is not None
+            and founder.region not in self._web.neighbors[region]
+        )
         self.sites.append(site)
         self.index[key] = len(self.sites)
         return site
 
-    def _record_civilization(self, species_id, group, region, survey_name):
+    def _record_civilization(
+        self, species_id, group, region, survey_name, *, year=None, parent_id=None
+    ):
+        if year is None:
+            year = self._web.year if self._web is not None else 0
         identity = len(self._civilizations) + 1
         name = survey_name
         if name is None:
@@ -644,7 +796,8 @@ class PlanetsSocieties:
             name,
             species_id,
             region,
-            self._web.year if self._web is not None else 0,
+            year,
+            parent_id,
         )
         self._civilizations.append(civilization)
         self._histories.append(_CivilizationHistory())
@@ -823,12 +976,183 @@ class PlanetsSocieties:
                 self.index.extend([0] * (site.slot + 1 - len(self.index)))
             self.index[site.slot] = i + 1
 
+    def _isolated_colony(self, site: PlanetsSettlement) -> bool:
+        if (
+            not site._distant_colony
+            or not site.founded_by_migrants
+            or site.stock <= 0
+            or site.local_level < 3
+            or site.managed_harvest <= 0
+        ):
+            return False
+
+        def contact(region):
+            other = self.site_in_region(site, region)
+            return (
+                other is not None
+                and other.civilization_id == site.civilization_id
+                and other.stock > 0
+                and other.current_level > 0
+            )
+
+        return not any(contact(i) for i in self._web.neighbors[site.region]) and not any(
+            contact(trade.peer) for trade in site.industry.shipments()
+        )
+
+    def prepare_grid_reserves(self, year: int, sites: list[PlanetsSettlement]) -> dict[int, int]:
+        """A detailed shift includes all sites under each participating government."""
+        ready: dict[int, int] = {}
+        for site in sites:
+            site._planetary_partner = None
+            if site.local_level >= 3 and site.industry.packets_received:
+                site.industry.recover_grid_parts(year)
+        for site in sites:
+            if site.planetary_readiness < 1 or site.industry.last_packet_peer <= site.region:
+                continue
+            peer = self.site_in_region(site, site.industry.last_packet_peer)
+            if (
+                peer is not None
+                and peer.civilization_id == site.civilization_id
+                and peer.planetary_readiness == 1
+                and peer.industry.last_packet_peer == site.region
+                and peer.industry._last_exchange_year == year
+                and site.industry._last_exchange_year == year
+            ):
+                site._planetary_partner, peer._planetary_partner = peer, site
+                key = site.civilization_id
+                ready[key] = ready.get(key, 0) + 1
+        self._coordinate_reserves(year, sites)
+        return ready
+
+    REQUIRED_LINKS = 3
+
+    @staticmethod
+    def required_reach(sectors: int) -> int:
+        return max(3, (sectors + 11) // 12)
+
+    def _has_coordination(self, site: PlanetsSettlement) -> bool:
+        return (
+            site.coordinated_links >= self.REQUIRED_LINKS
+            and site.coordinated_reach >= self.required_reach(self._web.sectors)
+        )
+
+    def _coordinate_reserves(self, year: int, sites: list[PlanetsSettlement]) -> None:
+        """Flood through domestic crews on working reserve-backed pairs."""
+        for site in sites:
+            site.coordinated_links = site.coordinated_reach = 0
+        if self._web is None:
+            return
+        sectors = self._web.sectors
+        limit = self.required_reach(sectors)
+        for root in sites:
+            if not root.planetary_link_ready or root.coordinated_links:
+                continue
+            component = [root]
+            remaining = iter(sites)
+            root.coordinated_links = -1  # queued
+            reach = 0
+            for index, site in enumerate(component):
+                if reach < limit:
+                    row, col = divmod(site.region, sectors)
+                    for other in component:
+                        r, c = divmod(other.region, sectors)
+                        dx = abs(c - col)
+                        reach = max(reach, abs(r - row) + min(dx, sectors - dx))
+                        if reach >= limit:
+                            reach = limit
+                            break
+                peer = site._planetary_partner
+                if peer is not None and not peer.coordinated_links:
+                    peer.coordinated_links = -1
+                    component.append(peer)
+                for region in self._web.neighbors[site.region]:
+                    neighbor = self.site_in_region(site, region)
+                    if (
+                        neighbor is not None
+                        and neighbor.planetary_link_ready
+                        and neighbor.civilization_id == root.civilization_id
+                        and not neighbor.coordinated_links
+                    ):
+                        neighbor.coordinated_links = -1
+                        component.append(neighbor)
+                # Exhaust every free local path before using the relay to contact
+                # one crew in the next disconnected group. No new pair is created.
+                if index + 1 == len(component) and self.spaceflight.has_service(
+                    root.civilization_id
+                ):
+                    for remote in remaining:
+                        if (
+                            remote.civilization_id == root.civilization_id
+                            and remote.planetary_link_ready
+                            and not remote.coordinated_links
+                        ):
+                            self.spaceflight.record_use(year, "grid", root, remote)
+                            remote.coordinated_links = -1
+                            component.append(remote)
+                            break
+            for member in component:
+                member.coordinated_links = len(component) // 2
+                member.coordinated_reach = reach
+
+    def resolve_grid_losses(self, year: int, gains: set[int] | None = None) -> None:
+        """Review each affected government once, after all losses and gains this year."""
+        if not self._grid_losses and not gains:
+            return
+        self.spaceflight.age(year)
+        # Unaffected governments retain their plans without broadcasting again.
+        governments = self._grid_losses | gains if gains else self._grid_losses
+        affected = [s for s in self.sites if s.civilization_id in governments]
+        self._coordinate_reserves(year, affected)
+        self.current_level = 0
+        for site in self.sites:
+            if site.civilization_id in governments:
+                if site.current_level == 10 and not self._has_coordination(site):
+                    self.report(year, site, 9, _LOST_RESERVE)
+                elif (
+                    site.current_level == 9
+                    and gains
+                    and site.civilization_id in gains
+                    and self._has_coordination(site)
+                ):
+                    self.report(year, site, 10, _SHARED_RESERVE)
+            self.current_level = max(self.current_level, site.current_level)
+        self._grid_losses.clear()
+
     def report(self, year: int, site: PlanetsSettlement, level: int, evidence: str) -> None:
         previous = site.current_level
         if level == previous:
             return
+        prior = previous
+        if level >= 3 and site.peak_level < 3 and self._isolated_colony(site):
+            parent = site.civilization_id
+            self._histories[parent - 1].change(year, previous, 0)
+            site.civilization = self._record_civilization(
+                site.species_id, site.group, site.region, None, year=year, parent_id=parent
+            )
+            if site._civic_census:
+                site.set_civic_census(
+                    PlanetsCivilizationResidents(
+                        site.civilization_id, site.civilization_name, row.inhabitants
+                    )
+                    if row.civilization_id == parent
+                    else row
+                    for row in site._civic_census
+                )
+            prior = 0
+            evidence += (
+                " The colony grew its own food and formed a new government"
+                " beyond the reach of its sponsor's towns and trade."
+            )
+        if site.knowledge_level > previous:
+            site.age_knowledge(year)
+        if level < 9 and previous >= 9:
+            site.industry._grid_parts = 0.0
+            if site._planetary_partner is not None:
+                site._planetary_partner._planetary_partner = None
+                site._planetary_partner = None
+                self._grid_losses.add(site.civilization_id)
         site.current_level = level
-        self._histories[site.civilization_id - 1].change(year, previous, level)
+        self._histories[site.civilization_id - 1].change(year, prior, level)
         site.learn_operation(year, level)
         if level > site.peak_level:
             site.peak_level = level
@@ -928,6 +1252,14 @@ class SocietyRules(HusbandryRules, ToolPractice):
     neighbors: list[list[int]]
     year: int
     societies: PlanetsSocieties | None
+
+    if TYPE_CHECKING:
+        founder_stock: float
+        algal_upkeep: float
+        grazer_upkeep: float
+        grazing_yield: float
+
+        def depth_at(self, region: int) -> float: ...
 
     def settlement_population(self, site):
         return self.settlement_residents(site)[0]
@@ -1251,6 +1583,40 @@ class SocietyRules(HusbandryRules, ToolPractice):
             gain -= labor + cargo
         return gain
 
+    def _dry_kiln_ground(self, region):
+        return (
+            self.elevation[region] > max(self.last_waterline, self.waterline)
+            and self.exposed[self.region_band[region]] > 0
+        )
+
+    def _kiln_shore(self, site, oxidant, plants):
+        shop = site.industry.metalworking
+        order = max(site.industry.unfilled_insulator_order, site.industry.unfilled_conductor_order)
+        if (
+            shop is None
+            or not 0 < shop.water_depth_km <= self.shelf_depth_km
+            or oxidant <= 0.15
+            or (order <= 0 and shop.shore_region < 0)
+        ):
+            return -1, -1, 0.0
+
+        best, origin, available = -1, -1, 0.0
+        for region in self.neighbors[site.region]:
+            if not self._dry_kiln_ground(region):
+                continue
+            source = region if self.crust_sources is None else int(self.crust_sources[region])
+            growth = (
+                min(max(0, plants.stock[region] - self.founder_stock), plants.local_growth[region])
+                if plants is not None and plants.established[region]
+                else 0.0
+            )
+            # Keep a surviving kiln even if another patch now has more fuel.
+            if region == shop.shore_region and source == shop.shore_origin:
+                return region, source, growth
+            if order > 0 and (growth > available or (growth == available and region < best)):
+                best, origin, available = region, source, growth
+        return best, origin, available
+
     def work_local_minerals(self, site, oxidant):
         if self.native_metal_remaining is None:
             self.native_metal_remaining = [0.0] * self.region_count
@@ -1260,22 +1626,36 @@ class SocietyRules(HusbandryRules, ToolPractice):
                     8 * self.founder_stock * self.terrain.native_metal_exposure(source)
                 )
         i = site.region
-        dry = (
-            self.elevation[i] > max(self.last_waterline, self.waterline)
-            and self.exposed[self.region_band[i]] > 0
-        )
+        dry = self._dry_kiln_ground(i)
         plants = self.shore.plants.population if self.shore is not None else None
-        growth = (
-            min(max(0, plants.stock[i] - self.viable_stock), plants.local_growth[i])
-            if plants is not None and plants.established[i]
-            else 0
+        shore, origin, growth = self._kiln_shore(site, oxidant, plants)
+        fuel_region = shore if shore >= 0 else i
+        if dry and plants is not None and plants.established[i]:
+            growth = min(max(0, plants.stock[i] - self.viable_stock), plants.local_growth[i])
+        residue = (
+            0.15 * site.managed_harvest
+            if dry and site.managed_crop and site.farm_feed > 0 and site.nursery > 0
+            else 0.0
         )
         harvested, self.native_metal_remaining[i] = site.industry.work_minerals(
-            self.year, oxidant, dry, max(0, growth), self.native_metal_remaining[i]
+            self.year,
+            oxidant,
+            dry or shore >= 0,
+            max(0, growth) + residue,
+            self.native_metal_remaining[i],
+            shore,
+            origin,
         )
+        surplus = (
+            min(growth, max(0, plants.stock[fuel_region] - self.founder_stock))
+            if plants is not None and growth > 0
+            else 0.0
+        )
+        if harvested > surplus:
+            harvested = max(surplus, harvested - residue)
         if plants is not None and harvested > 0:
-            plants.stock[i] -= harvested
-            plants.local_growth[i] -= harvested
+            plants.stock[fuel_region] -= harvested
+            plants.local_growth[fuel_region] -= harvested
 
     def _start_neighbor_farm(self, home):
         if (
@@ -1284,12 +1664,12 @@ class SocietyRules(HusbandryRules, ToolPractice):
             or home.trained_helpers <= 0
             or home.stock <= 0
             or self.diversity is None
-            or not home.managed_harvest
+            or home.managed_harvest <= 0
         ):
-            return
+            return False
         pop, hunter, animal = self.settlement_residents(home)
-        if hunter is not None or self.depth_at(home.region) > 0:
-            return
+        if is_swimmer(hunter, animal) or self.depth_at(home.region) > 0:
+            return False
         key = home.slot - home.region
         plants = self.shore.plants.population
         best = 0.0
@@ -1313,10 +1693,10 @@ class SocietyRules(HusbandryRules, ToolPractice):
                 best = score
                 target = j
         if target < 0:
-            return
+            return False
         _, census = self.demography.settlement_cohort(self, home)
         if census is None or census.counts[target] <= 0 or census.counts[home.region] <= 0:
-            return
+            return False
         seed = min(0.16 * home.nursery, 0.1 * pop.stock[target])
         cost = min(0.2 * home.reserve, 0.25 * seed)
         if (
@@ -1324,7 +1704,7 @@ class SocietyRules(HusbandryRules, ToolPractice):
             or cost <= 0
             or home.reserve - cost < 0.12 * home.stock * animal.upkeep
         ):
-            return
+            return False
         home.nursery -= seed
         home.reserve -= cost
         away = self.societies.at(key + target) or self.societies.add(
@@ -1337,37 +1717,149 @@ class SocietyRules(HusbandryRules, ToolPractice):
             0.1 * home.trained_helpers, cost * animal.learning, 0.1 * away.stock
         )
         away.working_tool_uses = max(away.working_tool_uses, 1)
+        return True
 
-    def _grow_outpost(self, site, animal):
+    def _feed_new_nursery(self, site: PlanetsSettlement, between_harvests: bool) -> None:
+        """Imported algae feed the starting herd, never the local harvest ledger."""
+        if site.feed_rounds <= 0:
+            return
+        if between_harvests and self.depth_at(site.region) > 0:
+            meal = min(site.founding_feed, 0.72 * site.nursery)
+            site.nursery += self.grazing_yield * meal - self.grazer_upkeep * site.nursery
+            site.founding_feed -= meal
+            site.feed_rounds -= 1
+        if not between_harvests or site.feed_rounds <= 0 or site.founding_feed <= 0:
+            site.founding_feed = 0.0
+            site.feed_rounds = 0
+
+    def _grow_outpost(self, site, hunter, animal):
         i = site.region
-        pop = animal.population
-        plants = self.shore.plants.population
+        body = hunter if hunter is not None else animal
+        pop = body.population
+        wet = is_swimmer(hunter, animal)
         if (
             site.nursery <= 0
             or site.trained_helpers <= 0
             or pop.stock[i] <= 0
-            or animal.suitability[i] <= 0
-            or not plants.established[i]
-            or self.depth_at(i) > 0
+            or (self.depth_at(i) > 0) != wet
+            or (wet and not site.founded_by_migrants)
         ):
             return
-        # Sponsor a few generations of local feeding, never count seed as offspring.
-        growth = min(
-            animal.suitability[i] * pop.stock[i], 0.05 * plants.stock[i] * self.grazing_yield
-        )
-        food = (
-            growth + (animal.upkeep + animal.added_development_cost) * pop.stock[i]
-        ) / self.grazing_yield
-        if growth <= 0 or food > plants.stock[i] - self.founder_stock:
+        food_source = self.grazers if wet else self.shore.plants.population
+        if not food_source.established[i]:
             return
-        plants.stock[i] -= food
-        plants.local_growth[i] = max(0, plants.local_growth[i] - food)
+        available = self.mobile_grazers(i) if wet else food_source.stock[i]
+        # Sponsor a few generations of local feeding, never count seed as offspring.
+        rate = outpost_return(self, hunter, animal, i)
+        growth = min(rate * pop.stock[i], 0.05 * available * self.grazing_yield)
+        development = animal.added_development_cost if animal is not None else 0
+        food = (growth + (body.upkeep + development) * pop.stock[i]) / self.grazing_yield
+        if growth <= 0 or food > available - self.founder_stock:
+            return
+        if wet:
+            self.take_bank_prey(i, food)
+        else:
+            food_source.stock[i] -= food
+            food_source.local_growth[i] = max(0, food_source.local_growth[i] - food)
         pop.stock[i] += growth
         pop.local_growth[i] += growth
         site.stock = pop.stock[i]
-        self.commit(pop, self.shore.grazers.loss, land_animal=animal, only_region=i)
+        losses = hunter.loss if hunter is not None else self.shore.grazers.loss
+        self.commit(pop, losses, land_animal=animal, only_region=i)
         for row in self.demography.cohorts.get(pop, ()):
             row.previous[i] = pop.stock[i]
+
+    def can_cultivate_seed(self, site: PlanetsSettlement, stock: float | None = None) -> bool:
+        """A proven land crop can keep growing from seed after wild plants disappear."""
+        i = site.region
+        if stock is None:
+            stock = site.stock
+        return (
+            site.managed_crop
+            and site.peak_level >= 3
+            and site.nursery > self.viable_stock
+            and site.working_tool_uses >= 2
+            and site.successful_teams >= 2
+            and stock > 0
+            and site.trained_helpers >= 0.002 * stock
+            and self.depth_at(i) <= 0
+            and self.diversity is not None
+            and self.diversity.moisture[i] > 0
+            and self.stone_trial is not None
+            and self.stone_trial.relief[i] > 0
+            and self.initial_flux > 0
+            and self.light[i] > 0
+            and self.exposed[self.region_band[i]] > 0
+        )
+
+    def can_continue_farm(self, site):
+        """Require a local breeding population in the right habitat for this field."""
+        if site.repeat_tool_due or not self.can_cultivate_seed(site):
+            return False
+        pop, hunter, animal = self.settlement_residents(site)
+        return (
+            not is_swimmer(hunter, animal)
+            and pop.established[site.region]
+            and pop.stock[site.region] >= self.viable_stock
+            and site.species_id == animal.species_id
+            and self.demography.inhabitants(self, site) > 0
+        )
+
+    def try_local_harvest(self, site, at):
+        """Work a single lapsed nursery without running trade or production elsewhere."""
+        if (
+            site.current_level != 2
+            or site.local_level != 2
+            or site.peak_level < 3
+            or site.productive_harvests >= 2
+            or site.reserve <= 0.05 * site.stock
+            or not self.can_continue_farm(site)
+        ):
+            return False
+        _, hunter, animal = self.settlement_residents(site)
+        upkeep = hunter.upkeep if hunter is not None else animal.upkeep
+        previous = site.productive_harvests
+        harvest_year = self.year
+        self.year = at
+        try:
+            self._tend_nursery(site, hunter, animal, site.stock * upkeep)
+            return site.productive_harvests > previous and site.managed_harvest > 0
+        finally:
+            self.year = harvest_year
+
+    def crop_covers_needs(
+        self, site: PlanetsSettlement, stock: float, cultivated: float, needs: float
+    ) -> bool:
+        """A shrinking nursery cannot cover future meals by selling off its seed."""
+        growth = cultivated - self.algal_upkeep * site.nursery
+        if growth <= 0:
+            return False
+        harvest = max(0.48 * growth, site.nursery + growth - stock)
+        return self.grazing_yield * harvest - 0.007 * min(site.nursery, stock) >= needs
+
+    def nursery_inputs(
+        self,
+        site: PlanetsSettlement,
+        sunlight: float,
+        moisture: float,
+        plants: float,
+        budget: float,
+        needs: float,
+    ) -> tuple[float, float]:
+        """Return fresh cultivation and the separate withdrawal from wild vegetation."""
+        capacity = 0.8 * min(site.nursery, site.stock) * sunlight
+        cultivated = min(budget, capacity * min(1, 2 * moisture))
+        if (
+            needs > 0
+            and site.reserve >= needs
+            and site.productive_harvests >= 2
+            and not short_of_food(site.household_food)
+            and self.can_cultivate_seed(site)
+            and self.crop_covers_needs(site, site.stock, cultivated, needs)
+        ):
+            return cultivated, 0.0
+        gathered = min(0.15 * max(0, plants - self.founder_stock), capacity - cultivated)
+        return cultivated, gathered
 
     def _tend_nursery(self, site, hunter, animal, ration):
         """Grow the seed already entrusted to this community, debiting local forage."""
@@ -1375,7 +1867,7 @@ class SocietyRules(HusbandryRules, ToolPractice):
         wet = self.depth_at(i) > 0
         if site.nursery > 0:
             site.managed_harvest = site.farm_feed = site.field_tending = 0.0
-        aquatic = hunter is not None or (animal.is_inherited and animal.parent_slot == -1)
+        aquatic = is_swimmer(hunter, animal)
         if site.repeat_tool_due:
             site.repeat_tool_due = False
             if site.stock <= 0 or aquatic != wet or self.demography.inhabitants(self, site) <= 0:
@@ -1399,6 +1891,12 @@ class SocietyRules(HusbandryRules, ToolPractice):
         light = min(1, sun * self.exposed[self.region_band[i]])
         if light <= 0 or relief <= 0:
             return
+        if wet and site.founded_by_migrants and site.local_level < 2:
+            if site.working_tool_uses == 1:
+                self.repeat_wedge(site, hunter, animal, ration, instructor=True)
+            elif site.working_tool_uses >= 2:
+                self.work_shelf_team(site, ration)
+            return
         if site.nursery <= 0:
             if site.working_tool_uses < 2 or site.local_level < 1:
                 return
@@ -1421,12 +1919,12 @@ class SocietyRules(HusbandryRules, ToolPractice):
             plants.local_growth[i] = max(0, plants.local_growth[i] - gathered)
             site.reserve = max(0, min(3 * ration, site.reserve + profit))
             return
-        if not plants.established[i]:
+        if not plants.established[i] and (wet or not self.can_cultivate_seed(site)):
             return
         moisture = self.algal_rate[i] if wet else self.diversity.moisture[i]
-        capacity = 0.8 * min(site.nursery, site.stock) * light
-        cultivated = capacity * min(1, 2 * moisture)
-        gathered = min(0.15 * max(0, plants.stock[i] - self.founder_stock), capacity - cultivated)
+        wild = plants.stock[i] if plants.established[i] else 0
+        needs = 0 if wet else site.stock * (animal.upkeep + animal.added_development_cost)
+        cultivated, gathered = self.nursery_inputs(site, light, moisture, wild, float("inf"), needs)
         feed = cultivated + gathered
         growth = (
             feed * (1 if site.managed_crop else self.grazing_yield)
@@ -1497,9 +1995,7 @@ class SocietyRules(HusbandryRules, ToolPractice):
             _, hunter, animal = self.settlement_residents(site)
             if site.local_level < 3:
                 if site.working_tool_uses >= 2 and site.trained_helpers > 0:
-                    if (
-                        hunter is not None or (animal.is_inherited and animal.parent_slot == -1)
-                    ) and site.nursery <= 0:
+                    if is_swimmer(hunter, animal) and site.nursery <= 0:
                         if site.local_level >= 2 and not self.algae.established[site.region]:
                             continue
                         caught, cost = self.paired_catch(
@@ -1571,8 +2067,12 @@ class SocietyRules(HusbandryRules, ToolPractice):
             # A neighboring settlement of the same species may be on a different clock.
             self.societies._working_civilizations = {site.civilization_id for site in working}
             self._work_and_trade(self.societies, oxidant, working, harvest_year, True)
-            for home in working:
-                self._start_neighbor_farm(home)
+            # Work from the opening roster so today's arrivals cannot sponsor another move.
+            for home in tuple(working):
+                if not self._start_neighbor_farm(home):
+                    found_outpost(self, home)
+            if self.earthworks or self.retired_crossings:
+                self.finish_passages()
         finally:
             self.societies._working_civilizations = None
             self.year = harvest_year
@@ -1593,6 +2093,7 @@ class SocietyRules(HusbandryRules, ToolPractice):
         between_harvests: bool,
     ) -> None:
         # Ordinary harvests and paid rounds run the same operations in settlement order.
+        culture.spaceflight.age(self.year)
         standing_routes = self.previous_operating_routes(culture, sites)
         powered_ports = self.run_settlement_workshops(
             culture, atmospheric_oxidant, sites, harvest_year, between_harvests
@@ -1600,6 +2101,7 @@ class SocietyRules(HusbandryRules, ToolPractice):
         self.renew_operating_routes(culture, standing_routes)
         self.trade_settlement_goods(culture, powered_ports, sites)
         self.supply_and_operate_district_ports(culture, sites)
+        supply_remote_contacts(self, sites)
         self.trade_local_workshop_materials(sites)
         for site in sites:
             school = site.industry.school
@@ -1643,8 +2145,10 @@ class SocietyRules(HusbandryRules, ToolPractice):
             i = site.region
             population, hunter, animal = self.settlement_residents(site)
             upkeep = hunter.upkeep if hunter is not None else animal.upkeep
-            if between_harvests and animal is not None and not population.established[i]:
-                self._grow_outpost(site, animal)
+            if site.feed_rounds:
+                self._feed_new_nursery(site, between_harvests)
+            if between_harvests and not population.established[i]:
+                self._grow_outpost(site, hunter, animal)
             if not population.established[i] or site.species_id != (
                 hunter.species_id if hunter is not None else animal.species_id
             ):
@@ -1881,7 +2385,7 @@ class SocietyRules(HusbandryRules, ToolPractice):
         if order and site.reserve >= ration:
             return
         wet = self.depth_at(i) > 0
-        aquatic = hunter is not None or (animal.is_inherited and animal.parent_slot == -1)
+        aquatic = is_swimmer(hunter, animal)
         if wet != aquatic or site.local_level < 3 or self.demography.inhabitants(self, site) <= 0:
             return
         if wet:
@@ -1928,6 +2432,9 @@ class SocietyRules(HusbandryRules, ToolPractice):
         site.reserve += self.grazing_yield * (ground + shelled)
 
     def record_settlement_levels(self, culture, sites, between_harvests):
+        culture.prepare_grid_reserves(self.year, sites)
+        # A harvest can remove sites before this all-government review.
+        culture._grid_losses.clear()
         culture.current_level = 0
         for site in sites:
             if between_harvests and site.industry.machine_output > 0 and site.labor > 0:
@@ -1939,19 +2446,26 @@ class SocietyRules(HusbandryRules, ToolPractice):
                 site.food_press.order(site, self.year, self.founder_stock)
             higher = 0 if site.local_level < 3 else site.industry.finish()
             level = max(site.local_level, higher)
+            if level == 9 and culture._has_coordination(site):
+                level = 10
             if site.local_level >= 3:
                 site.industry.record_terminal_progress(self.year)
             site.new_workshop_peak = level > site.peak_level
             if level != site.current_level:
                 culture.report(self.year, site, level, self.describe_change(site, level))
             site.maintain_knowledge(self.year)
-            site.renew_farming(self.year)
+            site.renew_farming(
+                self.year, peer=culture.site_in_region(site, site.industry.last_packet_peer)
+            )
             culture.current_level = max(culture.current_level, level)
             if site.industry.records is not None:
                 culture.observe_market(self.year, site)
         if between_harvests:
             for site in culture.settlements:
                 culture.current_level = max(culture.current_level, site.current_level)
+
+        if culture.peak_level >= 8:
+            culture.spaceflight.refresh(self.year, culture.settlements, sites)
 
     def hire_foraging_mentors(self, culture):
         for lab in culture.settlements:
@@ -2168,6 +2682,10 @@ class SocietyRules(HusbandryRules, ToolPractice):
             return "A later crew reproduced the taught hoist design, fitted a mill coupling, and a powered mill processed ore."
         if level == 8:
             return "A successor learned the master gauge, fitted contacts to a different socket, and powered a working sensor."
+        if level == 10:
+            return _SHARED_RESERVE
         if level == 9:
+            if site.current_level == 10:
+                return _LOST_RESERVE
             return "Two settlements delivered replacement contacts, powered both ends of their link, and exchanged computer messages."
         return "A working capability changed."

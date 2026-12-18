@@ -5,7 +5,7 @@ namespace HeatonLife.Planet
     // Experimental one-donor feeding rule. At a single feeding ground, ordinary local hunters
     // and incoming trips compete for exposed prey. Only local handlers can shape and use wedges.
     // Invoke once per ecology tick. The caller commits the resulting food and effort debits once.
-    internal static class StoneWedgeTrial
+    internal static partial class StoneWedgeTrial
     {
         internal const double FeedingYield = .40;
         private const double HandlingShare = .25;
@@ -46,7 +46,7 @@ namespace HeatonLife.Planet
             }
         }
 
-        internal struct Practice
+        internal partial struct Practice
         {
             internal bool SawBlockedFood, PreviousWedgePaid;
             internal int FunctionalUseIntervals, ProfitableIntervals, InstructorPlusOne;
@@ -63,7 +63,7 @@ namespace HeatonLife.Planet
             { ResidentEffort = residentEffort; OpenDemand = openDemand; }
         }
 
-        internal readonly struct Harvest
+        internal readonly partial struct Harvest
         {
             internal readonly double OrdinaryCatch, CounterfactualCatch, Shaped, WorkCost, ShelteredCatch, NetGain;
             internal readonly bool DemonstratedToolUse, DemonstratedProfitablePractice;

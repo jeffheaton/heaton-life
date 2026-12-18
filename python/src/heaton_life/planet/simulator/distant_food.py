@@ -1,6 +1,12 @@
 """Ship stored food through inhabited settlements with working freight capacity."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .societies import PlanetsSettlement
 
 _RELIEF_TARGET = 0.55
 _DONOR_RESERVE = 0.60
@@ -61,7 +67,15 @@ def _eligible(web, site):
     )
 
 
-def _choose_route(web, recipient, stations, capacity):
+def _radio(site: PlanetsSettlement) -> bool:
+    return (
+        site.current_level >= 8
+        and site.industry.power_consumed > 0
+        and site.industry.electronic_readings > 0
+    )
+
+
+def _choose_route(web, recipient, stations, capacity, early):
     """Choose one donor using the widest shortest inhabited route to each reachable cell."""
     missing = (_RELIEF_TARGET - recipient.household_food) * recipient.stock
     if missing <= _MIN_CARGO or capacity[recipient] <= _MIN_CARGO:
@@ -95,6 +109,8 @@ def _choose_route(web, recipient, stations, capacity):
             path, bottleneck = approaches[other]
             if distance >= 2:
                 for donor in sites:
+                    if early and not _radio(donor):
+                        continue
                     limit = min(bottleneck, capacity[donor])
                     export = (donor.household_food - _DONOR_RESERVE) * donor.stock
                     amount = min(missing, export, limit)
@@ -162,6 +178,7 @@ class DistantFood:
         web = culture._web
         needs = {}
         pending = []
+        early = []
         for site in culture.sites:
             if site.household_food >= _RELIEF_TARGET - _RATION_TOLERANCE or not _eligible(
                 web, site
@@ -176,20 +193,26 @@ class DistantFood:
             needs[site] = need
             if need.year < year:
                 pending.append(site)
+            elif _radio(site) and culture.spaceflight.has_service(site.civilization_id):
+                early.append(site)
 
         for site in sorted(
             self.needs.keys() - needs.keys(), key=lambda site: (site.region, site.species_id)
         ):
             self._close(culture, year, site, self.needs[site])
         shipped = False
-        if pending:
+        if pending or early:
             stations, capacity = {}, {}
             for site in culture.sites:
                 if _eligible(web, site):
                     stations.setdefault((site.civilization_id, site.region), []).append(site)
                     capacity[site] = _capacity(site)
-            for recipient in sorted(pending, key=lambda s: (s.region, s.species_id)):
-                choice = _choose_route(web, recipient, stations, capacity)
+            # A radio request cannot preempt previously confirmed freight.
+            pending.sort(key=lambda s: (s.region, s.species_id))
+            pending.extend(sorted(early, key=lambda s: (s.region, s.species_id)))
+            for recipient in pending:
+                immediate = needs[recipient].year == year
+                choice = _choose_route(web, recipient, stations, capacity, immediate)
                 if choice is None:
                     continue
                 path, amount, limit = choice
@@ -225,6 +248,8 @@ class DistantFood:
                     True,
                     first,
                 )
+                if immediate:
+                    culture.spaceflight.record_use(year, "food", sender, recipient)
                 culture.record_distant_food(receipt)
                 shipped = True
 

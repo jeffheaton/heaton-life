@@ -24,16 +24,16 @@
         {
           "region": 5665,
           "opening": 3909167,
-          "closing": 3512863,
-          "food_deaths": 12141,
-          "water_deaths": 363086,
+          "closing": 3514689,
+          "food_deaths": 0,
+          "water_deaths": 362140,
           "moved_out": 0,
           "moved_in": 0
         },
         {
           "region": 5664,
           "opening": 75552975,
-          "closing": 77348215,
+          "closing": 76225831,
           "food_deaths": 0,
           "water_deaths": 0,
           "moved_out": 0,
@@ -74,16 +74,16 @@
         {
           "region": 5665,
           "opening": 3909167,
-          "closing": 3433933,
-          "food_deaths": 7336,
-          "water_deaths": 433346,
-          "moved_out": 35583,
+          "closing": 3428758,
+          "food_deaths": 0,
+          "water_deaths": 432102,
+          "moved_out": 35432,
           "moved_in": 0
         },
         {
           "region": 5664,
           "opening": 75552975,
-          "closing": 77356651,
+          "closing": 76229067,
           "food_deaths": 0,
           "water_deaths": 0,
           "moved_out": 0,

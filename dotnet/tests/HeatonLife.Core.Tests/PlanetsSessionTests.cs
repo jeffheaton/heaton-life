@@ -72,7 +72,7 @@ namespace HeatonLife.Tests
         public void SolarEarthOpensItsFirstNetworkAndReplaysTheSameCoast()
         {
             var session = PlanetsSession.Create("solar-earth", 20005);
-            const long firstLink = 1_389_009_566;
+            const long firstLink = 1_248_012_842;
             session.AdvanceTo(firstLink - 1);
             Assert.Equal(firstLink, session.World.NextCivilizationYear);
             Assert.True(session.Snapshot().PeakLevel < 9);
@@ -83,74 +83,129 @@ namespace HeatonLife.Tests
             foreach (var earth in new[] { rewound, reopened })
             {
                 earth.AdvanceTo(firstLink);
-                Assert.Equal(391, earth.ObserveSurface().water_depth_km.Count(d => d == 0));
+                Assert.Equal(393, earth.ObserveSurface().water_depth_km.Count(d => d == 0));
                 Assert.Equal(9, earth.Snapshot().CurrentLevel);
                 var web = earth.World.FoodWeb!;
-                Assert.Equal((612, 613), Assert.Single(web.WorkingDigitalPairs()));
+                Assert.Equal((518, 566), Assert.Single(web.WorkingDigitalPairs()));
                 for (long year = firstLink; year <= firstLink + 21; year++)
                 {
                     if (year > firstLink)
                     {
-                        Assert.Equal(year, earth.World.NextCivilizationYear);
+                        Assert.Equal(year <= firstLink + 13 ? year : 1_248_014_638, earth.World.NextCivilizationYear);
                         earth.AdvanceTo(year);
                     }
-                    Assert.Contains((612, 613), web.WorkingDigitalPairs());
-                    foreach (int region in new[] { 612, 613 })
+                    Assert.Contains((518, 566), web.WorkingDigitalPairs());
+                    foreach (int region in new[] { 518, 566 })
                     {
                         Assert.Contains(earth.InspectRegion(region).Settlements,
-                            site => site.Group == "Mammals" && site.CurrentLevel == 9);
+                            site => site.Group == "Invertebrates" && site.CurrentLevel == 9);
                         var endpoint = web.Societies!.Settlements.Single(site =>
-                            site.Region == region && site.SpeciesId == 1_000_020);
+                            site.Region == region && site.SpeciesId == 29);
                         Assert.Equal(year, endpoint.Industry.LastMessageYear);
                     }
-                    if (year >= firstLink + 3)
-                        Assert.Contains((611, 659), web.WorkingDigitalPairs());
                 }
-                // A working pair must exchange fresh messages after the initial annual checks.
-                earth.AdvanceTo(firstLink + 100);
-                Assert.Equal(2, earth.Snapshot().WorkingDigitalLinks);
-                foreach (int region in new[] { 612, 613 })
+                // Paid service continues between workshop shifts.
+                earth.AdvanceTo(firstLink + 70);
+                Assert.Equal((518, 566), Assert.Single(web.WorkingDigitalPairs()));
+                foreach (int region in new[] { 518, 566 })
                 {
                     var terminal = web.Societies!.Settlements.Single(site =>
-                        site.Region == region && site.SpeciesId == 1_000_020);
+                        site.Region == region && site.SpeciesId == 29);
                     Assert.Equal(earth.AgeYears, terminal.Industry.LastMessageYear);
                 }
-                earth.AdvanceTo(firstLink + 164);
-                Assert.Equal(2, earth.Snapshot().WorkingDigitalLinks);
-                earth.AdvanceTo(firstLink + 165);
-                Assert.Equal((611, 659), Assert.Single(web.WorkingDigitalPairs()));
-                foreach (int region in new[] { 612, 613 })
-                    Assert.Contains(earth.InspectRegion(region).Settlements,
-                        site => site.CurrentLevel < 9 && site.KnowledgeLevel == 9);
-                earth.AdvanceTo(firstLink + 227);
-                Assert.Single(web.WorkingDigitalPairs());
-                earth.AdvanceTo(firstLink + 228);
-                Assert.Equal(8, earth.Snapshot().CurrentLevel);
+
+                // Compare a single jump with annual observations around each transition.
+                void ObserveThrough(long year)
+                {
+                    if (ReferenceEquals(earth, reopened))
+                        while (earth.AgeYears < year) earth.AdvanceTo(earth.AgeYears + 1);
+                    else
+                        earth.AdvanceTo(year);
+                }
+                const long outage = 1_248_012_941;
+                earth.AdvanceTo(outage - 25);
+                ObserveThrough(outage - 1);
+                Assert.Equal((518, 566), Assert.Single(web.WorkingDigitalPairs()));
+                ObserveThrough(outage);
+                Assert.Equal(7, earth.Snapshot().CurrentLevel);
                 Assert.Equal(0, earth.Snapshot().WorkingDigitalLinks);
                 Assert.Equal(9, earth.Snapshot().KnowledgeLevel);
                 Assert.Equal(9, earth.Snapshot().PeakLevel);
+                earth.AdvanceTo(1_248_020_302);
+                Assert.Empty(web.WorkingDigitalPairs());
+                Assert.Equal(8, earth.Snapshot().KnowledgeLevel);
+                earth.AdvanceTo(1_248_020_303);
+                Assert.Equal((518, 566), Assert.Single(web.WorkingDigitalPairs()));
+
+                // Satellite repair plans connect three geographically isolated pairs. After service
+                // ends, losing a sixth pair forces the remaining five to regroup by ground links.
+                const long expansion = 1_396_000_000;
+                earth.AdvanceTo(expansion);
+                Assert.Equal(3, earth.Snapshot().WorkingDigitalLinks);
+                Assert.Contains((694, 695), web.WorkingDigitalPairs());
+                Assert.Equal(expansion + 1, earth.World.NextCivilizationYear);
+                ObserveThrough(expansion + 13);
+                Assert.Equal(new[] { 647, 648, 792, 840 }, earth.Snapshot().Settlements
+                    .Where(site => site.PlanetaryLinkReady && site.CoordinatedLinks == 2 && site.CoordinatedReach == 4)
+                    .Select(site => site.Region).OrderBy(region => region));
+                Assert.Equal(9, earth.Snapshot().CurrentLevel);
+                Assert.Equal(15, earth.Snapshot().WorkingDigitalLinks);
+                ObserveThrough(expansion + 14);
+                Assert.Equal(new[] { 548, 596, 647, 648, 792, 840 }, earth.Snapshot().Settlements
+                    .Where(site => site.PlanetaryLinkReady && site.CurrentLevel == 10 &&
+                        site.CoordinatedLinks == 3 && site.CoordinatedReach == 4)
+                    .Select(site => site.Region).OrderBy(region => region));
+                earth.AdvanceTo(1_396_108_980);
+                ObserveThrough(1_396_108_995);
+                Assert.Equal(10, earth.Snapshot().CurrentLevel);
+                Assert.Contains((839, 887), web.WorkingDigitalPairs());
+                Assert.Equal(6, earth.Snapshot().WorkingDigitalLinks);
+                Assert.Equal(6, earth.Snapshot().Settlements.Max(t => t.CoordinatedLinks));
+                ObserveThrough(1_396_108_996);
+                Assert.DoesNotContain((839, 887), web.WorkingDigitalPairs());
+                Assert.Equal(5, earth.Snapshot().WorkingDigitalLinks);
+                Assert.Equal(9, earth.Snapshot().CurrentLevel);
+                Assert.Equal(2, earth.Snapshot().Settlements.Max(t => t.CoordinatedLinks));
+                Assert.Equal(10, earth.Snapshot().Settlements.Count(t => t.PlanetaryLinkReady));
+
+                // Another ground pair goes dark later, after the network has already split.
+                earth.AdvanceTo(1_396_125_260);
+                ObserveThrough(1_396_125_275);
+                Assert.Equal(9, earth.Snapshot().CurrentLevel);
+                Assert.Contains((452, 500), web.WorkingDigitalPairs());
+                Assert.Equal(5, earth.Snapshot().WorkingDigitalLinks);
+                Assert.Equal(2, earth.Snapshot().Settlements.Max(t => t.CoordinatedLinks));
+                ObserveThrough(1_396_125_276);
+                Assert.DoesNotContain((452, 500), web.WorkingDigitalPairs());
+                Assert.Equal(4, earth.Snapshot().WorkingDigitalLinks);
+                Assert.Equal(9, earth.Snapshot().CurrentLevel);
+                Assert.Equal(2, earth.Snapshot().Settlements.Max(t => t.CoordinatedLinks));
+                Assert.Equal(10, earth.Snapshot().PeakLevel);
+                earth.AdvanceTo(1_396_167_180);
+                Assert.Equal((736, 737), Assert.Single(web.WorkingDigitalPairs()));
             }
         }
 
         [Fact]
         public void OriginalConditionsReachAnOperatingDigitalNetwork()
         {
-            var session = SolarFixture.Create(20005, PlanetsSession.OriginalModel);
+            var session = SolarFixture.Create(20043, PlanetsSession.OriginalModel);
             var opening = session.Snapshot();
-            session.AdvanceTo(1_741_002_744);
+            session.AdvanceTo(1_312_010_655);
             var world = session.Snapshot();
 
             // Compare the actual inhabitants and network endpoints at this point in the replay.
             Assert.Equal(0, opening.AgeYears);
             Assert.Equal(0, opening.Biomass);
             Assert.Empty(opening.Settlements);
-            Assert.Equal(42_000_000, session.World.MicrobialYear);
-            Assert.Equal(1_002_000_000, session.World.ComplexMulticellularityYear);
+            Assert.Equal(47_000_000, session.World.MicrobialYear);
+            Assert.Equal(771_000_000, session.World.ComplexMulticellularityYear);
             Assert.Equal(9, world.CurrentLevel);
-            Assert.Equal(9, world.PeakLevel);
+            Assert.Equal(10, world.PeakLevel);
             Assert.Equal(1, world.WorkingDigitalLinks);
-            Assert.Equal(32, world.Settlements.Count);
-            Assert.Equal((769, 770), Assert.Single(session.World.FoodWeb!.WorkingDigitalPairs()));
+            Assert.Equal(68, world.Settlements.Count);
+            Assert.Equal(.0035218088658101445, world.Groups.Single(g => g.Group == "Plants").Biomass, 15);
+            Assert.Equal((449, 450), Assert.Single(session.World.FoodWeb!.WorkingDigitalPairs()));
             Assert.Equal(12, world.Groups.Select(g => g.Group).Distinct().Count());
             var city = world.Settlements.First(s => s.CurrentLevel == 9);
             var region = session.InspectRegion(city.Region);
@@ -161,28 +216,35 @@ namespace HeatonLife.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => session.InspectRegion(world.RegionCount));
 
             // Observe the last paid exchange before service fails.
-            Assert.Equal(1_741_092_123, session.World.NextCivilizationYear);
-            session.AdvanceTo(1_741_003_238);
-            Assert.Equal((769, 770), Assert.Single(session.World.FoodWeb.WorkingDigitalPairs()));
-            session.AdvanceTo(1_741_003_239);
+            Assert.Equal(1_312_016_029, session.World.NextCivilizationYear);
+            session.AdvanceTo(1_312_010_659);
+            Assert.Equal((449, 450), Assert.Single(session.World.FoodWeb.WorkingDigitalPairs()));
+            session.AdvanceTo(1_312_010_660);
             var offline = session.Snapshot();
             Assert.Equal(0, offline.WorkingDigitalLinks);
-            Assert.Equal(7, offline.CurrentLevel);
+            Assert.Equal(8, offline.CurrentLevel);
             Assert.Equal(9, offline.KnowledgeLevel);
-            Assert.Equal(9, offline.PeakLevel);
+            Assert.Equal(10, offline.PeakLevel);
 
             // Knowledge erodes, then a successor reconnects before the next ecology update.
-            session.AdvanceTo(1_741_003_314);
+            session.AdvanceTo(1_312_016_004);
             Assert.Equal(8, session.Snapshot().KnowledgeLevel);
-            session.AdvanceTo(1_741_003_389);
+            session.AdvanceTo(1_312_016_103);
             Assert.Equal(7, session.Snapshot().KnowledgeLevel);
-            Assert.Equal(9, session.Snapshot().PeakLevel);
-            session.AdvanceTo(1_741_092_973);
+            Assert.Equal(10, session.Snapshot().PeakLevel);
+            session.AdvanceTo(1_312_016_700);
             Assert.Equal(9, session.Snapshot().CurrentLevel);
-            Assert.Equal((769, 770), Assert.Single(session.World.FoodWeb.WorkingDigitalPairs()));
-            session.AdvanceTo(1_762_009_769);
-            Assert.Equal(0, session.Snapshot().WorkingDigitalLinks);
-            Assert.Equal(9, session.Snapshot().PeakLevel);
+            var rebuilt = new[] { (449, 450), (497, 498), (544, 545), (547, 595) };
+            Assert.Equal(rebuilt,
+                session.World.FoodWeb.WorkingDigitalPairs().OrderBy(pair => pair.From));
+            // Only three original pairs still fund their replacement crews here.
+            session.AdvanceTo(1_312_106_355);
+            Assert.Equal(rebuilt.Take(3),
+                session.World.FoodWeb.WorkingDigitalPairs().OrderBy(pair => pair.From));
+            Assert.Equal(.0035102046605793623, session.Snapshot().Groups.Single(g => g.Group == "Plants").Biomass, 15);
+            session.AdvanceTo(1_313_000_000);
+            Assert.Equal((592, 593), Assert.Single(session.World.FoodWeb.WorkingDigitalPairs()));
+            Assert.Equal(10, session.Snapshot().PeakLevel);
         }
 
         private static byte[] Save(PlanetsSession session)
@@ -293,6 +355,32 @@ namespace HeatonLife.Tests
         }
 
         [Theory]
+        [InlineData("planets-coastal/57", PlanetsSession.Model)]
+        [InlineData("planets-coastal/57-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/53", PlanetsSession.Model)]
+        [InlineData("planets-coastal/53-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/52", PlanetsSession.Model)]
+        [InlineData("planets-coastal/52-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/51", PlanetsSession.Model)]
+        [InlineData("planets-coastal/51-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/50", PlanetsSession.Model)]
+        [InlineData("planets-coastal/50-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/49", PlanetsSession.Model)]
+        [InlineData("planets-coastal/49-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/48", PlanetsSession.Model)]
+        [InlineData("planets-coastal/48-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/47", PlanetsSession.Model)]
+        [InlineData("planets-coastal/47-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/46", PlanetsSession.Model)]
+        [InlineData("planets-coastal/46-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/45", PlanetsSession.Model)]
+        [InlineData("planets-coastal/45-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/44", PlanetsSession.Model)]
+        [InlineData("planets-coastal/44-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/43", PlanetsSession.Model)]
+        [InlineData("planets-coastal/43-original-weathering", PlanetsSession.OriginalModel)]
+        [InlineData("planets-coastal/42", PlanetsSession.Model)]
+        [InlineData("planets-coastal/42-original-weathering", PlanetsSession.OriginalModel)]
         [InlineData("planets-coastal/41", PlanetsSession.Model)]
         [InlineData("planets-coastal/41-original-weathering", PlanetsSession.OriginalModel)]
         [InlineData("planets-coastal/40", PlanetsSession.Model)]

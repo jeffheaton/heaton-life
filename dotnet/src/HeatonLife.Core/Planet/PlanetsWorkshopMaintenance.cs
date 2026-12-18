@@ -4,7 +4,7 @@ namespace HeatonLife.Planet
 {
     // A million-year interval accounts for the work of successive cohorts. Equipment, stores
     // and staffing are per unit of local population. Inter-port cargo is measured in absolute mass.
-    public sealed class PlanetsWorkshopMaintenance
+    public sealed partial class PlanetsWorkshopMaintenance
     {
         public double Specialists { get; private set; }
         public double Trainees { get; private set; }
@@ -102,7 +102,9 @@ namespace HeatonLife.Planet
             double benchCapacity = Math.Min(.48 * availableSkill / machiningLabor,
                 site.BuildableUnits(machiningLabor, metalPerPart));
             double order = Math.Min(Math.Max(0, stockGoal - SpareParts), Math.Min(benchCapacity, metalBudget));
-            PartsMade = Math.Min(order, site.AvailablePower / powerPerPart);
+            // A busy spare bench must leave power for the line it is servicing.
+            double linePower = Math.Min(.5 * site.AvailablePower, .32 * installedMachine / .55);
+            PartsMade = Math.Min(order, (site.AvailablePower - linePower) / powerPerPart);
             if (PartsMade > 0 && site.PayDesignWork(PartsMade * machiningLabor, PartsMade * metalPerPart))
             {
                 MachiningPower = PartsMade * powerPerPart;

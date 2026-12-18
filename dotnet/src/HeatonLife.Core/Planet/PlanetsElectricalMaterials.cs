@@ -3,7 +3,7 @@ using System;
 namespace HeatonLife.Planet
 {
     /// <summary>Physical purchases and installation receipts in absolute regional quantities.</summary>
-    public sealed class PlanetsElectricalLedger
+    public sealed partial class PlanetsElectricalLedger
     {
         public double GeneratorConductorMass { get; internal set; }
         public double ContactConductorMass { get; internal set; }

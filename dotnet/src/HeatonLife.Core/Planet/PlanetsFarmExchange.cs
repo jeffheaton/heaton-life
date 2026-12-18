@@ -28,12 +28,12 @@ namespace HeatonLife.Planet
 
     public sealed partial class PlanetsFoodWeb
     {
-        private void StartNeighborFarm(PlanetsSettlement home)
+        private bool StartNeighborFarm(PlanetsSettlement home)
         {
             if (home.LocalLevel < 3 || home.Nursery <= 0 || home.TrainedHelpers <= 0 ||
-                home.Stock <= 0 || diversity == null || home.ManagedHarvest <= 0) return;
+                home.Stock <= 0 || diversity == null || home.ManagedHarvest <= 0) return false;
             var pop = SettlementPopulation(home, out var hunter, out var animal);
-            if (hunter != null || DepthAt(home.Region) > 0) return;
+            if (IsSwimmer(hunter, animal) || DepthAt(home.Region) > 0) return false;
             int key = home.Slot - home.Region;
             var plants = Shore!.Plants.Population;
             double best = 0;
@@ -55,43 +55,121 @@ namespace HeatonLife.Planet
                     target = j;
                 }
             }
-            if (target < 0 || !censusSlots.TryGetValue(pop, out var slot)) return;
-            var residents = slot.Species.Find(s => s.Id == home.SpeciesId)?.Residents;
-            if (residents == null || residents[target] <= 0 || residents[home.Region] <= 0) return;
+            if (target < 0 || !censusSlots.TryGetValue(pop, out var slot)) return false;
+            var residents = slot.FindSpecies(home.SpeciesId)?.Residents;
+            if (residents == null || residents[target] <= 0 || residents[home.Region] <= 0) return false;
             double seed = Math.Min(.16 * home.Nursery, .1 * pop.Stock[target]);
             double cost = Math.Min(.2 * home.Reserve, .25 * seed);
             if (seed <= viableStock || cost <= 0 || home.Reserve - cost < .12 * home.Stock * animal!.Upkeep)
-                return;
+                return false;
             home.Nursery -= seed;
             home.Reserve -= cost;
             var away = societies!.At(key + target) ??
                 societies.Add(key + target, target, home.SpeciesId, home.Group, year, founder: home);
+            InvalidateFoodRegion(target);
             away.Stock = pop.Stock[target];
             away.Nursery += .85 * seed;
             away.ManagedCrop = home.ManagedCrop;
             away.TrainedHelpers += Math.Min(.1 * home.TrainedHelpers, Math.Min(cost * animal.Learning, .1 * away.Stock));
             away.WorkingToolUses = Math.Max(away.WorkingToolUses, 1);
+            return true;
         }
 
-        private void GrowOutpost(PlanetsSettlement site, PlanetsAnimal animal)
+        private void GrowOutpost(PlanetsSettlement site, FoodWebPopulation pop, AquaticHunter? hunter, PlanetsAnimal? animal)
         {
             int i = site.Region;
-            var pop = animal.Population;
-            var plants = Shore!.Plants.Population;
+            bool wet = IsSwimmer(hunter, animal);
             if (site.Nursery <= 0 || site.TrainedHelpers <= 0 || pop.Stock[i] <= 0 ||
-                animal.Suitability[i] <= 0 || !plants.Established[i] || DepthAt(i) > 0) return;
-            // Sponsor a few generations of local feeding, never count seed as offspring.
-            double growth = Math.Min(animal.Suitability[i] * pop.Stock[i], .05 * plants.Stock[i] * GrazingYield);
-            double food = (growth + (animal.Upkeep + animal.AddedDevelopmentCost) * pop.Stock[i]) / GrazingYield;
-            if (growth <= 0 || food > plants.Stock[i] - founderStock) return;
-            plants.Stock[i] -= food;
-            plants.LocalGrowth[i] = Math.Max(0, plants.LocalGrowth[i] - food);
+                wet != (DepthAt(i) > 0) || wet && !site.FoundedByMigrants) return;
+            var foodSource = wet ? Grazers : Shore!.Plants.Population;
+            if (!foodSource.Established[i]) return;
+            double available = wet ? MobileGrazers(i) : foodSource.Stock[i];
+            double net = LocalReturn(hunter, animal, i);
+            double upkeep = hunter?.Upkeep ?? (animal!.Upkeep + animal.AddedDevelopmentCost);
+            // Only local feeding earns establishment. Protected prey and seed stay untouched.
+            double growth = Math.Min(net * pop.Stock[i], .05 * available * GrazingYield);
+            double food = (growth + upkeep * pop.Stock[i]) / GrazingYield;
+            if (growth <= 0 || food > available - founderStock) return;
+            if (wet) TakeBankPrey(i, food);
+            else
+            {
+                foodSource.Harvest(i, food);
+                foodSource.LocalGrowth[i] = Math.Max(0, foodSource.LocalGrowth[i] - food);
+            }
             pop.Stock[i] += growth;
             pop.LocalGrowth[i] += growth;
             site.Stock = pop.Stock[i];
-            Commit(pop, Shore.Grazers.Loss, landAnimal: animal, onlyRegion: i);
+            Commit(pop, hunter?.Loss ?? Shore!.Grazers.Loss, landAnimal: animal, onlyRegion: i);
             if (censusSlots.TryGetValue(pop, out var slot)) slot.PreviousStock[i] = pop.Stock[i];
             RefreshStockCensus(pop);
+        }
+
+        // A proven land crop can keep growing from viable seed after wild plants disappear.
+        internal bool CanCultivateSeed(PlanetsSettlement site, double? currentStock = null)
+        {
+            int i = site.Region;
+            double stock = currentStock ?? site.Stock;
+            return site.ManagedCrop && site.PeakLevel >= 3 && site.Nursery > viableStock &&
+                site.WorkingToolUses >= 2 && site.SuccessfulTeams >= 2 && stock > 0 &&
+                site.TrainedHelpers >= .002 * stock && DepthAt(i) <= 0 &&
+                diversity != null && diversity.Moisture[i] > 0 && stoneTrial != null &&
+                stoneTrial.Relief[i] > 0 && initialFlux > 0 && light[i] > 0 && exposed[regionBand[i]] > 0;
+        }
+
+        // Require a local breeding population in the right habitat for this field.
+        internal bool CanContinueFarm(PlanetsSettlement site)
+        {
+            if (site.RepeatToolDue || !CanCultivateSeed(site)) return false;
+            var pop = SettlementPopulation(site, out var hunter, out var animal);
+            return !IsSwimmer(hunter, animal) && pop.Established[site.Region] &&
+                pop.Stock[site.Region] >= viableStock && site.SpeciesId == animal!.SpeciesId &&
+                RegionInhabitants(site) > 0;
+        }
+
+        // Work a single lapsed nursery without running trade or production elsewhere.
+        internal bool TryLocalHarvest(PlanetsSettlement site, long at)
+        {
+            if (site.CurrentLevel != 2 || site.LocalLevel != 2 || site.PeakLevel < 3 ||
+                site.ProductiveHarvests >= 2 || site.Reserve <= .05 * site.Stock || !CanContinueFarm(site))
+                return false;
+            SettlementPopulation(site, out var hunter, out var animal);
+            double upkeep = hunter?.Upkeep ?? animal!.Upkeep;
+            var plants = Shore!.Plants.Population;
+            double before = plants.Stock[site.Region];
+            int previous = site.ProductiveHarvests;
+            long harvestYear = year;
+            year = at;
+            try
+            {
+                TendNursery(site, hunter, animal, site.Stock * upkeep);
+                if (plants.Stock[site.Region] < before) RefreshStockCensus(plants);
+                return site.ProductiveHarvests > previous && site.ManagedHarvest > 0;
+            }
+            finally
+            {
+                year = harvestYear;
+            }
+        }
+
+        private static bool CropCoversNeeds(PlanetsSettlement site, double stock, double cultivated, double needs)
+        {
+            double growth = cultivated - AlgalUpkeep * site.Nursery;
+            if (growth <= 0) return false;
+            double harvest = Math.Max(.48 * growth, site.Nursery + growth - stock);
+            return GrazingYield * harvest - .007 * Math.Min(site.Nursery, stock) >= needs;
+        }
+
+        // Cultivation intercepts sunlight. Only the supplement is taken from wild plants.
+        private (double cultivated, double gathered) NurseryInputs(PlanetsSettlement site, double sunlight,
+            double moisture, double plants, double budget, double needs)
+        {
+            double capacity = .8 * Math.Min(site.Nursery, site.Stock) * sunlight;
+            double cultivated = Math.Min(budget, capacity * Math.Min(1, 2 * moisture));
+            if (needs > 0 && site.Reserve >= needs && site.ProductiveHarvests >= 2 && !ShortOfFood(site.HouseholdFood) &&
+                CanCultivateSeed(site) && CropCoversNeeds(site, site.Stock, cultivated, needs))
+                return (cultivated, 0);
+            double gathered = Math.Min(.15 * Math.Max(0, plants - founderStock), capacity - cultivated);
+            return (cultivated, gathered);
         }
 
         // See spec/planets.md, Civilizations between ecology updates.
@@ -117,6 +195,12 @@ namespace HeatonLife.Planet
             double sun = initialFlux * (1 + brightening * (year / 1_000_000L)) * light[i];
             double sunlight = Math.Min(1, sun * exposed[regionBand[i]]);
             if (sunlight <= 0 || relief <= 0) return;
+            if (wet && site.FoundedByMigrants && site.LocalLevel < 2)
+            {
+                if (site.WorkingToolUses == 1) RepeatWedge(site, hunter, animal, ration, instructor: true);
+                else if (site.WorkingToolUses >= 2) WorkShelfTeam(site, ration);
+                return;
+            }
             if (site.Nursery <= 0)
             {
                 if (site.WorkingToolUses < 2 || site.LocalLevel < 1) return;
@@ -127,16 +211,16 @@ namespace HeatonLife.Planet
                 TeamHarvest(site, site.Stock, site.TrainedHelpers, animal!.Manipulation * site.MineralAccess,
                     animal.PlantDiet, ref available, ref prey, ref profit, out double caught);
                 TakeBankPrey(donor, before - prey);
-                plants.Stock[i] -= caught;
+                plants.Harvest(i, caught);
                 plants.LocalGrowth[i] = Math.Max(0, plants.LocalGrowth[i] - caught);
                 site.Reserve = Math.Max(0, Math.Min(3 * ration, site.Reserve + profit));
                 return;
             }
-            if (!plants.Established[i]) return;
+            if (!plants.Established[i] && (wet || !CanCultivateSeed(site))) return;
             double moisture = wet ? algalRate[i] : diversity!.Moisture[i];
-            double capacity = .8 * Math.Min(site.Nursery, site.Stock) * sunlight;
-            double cultivated = capacity * Math.Min(1, 2 * moisture);
-            double gathered = Math.Min(.15 * Math.Max(0, plants.Stock[i] - founderStock), capacity - cultivated);
+            double wild = plants.Established[i] ? plants.Stock[i] : 0;
+            double needs = wet ? 0 : site.Stock * (animal!.Upkeep + animal.AddedDevelopmentCost);
+            var (cultivated, gathered) = NurseryInputs(site, sunlight, moisture, wild, double.PositiveInfinity, needs);
             double feed = cultivated + gathered;
             double growth = feed * (site.ManagedCrop ? 1 : GrazingYield) -
                 (site.ManagedCrop ? AlgalUpkeep : GrazerUpkeep) * site.Nursery;
@@ -146,7 +230,7 @@ namespace HeatonLife.Planet
             double work = .007 * Math.Min(site.Nursery, site.Stock);
             double net = GrazingYield * harvest - work;
             if (net <= 0) return;
-            plants.Stock[i] -= gathered;
+            plants.Harvest(i, gathered);
             plants.LocalGrowth[i] = Math.Max(0, plants.LocalGrowth[i] - gathered);
             if (wet && Shore != null) Shore.AlgalSurplus[i] = Math.Max(0, Shore.AlgalSurplus[i] - gathered);
             site.Nursery += growth - harvest;

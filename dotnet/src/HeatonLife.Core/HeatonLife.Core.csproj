@@ -54,6 +54,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../tools/PlanetsCheckpointGenerator/PlanetsCheckpointGenerator.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" SkipGetTargetFrameworkProperties="true" />
     <!-- The only grant. Downstream hosts (the Unity app's EditMode suite among them)
          build on the public API: the platform self-check (SelfCheck) is public, so no
          host needs internals to prove its runtime. -->

@@ -37,6 +37,9 @@ def test_modern_earth_outage_and_recovery_match_shared_vector():
         assert sum(s.power_consumed > 0 for s in census.settlements) == expected["powered"]
         assert census.working_digital_links == expected["working_links"]
         assert sum(link.online for link in census.recovery_links) == expected["working_links"]
+        assert sum(
+            r.count for r in session.satellite_benefits if r.kind == "repair"
+        ) == expected["repair_dispatches"]
     assert 0 < CASE["observations"][0]["powered"] < len(powered)
     assert CASE["observations"][1]["working_links"] > 0
     samples = {s.region: asdict(s) for s in storm.settlements}

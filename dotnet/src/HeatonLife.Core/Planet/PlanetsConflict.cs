@@ -4,10 +4,10 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>A dated decision and the cumulative regional and home-front costs of one dispute.</summary>
-    public sealed class PlanetsConflictEvent
+    public sealed partial class PlanetsConflictEvent
     {
         public long Year { get; }
-        public long StartedYear { get; }
+        public long StartedYear => episodeDetails?.StartedYear ?? Year;
         public string Phase { get; }
         public string Reason { get; }
         public string Cause { get; }
@@ -15,14 +15,14 @@ namespace HeatonLife.Planet
         public int SecondCivilizationId { get; }
         public int FirstRegion { get; }
         public int SecondRegion { get; }
-        public int PressureYears { get; }
+        public int PressureYears => episodeDetails?.PressureYears ?? 1;
         /// <summary>The side withdrawing its claim, or zero when neither side withdrew.</summary>
-        public int WithdrawingCivilizationId { get; }
+        public int WithdrawingCivilizationId => episodeDetails?.WithdrawingCivilizationId ?? 0;
         /// <summary>The side that delivered a negotiated share of its food, or zero.</summary>
-        public int SharingCivilizationId { get; }
-        public double SharedFood { get; }
+        public int SharingCivilizationId => episodeDetails?.SharingCivilizationId ?? 0;
+        public double SharedFood => episodeDetails?.SharedFood ?? 0;
         /// <summary>The enforceable canal allocation agreed at withdrawal, if the dispute concerned a canal.</summary>
-        public string WaterTerm { get; }
+        public string WaterTerm => episodeDetails?.WaterTerm ?? "";
         public int TerritoryRegion { get; }
         public int ClaimantCivilizationId { get; }
         public int ControllerCivilizationId { get; }
@@ -34,12 +34,12 @@ namespace HeatonLife.Planet
         public int Grievance { get; }
         public double Tribute { get; }
         public double AdministrationCost { get; }
-        public long FirstDeaths { get; }
-        public long SecondDeaths { get; }
-        public double FirstFoodLost { get; }
-        public double SecondFoodLost { get; }
-        public double FirstSupportFood { get; }
-        public double SecondSupportFood { get; }
+        public long FirstDeaths => episodeDetails?.FirstDeaths ?? 0;
+        public long SecondDeaths => episodeDetails?.SecondDeaths ?? 0;
+        public double FirstFoodLost => episodeDetails?.FirstFoodLost ?? 0;
+        public double SecondFoodLost => episodeDetails?.SecondFoodLost ?? 0;
+        public double FirstSupportFood => episodeDetails?.FirstSupportFood ?? 0;
+        public double SecondSupportFood => episodeDetails?.SecondSupportFood ?? 0;
 
         internal PlanetsConflictEvent(long year, PlanetsConflict episode, string phase, string reason)
         {
@@ -49,18 +49,42 @@ namespace HeatonLife.Planet
             TerritoryTerm = right?.Term ?? ""; Leadership = right?.Leadership ?? ""; PublicSignal = right?.Signal ?? "";
             Trust = right?.Trust ?? 0; Grievance = right?.Grievance ?? 0;
             Tribute = right?.Tribute ?? 0; AdministrationCost = right?.Cost ?? 0;
-            Year = year; StartedYear = episode.Start; Phase = phase; Reason = reason; Cause = episode.Cause;
+            Year = year; Phase = phase; Reason = reason; Cause = episode.Cause;
             FirstCivilizationId = episode.First.Site.CivilizationId; SecondCivilizationId = episode.Second.Site.CivilizationId;
             FirstRegion = episode.First.Region; SecondRegion = episode.Second.Region;
-            FirstDeaths = episode.First.Deaths; SecondDeaths = episode.Second.Deaths;
-            FirstFoodLost = episode.First.Food; SecondFoodLost = episode.Second.Food;
-            FirstSupportFood = episode.First.Support; SecondSupportFood = episode.Second.Support;
-            PressureYears = episode.PressureYears; WithdrawingCivilizationId = episode.Withdrawal;
-            SharingCivilizationId = episode.Sharer; SharedFood = episode.SharedFood; WaterTerm = episode.WaterTerm;
+            if (episode.Start != year || episode.PressureYears != 1 || episode.Withdrawal != 0 ||
+                episode.Sharer != 0 || episode.WaterTerm.Length != 0 || episode.First.Deaths != 0 ||
+                episode.Second.Deaths != 0 || BitConverter.DoubleToInt64Bits(episode.SharedFood) != 0 ||
+                BitConverter.DoubleToInt64Bits(episode.First.Food) != 0 || BitConverter.DoubleToInt64Bits(episode.Second.Food) != 0 ||
+                BitConverter.DoubleToInt64Bits(episode.First.Support) != 0 || BitConverter.DoubleToInt64Bits(episode.Second.Support) != 0)
+                episodeDetails = new EpisodeDetails(episode);
+        }
+
+        // Most territory agreements have no losses, relief or dispute duration.
+        // Store the extra fields only for episodes that need them. Receipts must
+        // never reference the mutable parties or a living settlement.
+        private readonly EpisodeDetails? episodeDetails;
+
+        private sealed partial class EpisodeDetails
+        {
+            internal readonly long StartedYear, FirstDeaths, SecondDeaths;
+            internal readonly int PressureYears, WithdrawingCivilizationId, SharingCivilizationId;
+            internal readonly double SharedFood, FirstFoodLost, SecondFoodLost, FirstSupportFood, SecondSupportFood;
+            internal readonly string WaterTerm;
+
+            internal EpisodeDetails(PlanetsConflict episode)
+            {
+                StartedYear = episode.Start;
+                FirstDeaths = episode.First.Deaths; SecondDeaths = episode.Second.Deaths;
+                FirstFoodLost = episode.First.Food; SecondFoodLost = episode.Second.Food;
+                FirstSupportFood = episode.First.Support; SecondSupportFood = episode.Second.Support;
+                PressureYears = episode.PressureYears; WithdrawingCivilizationId = episode.Withdrawal;
+                SharingCivilizationId = episode.Sharer; SharedFood = episode.SharedFood; WaterTerm = episode.WaterTerm;
+            }
         }
     }
 
-    internal sealed class PlanetsConflictParty
+    internal sealed partial class PlanetsConflictParty
     {
         internal readonly PlanetsSettlement Site;
         internal readonly int Region;
@@ -69,7 +93,7 @@ namespace HeatonLife.Planet
         internal PlanetsConflictParty(PlanetsSettlement site) { Site = site; Region = site.Region; }
     }
 
-    internal sealed class PlanetsConflict
+    internal sealed partial class PlanetsConflict
     {
         internal readonly long Start;
         internal readonly PlanetsConflictParty First, Second;

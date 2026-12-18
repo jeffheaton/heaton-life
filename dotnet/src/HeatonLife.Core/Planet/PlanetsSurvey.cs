@@ -86,6 +86,9 @@ namespace HeatonLife.Planet
             waterline = lastWaterline = terrain.Waterline(climate.SurfaceWaterInventory);
             climate.BandSurfaceShare.CopyTo(exposed);
             exposed.CopyTo(lastExposed, 0);
+            // Farms can be active before the next ecology update.
+            double flux = initialFlux * (1 + brightening * climate.SampledTick);
+            for (int i = 0; i < RegionCount; i++) UpdateLandClimate(i, climate, flux);
             // Keep ocean habitat independent of the temperature of the air above sea ice.
             var landGrowth = new double?[RegionCount];
             for (int i = 0; i < RegionCount; i++)
@@ -225,9 +228,10 @@ namespace HeatonLife.Planet
             {
                 int level = site.LocalLevel >= 3 ? site.Industry.Finish() : site.LocalLevel;
                 culture.Report(year, site, level, "Surveyed residents operate the settlement’s equipment.");
-                site.RenewFarming(year, surveyed: true);
+                site.RenewFarming(year, surveyed: true, peer: culture.SiteInRegion(site, site.Industry.LastPacketPeer));
                 culture.CurrentLevel = Math.Max(culture.CurrentLevel, level);
             }
+            culture.RefreshSatellites(year, culture.WorkshopRoster, survey: true);
             culture.RecordOpeningAdministrations();
             FinishSurveyCensus(year);
         }

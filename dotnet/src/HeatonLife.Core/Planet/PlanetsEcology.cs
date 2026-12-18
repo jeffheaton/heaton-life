@@ -120,7 +120,6 @@ namespace HeatonLife.Planet
             ClimateHistory = climateSamples.AsReadOnly();
             ClimateEvents = climateEvents.AsReadOnly();
             StartClimateHistory(config, false);
-            BiosphereHistory = biosphereSamples.AsReadOnly();
             RecordBiosphere(AgeYears);
             for (int i = 0; i < Bands; i++)
             {
@@ -139,6 +138,9 @@ namespace HeatonLife.Planet
         public void AdvanceTo(long ageYears)
         {
             if (ageYears < AgeYears || ageYears > Engine.MaxYear) throw new ArgumentOutOfRangeException(nameof(ageYears));
+            // External changes can arrive between advances. Refresh at the next
+            // opening without disrupting the projection of a partial interval.
+            FoodWeb?.InvalidateHouseholds();
             if (sunlightEndYear > 0 && sunlightEndYear <= ageYears)
             {
                 AdvanceThrough(sunlightEndYear);
@@ -196,13 +198,19 @@ namespace HeatonLife.Planet
             if (ageYears == AgeYears) return;
             if (transientCensus)
             {
-                biosphereSamples.RemoveAt(biosphereSamples.Count - 1);
+                biosphereSamples.RemoveLast();
                 transientCensus = false;
             }
+            FoodWeb?.Societies?.Service.Invalidate();
             int targetTick = (int)(ageYears / MillionYears);
-            while (lastTick < targetTick || NextCivilizationYear <= ageYears)
+            while (lastTick < targetTick || NextCivilizationYear <= ageYears || nextRangeYear <= ageYears)
             {
                 long sample = NextProductionBoundary();
+                if (nextRangeYear < sample && nextRangeYear < NextCivilizationYear && nextRangeYear <= ageYears)
+                {
+                    AdvanceRange(nextRangeYear);
+                    continue;
+                }
                 if (NextCivilizationYear < sample && NextCivilizationYear <= ageYears)
                 {
                     AdvanceWorkshops(NextCivilizationYear);
@@ -223,13 +231,14 @@ namespace HeatonLife.Planet
                 if (pendingGifts != null) ObserveGiftRecipients(sample);
                 DiscoverConflicts(sample, null);
                 ScheduleWorkshops(sample);
+                ScheduleRange(sample);
             }
             AdvanceDisturbances(ageYears);
             AgeYears = ageYears;
-            if ((FoodWeb?.Societies?.Settlements.Count > 0 || FoodWeb?.PlantRecoverySinceTick == true) &&
+            if ((rangeOrigin >= 0 || FoodWeb?.Societies?.Settlements.Count > 0 || FoodWeb?.PlantRecoverySinceTick == true) &&
                 biosphereSamples[biosphereSamples.Count - 1].Year != ageYears)
             {
-                RecordBiosphere(ageYears);
+                RecordBiosphere(ageYears, transient: true);
                 transientCensus = true;
             }
         }

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .crafts import PlanetsElectricalLedger
+from .crafts import PlanetsElectricalLedger, _covers_order
 
 _ORE = 1.05 / 0.78
 _WORK = _ORE + 0.55
@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from .societies import PlanetsSettlement
 
 _REPLACEMENT = 0.00020 / 25
+_RECOVERED = 0.5 * _REPLACEMENT
 
 
 class ServiceBudget:
@@ -64,6 +65,8 @@ class ServiceBudget:
         self.boards = shop._circuits
         self.mill = self._can_cut(shop, self.delivery)
         self.deficit = self._unfunded(site)
+        self.reserve = shop._grid_parts
+        self.recycles = self._can_recover(site)
         # Solve for the overlap of four budgets. A replacement face is cut only
         # once stored contacts can no longer cover the whole outgoing shipment.
         spare = max(0.0, self.boards - 0.00035) if self.mill else 0.0
@@ -91,13 +94,16 @@ class ServiceBudget:
             and amount * 0.55 <= port.technicians
         )
 
+    def _crew(self, site: PlanetsSettlement, cut: float) -> float:
+        extraction = (self.metal + cut * _ORE) / (0.24 * site.mineral_access)
+        return self.work + cut * _WORK + extraction
+
     def _unfunded(self, site: PlanetsSettlement) -> float:
         cut = self.delivery + 0.00035 / 25
         income = site.available_network_surplus
         if site.mineral_access <= 0 or income <= 0 or not self._can_cut(site.industry, cut):
             return 1.0
-        extraction = (self.metal + cut * _ORE) / (0.24 * site.mineral_access)
-        crew = self.work + cut * _WORK + extraction
+        crew = self._crew(site, cut)
         if (
             site.trained_helpers < crew * site.stock
             or site.managed_harvest < 0.25 * crew * site.stock
@@ -105,9 +111,68 @@ class ServiceBudget:
             return 1.0
         return 1 - min(1.0, 0.23 * income / (0.25 * crew), 0.38 * income / crew)
 
+    def _can_recover(self, site: PlanetsSettlement) -> bool:
+        # Maintenance has first claim on each budget. A district using its
+        # stores to keep the link alive cannot fund a recycling shift.
+        if self.deficit != 0 or site.mineral_access <= 0 or site.current_level < 9:
+            return False
+        shop = site.industry
+        port = shop.regional_port
+        cut = self.delivery + 0.00035 / 25
+        if (
+            port is None
+            or not port.operating
+            or not port.installed
+            or shop._site_population <= 0
+            or port.students <= 0
+            or port.generation < 2 * shop._terminal_power
+            or port.technicians < self.handling + cut * 0.55 + 2 * _RECOVERED
+            or cut * _POWER + 0.5 * _RECOVERED > port.generation - shop._terminal_power
+        ):
+            return False
+        crew = self._crew(site, cut) + 2 * _RECOVERED
+        income = site.available_network_surplus
+        return (
+            site.trained_helpers >= crew * site.stock
+            and site.managed_harvest >= 0.25 * crew * site.stock
+            and 0.38 * income >= crew
+            and 0.23 * income >= 0.25 * crew
+        )
+
+    def recover(self, shop: PlanetsIndustry, last: int, end: int) -> int:
+        """Return the date of a newly filled reserve, or zero if no review is due."""
+        if not self.recycles:
+            return 0
+        target = 0.001 * shop._site_population
+        if _covers_order(shop._grid_parts, target):
+            return 0
+
+        # Use the same opening balance for any number of intermediate observations.
+        def mass(years: int) -> float:
+            return self.reserve + years * _RECOVERED * shop._site_population
+
+        shop._grid_parts = min(target, mass(end - self.start))
+        if not _covers_order(shop._grid_parts, target):
+            return 0
+        shop._grid_parts = target
+        elapsed = max(
+            last + 1 - self.start,
+            int((target - self.reserve) / (_RECOVERED * shop._site_population)),
+        )
+        # The transition uses the same floating-point tolerance as a detailed shift.
+        while elapsed > last + 1 - self.start and _covers_order(mass(elapsed - 1), target):
+            elapsed -= 1
+        while elapsed < end - self.start and not _covers_order(mass(elapsed), target):
+            elapsed += 1
+        return self.start + min(elapsed, end - self.start)
+
     def unchanged(self, site: PlanetsSettlement, last: int) -> bool:
         shop = site.industry
-        if self.mill != self._can_cut(shop, self.delivery) or self.deficit != self._unfunded(site):
+        if (
+            self.mill != self._can_cut(shop, self.delivery)
+            or self.deficit != self._unfunded(site)
+            or self.recycles != self._can_recover(site)
+        ):
             return False
         elapsed = (last - self.start) * self.deficit
         made = max(0.0, elapsed * self.delivery - self.contacts)
@@ -177,6 +242,9 @@ class ServiceBudget:
         port.freight, port.fitting_time = self.freight, self.handling
         shop.power_generated = port.generation
         port.paid_power = shop._terminal_power
+        if self.recycles:
+            port.fitting_time += 2 * _RECOVERED
+            port.paid_power += 0.5 * _RECOVERED
         shop.power_consumed = port.paid_power + _POWER * (
             port.contacts_made + renewed * (0.00035 / 25)
         )
@@ -192,11 +260,12 @@ def _budget(site: PlanetsSettlement, other: PlanetsSettlement, last: int) -> Ser
     return ServiceBudget(site, other, last)
 
 
-def maintain_networks(web: PlanetsFoodWeb | None, through: int) -> int | None:
+def maintain_networks(web: PlanetsFoodWeb | None, through: int, before_loss=None) -> int | None:
     if web is None or web.societies is None or web.societies.peak_level < 3:
         return None
     culture = web.societies
     missed: list[tuple[int, PlanetsSettlement]] = []
+    filled: list[tuple[int, PlanetsSettlement]] = []
     for a in culture.settlements:
         x = a.industry
         last = x._last_exchange_year
@@ -230,27 +299,82 @@ def maintain_networks(web: PlanetsFoodWeb | None, through: int) -> int | None:
             x._receive(y)
             y._receive(x)
             x._service_budget, y._service_budget = left, right
+            one = left.recover(x, last, end)
+            two = right.recover(y, last, end)
+            if (
+                (one or two)
+                and a.civilization_id == b.civilization_id
+                and a.current_level >= 9
+                and b.current_level >= 9
+                and not a.planetary_link_ready
+                and a.planetary_readiness == 1
+                and b.planetary_readiness == 1
+            ):
+                filled.append((max(one, two), a))
         if end < through:
             missed.extend(((end + 1, a), (end + 1, b)))
     last_outage = max((when for when, _ in missed), default=None)
     # Service has now been projected through the requested date or the first
     # shortfall. Its paid crews prove continuity while exchanging messages.
-    changes = [(when, site, False) for when, site in missed]
+    # Publish new reserves after all losses on the same date. The stores
+    # already reflect the full projection, so only activate dated pairs.
+    terminal, crew, planting, ready = range(4)
+    changes = [(when, terminal, site) for when, site in missed]
+    changes.extend((when, ready, site) for when, site in filled)
     for site in culture.settlements:
+        retry = site._next_planting
         due = site._farm_lapse
-        if due is None or due > through or site.current_level < 3:
-            continue
-        due = max(due, (site.industry._last_exchange_year or 0) + 1)
-        if due <= through:
-            changes.append((due, site, True))
-            years, _ = site.farm_endowment()
-            if years and due + years <= through:
-                changes.append((due + years, site, True))
+        if due is not None and due <= through and site.current_level >= 3:
+            due = max(due, (site.industry._last_exchange_year or 0) + 1)
+            if due <= through:
+                changes.append((due, crew, site))
+                years, _ = site.farm_endowment()
+                if years and due + years <= through:
+                    changes.append((due + years, crew, site))
+                elif not site._keeping_farms and not years:
+                    retry = due + 100
+        # A long step may contain both trials. Only a paid first crop confirms the second.
+        if retry is not None and retry <= through:
+            changes.append((retry, planting, site))
+            if retry + 100 <= through:
+                changes.append((retry + 100, planting, site))
     if changes:
-        for when, site, lapse in sorted(changes, key=lambda item: item[0]):
-            if lapse:
+        prior = None
+        gains: set[int] = set()
+        refresh = False
+        for when, action, site in sorted(changes, key=lambda item: item[:2]):
+            if action == planting and site._next_planting != when:
+                continue
+            if action != ready and before_loss is not None:
+                before_loss(when)
+            if prior is not None and when != prior:
+                culture.resolve_grid_losses(prior, gains)
+                if refresh:
+                    culture.spaceflight.refresh(prior, culture.settlements)
+                gains.clear()
+                refresh = False
+            prior = when
+            if action == ready:
+                peer = culture.site_in_region(site, site.industry.last_packet_peer)
+                if (
+                    peer is not None
+                    and peer.civilization_id == site.civilization_id
+                    and peer.industry.last_packet_peer == site.region
+                    and site.current_level >= 9
+                    and peer.current_level >= 9
+                    and site.planetary_readiness == 1
+                    and peer.planetary_readiness == 1
+                ):
+                    site._planetary_partner, peer._planetary_partner = peer, site
+                    gains.add(site.civilization_id)
+                continue
+            refresh = True
+            if action == planting:
+                site.replant(web, when)
+                continue
+            if action == crew:
                 local = site._keeping_farms
-                level = site.lose_farming(when)
+                level = site.lose_farming(when, web)
                 culture.report(
                     when,
                     site,
@@ -276,6 +400,10 @@ def maintain_networks(web: PlanetsFoodWeb | None, through: int) -> int | None:
                 shop.level,
                 "The two settlements could no longer pay for staffed terminals and deliveries.",
             )
+        if prior is not None:
+            culture.resolve_grid_losses(prior, gains)
+            if refresh:
+                culture.spaceflight.refresh(prior, culture.settlements)
         culture.current_level = max(site.current_level for site in culture.settlements)
         if last_outage is not None and web.first_working_digital_site() is None:
             return last_outage

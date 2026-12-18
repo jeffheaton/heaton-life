@@ -38,20 +38,20 @@ namespace HeatonLife.Planet
     /// <summary>A local school of millwrights. The workshop demonstrates a hoist on a trial
     /// load, passes its actual rigging pattern to apprentices, and tests their replica before
     /// allowing it to lift a full mill coupling. Work, ore and meals are charged at the site.</summary>
-    public sealed class PlanetsMachineDesign
+    public sealed partial class PlanetsMachineDesign
     {
         // Each additional moving pulley doubles ideal purchase and adds friction and travel.
         // A hand workshop can thread up to four moving stages in the available frame.
         private const int MaximumRatio = 16;
         private int candidateRatio = 1;
         private long year;
-        private struct Pattern
+        private partial struct Pattern
         {
             public int Ratio;
             public long Learned, Taught;
         }
         private Pattern instructor, apprentice, nextInstructor, nextApprentice, reproduced;
-        private struct Installation
+        private partial struct Installation
         {
             public int Ratio;
             public long Learned, Taught, Reproduced, Assembled;

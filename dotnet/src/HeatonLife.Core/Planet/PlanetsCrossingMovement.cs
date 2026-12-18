@@ -7,7 +7,7 @@ namespace HeatonLife.Planet
         // A track belongs to one ecological population and incarnation. Start with an
         // empty center founded from one bank alone. Simultaneous movement never carries
         // newcomers over two edges in one tick, and mixed origins cannot prove a route.
-        private sealed class PassageWitness
+        private sealed partial class PassageWitness
         {
             internal int Birth, Source = -1, Incoming = -1, Leaving = -1;
             internal bool CanFound;
@@ -24,7 +24,7 @@ namespace HeatonLife.Planet
 
         // Once migrants have reached the far bank, their local survival is independent
         // of the structure they used. Multiple donors leave the source of establishment uncertain.
-        private sealed class FarBankPopulation
+        private sealed partial class FarBankPopulation
         {
             internal readonly PlanetsCrossingWatch Watch;
             internal readonly PlanetsSpeciesCrossing Entry;

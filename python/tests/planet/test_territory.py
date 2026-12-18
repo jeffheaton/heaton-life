@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from solar_fixture import solar_config
 
-from heaton_life.planet import PlanetsSession
+from heaton_life.planet import PlanetsSession, list_starters
 from heaton_life.planet.simulator.conflicts import CivilizationConflicts
 from heaton_life.planet.simulator.societies import PlanetsSocieties
 
@@ -243,24 +243,24 @@ def test_territorial_politics_matches_shared_world_vector():
 
 
 def test_independently_evolved_settlements_fight_over_the_same_harvest():
-    config = solar_config()
-    config.bands, config.sectors = 12, 24
-    session = PlanetsSession.create(config, 20036)
+    config = next(s.config for s in list_starters() if s.id == "solar-earth")
+    config.bands, config.sectors = 8, 16
+    session = PlanetsSession.create(config, 29924)
     outbreak = session.advance_to_next_war(4_540_000_000)
     assert outbreak is not None
     assert outbreak.cause == "territory"
-    assert outbreak.public_signal == "unequal_services"
+    assert outbreak.public_signal == "unequal_access"
     assert outbreak.phase == "war"
-    assert session.age_years == 2_526_000_005
-    assert outbreak.first_region == outbreak.second_region == 139
+    assert session.age_years == 2_692_000_005
+    assert outbreak.first_region == outbreak.second_region == 24
     sites = session.world.food_web.societies.settlements
     pair = (outbreak.first_civilization_id, outbreak.second_civilization_id)
     first, second = (
         next(s for s in sites if s.region == outbreak.first_region and s.civilization_id == civ)
         for civ in pair
     )
-    assert first.civilization_id != second.civilization_id
-    assert (first.current_level, second.current_level) == (6, 3)
+    assert pair == (5, 8)
+    assert (first.current_level, second.current_level) == (3, 3)
     assert first.managed_crop == second.managed_crop
     a = (first.managed_harvest + first.cooperative_catch) / first.stock
     b = (second.managed_harvest + second.cooperative_catch) / second.stock
@@ -273,10 +273,10 @@ def test_independently_evolved_settlements_fight_over_the_same_harvest():
         and (e.first_civilization_id, e.second_civilization_id) == pair
         and e.phase == "ceasefire"
     )
-    assert end.year == outbreak.year + 2
-    assert (end.reason, end.territory_term) == ("supplies_restored", "charter")
-    assert end.withdrawing_civilization_id == 0
-    assert (end.first_deaths, end.second_deaths) == (929, 232)
+    assert end.year == outbreak.year + 4
+    assert (end.reason, end.territory_term) == ("provisions_exhausted", "charter")
+    assert end.withdrawing_civilization_id == first.civilization_id
+    assert (end.first_deaths, end.second_deaths) == (66_612, 16_653)
     assert any(
         e.year == end.year + 3
         and e.started_year == outbreak.started_year

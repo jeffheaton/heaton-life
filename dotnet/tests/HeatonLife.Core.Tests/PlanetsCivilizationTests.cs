@@ -46,6 +46,38 @@ namespace HeatonLife.Tests
         }
 
         [Fact]
+        public void WorkshopSitesFollowTheGlobalOrderAfterNewArrivalsAndSwapDeletion()
+        {
+            var societies = new PlanetsSocieties(5);
+            var west = societies.Add(0, 0, 11, "Birds");
+            var east = societies.Add(1, 1, 11, "Birds");
+            var first = societies.Add(2, 2, 11, "Birds", founder: west);
+            Assert.Equal(new[] { west, first }, societies.WorkshopSites(west.CivilizationId));
+            var last = societies.Add(3, 3, 11, "Birds", founder: west);
+            Assert.Equal(new[] { west, first, last }, societies.WorkshopSites(west.CivilizationId));
+            societies.Remove(1); // East disappears and the last arrival moves into its slot.
+            Assert.Empty(societies.WorkshopSites(east.CivilizationId));
+            Assert.Equal(new[] { west, last, first }, societies.WorkshopSites(west.CivilizationId));
+        }
+
+        [Fact]
+        public void WorkshopSitesFollowTheNewGovernmentWhenAColonyBecomesIndependent()
+        {
+            int[][] neighbors = { new[] { 1 }, new[] { 0, 2 }, new[] { 1 } };
+            var societies = new PlanetsSocieties(3, neighbors);
+            var home = societies.Add(0, 0, 11, "Birds");
+            var colony = societies.Add(2, 2, 11, "Birds", founder: home);
+            colony.FoundedByMigrants = true;
+            colony.LocalLevel = 3;
+            colony.Stock = colony.ManagedHarvest = 1;
+            Assert.Equal(new[] { home, colony }, societies.WorkshopSites(home.CivilizationId));
+            societies.Report(10, colony, 3, "First harvest");
+            Assert.NotEqual(home.CivilizationId, colony.CivilizationId);
+            Assert.Same(home, Assert.Single(societies.WorkshopSites(home.CivilizationId)));
+            Assert.Same(colony, Assert.Single(societies.WorkshopSites(colony.CivilizationId)));
+        }
+
+        [Fact]
         public void OlderSurveyKeepsItsSingleNamedCivilizationThroughMigration()
         {
             var opening = PlanetStarters.All.Single(s => s.Id == "earth-modern");

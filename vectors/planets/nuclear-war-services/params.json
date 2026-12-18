@@ -408,9 +408,9 @@
         "formerly_dark_powered": 575,
         "formerly_dark_ever_powered": 575,
         "total_powered": 1968,
-        "working_links": 954,
+        "working_links": 955,
         "contact_workshops": 727,
-        "contact_exporters": 719,
+        "contact_exporters": 718,
         "contact_importers": 721
       }
     ]
@@ -425,11 +425,11 @@
         "region": 7602,
         "inhabited": true,
         "powered": true,
-        "repair_coverage": 0.2981021184301767,
+        "repair_coverage": 0.863849765258216,
         "deliveries": [
           {
             "sender_region": 7730,
-            "repair_share": 0.2981021184301767
+            "repair_share": 0.863849765258216
           }
         ]
       },

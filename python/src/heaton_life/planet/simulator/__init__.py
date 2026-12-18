@@ -13,6 +13,12 @@ from .exchanges import PlanetsExchangePreview, PlanetsExchangeWatch
 from .impact import PlanetsBiosphereSample, PlanetsImpactReport
 from .megadrought import PlanetsDroughtResponse, PlanetsMegadrought
 from .migration import PlanetsSettlementMigration
+from .orbits import (
+    PlanetsSatellite,
+    PlanetsSatelliteBenefit,
+    PlanetsSatelliteEvent,
+    PlanetsSatelliteLink,
+)
 from .power_outages import (
     PlanetsContactDelivery,
     PlanetsPowerOutage,
@@ -73,6 +79,10 @@ __all__ = [
     "PlanetsRecoveryLink",
     "PlanetsRecoveryTerminal",
     "PlanetsRegionSnapshot",
+    "PlanetsSatellite",
+    "PlanetsSatelliteBenefit",
+    "PlanetsSatelliteEvent",
+    "PlanetsSatelliteLink",
     "PlanetsSession",
     "PlanetsSettlementMigration",
     "PlanetsSettlementSnapshot",

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>Measured changes from a player intervention, including the observation when its forcing ends (spec/planets.md).</summary>
-    public sealed class PlanetsDisasterReport
+    public sealed partial class PlanetsDisasterReport
     {
         public string Kind { get; }
         public long Year { get; }
@@ -65,7 +65,7 @@ namespace HeatonLife.Planet
             Kind == "nuclear_war" ? .45 : 0) * AtmosphericRetention * Remaining(year);
     }
 
-    internal readonly struct PlanetsDisasterCensus
+    internal readonly partial struct PlanetsDisasterCensus
     {
         internal readonly double Food, Biomass;
         internal readonly int Species, Links;
@@ -381,7 +381,7 @@ namespace HeatonLife.Planet
             return year;
         }
 
-        private void AdvanceDisturbances(long through, bool production = false)
+        private void AdvanceDisturbances(long through, bool production = false, bool workshop = false)
         {
             while (activeDisasters != null || activeConflicts.Count > 0 || serviceRecovery != null || nextTitleReview <= through)
             {
@@ -393,7 +393,9 @@ namespace HeatonLife.Planet
                 AdvanceImpactWinter(year);
                 bool scheduled = serviceRecovery != null && year == nextServiceCheck ||
                     activeDisasters?.Exists(d => d.Kind == "nuclear_war") == true;
-                MaintainNetworks(scheduled || year == NextProductionBoundary() ? year - 1 : year);
+                bool beforeProduction = scheduled || year == NextProductionBoundary();
+                MaintainNetworks(beforeProduction ? year - 1 : year);
+                if (beforeProduction) FoodWeb?.Societies?.AgeSatellites(year);
                 if (activeDisasters == null)
                 {
                     FoodWeb!.ProjectPlantRecovery(year, habitat);
@@ -486,7 +488,7 @@ namespace HeatonLife.Planet
                 }
             }
             AdvanceImpactWinter(through);
-            MaintainNetworks(production ? through - 1 : through);
+            MaintainNetworks(production ? through - 1 : through, workshop);
             FoodWeb?.ProjectPlantRecovery(through, habitat);
             FoodWeb?.ProjectSettlementFood(through);
         }

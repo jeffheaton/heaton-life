@@ -90,6 +90,10 @@ def _open_food_web(world, config, source, measured):
         world.habitat.surface_water_inventory
     )
     web.exposed[:] = web.last_exposed[:] = world.habitat.band_surface_share
+    # Farms can be active before the next ecology update.
+    flux = web.initial_flux * (1 + web.brightening * world.habitat.sampled_tick)
+    for i in range(web.region_count):
+        web.update_land_climate(i, world.habitat, flux)
     dedicated = {entry.group for entry in opening.species if entry.intelligent}
     basal = dict(
         zip(("Bacteria", "Archaea", "Protists", "Fungi"), world.microbes.populations, strict=True)
@@ -215,8 +219,13 @@ def _open_food_web(world, config, source, measured):
         culture.report(
             web.year, site, level, "Surveyed residents operate the settlement’s equipment."
         )
-        site.renew_farming(web.year, surveyed=True)
+        site.renew_farming(
+            web.year,
+            surveyed=True,
+            peer=culture.site_in_region(site, site.industry.last_packet_peer),
+        )
         culture.current_level = max(culture.current_level, level)
+    culture.spaceflight.refresh(web.year, culture.settlements, culture.settlements, survey=True)
     culture.record_opening_administrations()
     web.demography.finish_survey(web, web.year)
 

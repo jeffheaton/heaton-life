@@ -42,8 +42,22 @@ namespace HeatonLife.Planet
         public int CurrentLevel { get; }
         public int PeakLevel { get; }
         public int KnowledgeLevel { get; }
+        /// <summary>Fraction of the emergency grid reserve filled by recycling worn contacts.</summary>
+        public double PlanetaryReadiness { get; }
+        /// <summary>Both endpoints of this working domestic link have full grid reserves.</summary>
+        public bool PlanetaryLinkReady { get; }
+        public int CoordinatedLinks { get; }
+        public int CoordinatedReach { get; }
+        /// <summary>True if the site began as a sponsored outpost, even before its first local achievement.</summary>
+        public bool FoundedByMigrants { get; }
         /// <summary>All local residents of the species maintaining this settlement.</summary>
         public long Inhabitants { get; }
+        /// <summary>Current annual births per thousand residents, before migration.</summary>
+        public double BirthsPerThousand { get; }
+        /// <summary>Annual deaths per thousand, excluding acute disaster losses.</summary>
+        public double DeathsPerThousand { get; }
+        /// <summary>Residents supportable with current food and services. Zero if unavailable.</summary>
+        public long CarryingCapacity { get; }
         /// <summary>Energy actually consumed by the site's machines and terminals in the latest update.</summary>
         public double PowerConsumed { get; }
         /// <summary>Public works still standing in the local industry ledger.</summary>
@@ -57,10 +71,17 @@ namespace HeatonLife.Planet
         public double OreInventory { get; }
         public double SpareParts { get; }
 
-        internal PlanetsSettlementSnapshot(PlanetsSettlement site, long residents, long year)
+        internal PlanetsSettlementSnapshot(PlanetsSettlement site, long residents, long year,
+            (double births, double deaths, long capacity) rates = default)
         {
+            (BirthsPerThousand, DeathsPerThousand, CarryingCapacity) = rates;
             (Region, SpeciesId, Group, CurrentLevel, PeakLevel, Inhabitants) =
                 (site.Region, site.SpeciesId, site.Group, site.CurrentLevel, site.PeakLevel, residents);
+            PlanetaryReadiness = site.PlanetaryReadiness;
+            PlanetaryLinkReady = site.PlanetaryLinkReady;
+            CoordinatedLinks = site.CoordinatedLinks;
+            CoordinatedReach = site.CoordinatedReach;
+            FoundedByMigrants = site.FoundedByMigrants;
             KnowledgeLevel = residents > 0 ? site.KnowledgeAt(year) : 0;
             CivilizationId = site.CivilizationId;
             CivilizationName = site.CivilizationName;
@@ -122,9 +143,14 @@ namespace HeatonLife.Planet
         internal static List<PlanetsSettlementSnapshot> CopySettlements(PlanetsFoodWeb web, int? region, long year)
         {
             var result = new List<PlanetsSettlementSnapshot>();
+            var totals = new Dictionary<int, double>();
+            web.SumFarmOutputs(totals);
             foreach (var site in web.Societies!.Settlements)
                 if (!region.HasValue || site.Region == region.Value)
-                    result.Add(new PlanetsSettlementSnapshot(site, web.RegionInhabitants(site), year));
+                {
+                    long residents = web.RegionInhabitants(site);
+                    result.Add(new PlanetsSettlementSnapshot(site, residents, year, web.VitalRates(site, residents, totals)));
+                }
             return result;
         }
 
@@ -241,10 +267,13 @@ namespace HeatonLife.Planet
         internal PlanetsRegionSnapshot[] ObserveRegions(long year)
         {
             var byRegion = new List<PlanetsSettlementSnapshot>?[RegionCount];
+            var totals = new Dictionary<int, double>();
+            SumFarmOutputs(totals);
             foreach (var site in Societies!.Settlements)
             {
                 var local = byRegion[site.Region] ??= new List<PlanetsSettlementSnapshot>();
-                local.Add(new PlanetsSettlementSnapshot(site, RegionInhabitants(site), year));
+                long residents = RegionInhabitants(site);
+                local.Add(new PlanetsSettlementSnapshot(site, residents, year, VitalRates(site, residents, totals)));
             }
 
             var regions = new PlanetsRegionSnapshot[RegionCount];

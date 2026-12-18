@@ -5,7 +5,7 @@ using System.Collections.ObjectModel;
 namespace HeatonLife.Planet
 {
     /// <summary>Coastal run-up and the local terrain when a tsunami arrives. Distances and elevations are in kilometers.</summary>
-    public sealed class PlanetsTsunami
+    public sealed partial class PlanetsTsunami
     {
         internal const double PeakRunupKm = .012;
         internal const double HeadLossPerKm = .001;

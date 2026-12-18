@@ -4,7 +4,7 @@ namespace HeatonLife.Planet
 {
     // The season in a deep-time update represents repeated flowering or schooling
     // under that climate. Shares come out of actual regional production.
-    public sealed class PlanetsSeasonalFront
+    public sealed partial class PlanetsSeasonalFront
     {
         internal double[][] Available, Next;
         internal int[] TakenBy;

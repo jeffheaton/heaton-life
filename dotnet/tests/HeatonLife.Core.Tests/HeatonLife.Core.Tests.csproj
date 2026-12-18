@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../../tools/PlanetsEarthComparison/NetworkContinuity.cs" Link="Benchmark/NetworkContinuity.cs" />
     <ProjectReference Include="..\..\src\HeatonLife.Core\HeatonLife.Core.csproj" />
     <ProjectReference Include="..\..\src\HeatonLife.Lenia.IO\HeatonLife.Lenia.IO.csproj" />
   </ItemGroup>

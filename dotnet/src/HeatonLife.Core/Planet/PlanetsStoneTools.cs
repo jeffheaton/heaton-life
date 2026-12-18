@@ -122,7 +122,7 @@ namespace HeatonLife.Planet
             return default;
         }
 
-        private sealed class StoneTrialState
+        private sealed partial class StoneTrialState
         {
             public int Species, Region;
             public bool CanExperiment, UseProfitableCatch;

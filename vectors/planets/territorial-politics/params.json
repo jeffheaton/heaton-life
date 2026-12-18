@@ -13,9 +13,9 @@
       "events": [],
       "rights": [],
       "populations": [
-        4246727,
-        83283047,
-        8188207
+        4026017,
+        78164262,
+        7762652
       ]
     },
     {
@@ -25,9 +25,9 @@
       "events": [],
       "rights": [],
       "populations": [
-        395318,
-        25543682,
-        6456176
+        368965,
+        24180694,
+        6497499
       ]
     },
     {
@@ -68,9 +68,9 @@
         }
       ],
       "populations": [
-        453198,
-        24381290,
-        6492061
+        355353,
+        24110587,
+        6497499
       ]
     }
   ],
@@ -78,20 +78,20 @@
     "starter": "solar-earth",
     "bands": 8,
     "sectors": 16,
-    "seed": 20048,
-    "region": 90,
-    "first": 14,
-    "second": 15,
+    "seed": 26430,
+    "region": 23,
+    "first": 8,
+    "second": 11,
     "harvest_shift": {
-      "year": 2096000000,
+      "year": 2632000000,
       "second_to_first": 0.55,
       "first_food": 0.55,
       "sunlight_percent": -10
     },
-    "end": 2096000036,
+    "end": 2632000038,
     "events": [
       {
-        "year": 2094000000,
+        "year": 2632000000,
         "phase": "agreement",
         "reason": "charter_signed",
         "term": "charter",
@@ -99,147 +99,131 @@
         "controller": 0
       },
       {
-        "year": 2095000000,
-        "phase": "settlement",
-        "reason": "access_ended",
-        "term": "restored",
-        "claimant": 0,
-        "controller": 0
-      },
-      {
-        "year": 2095000000,
-        "phase": "agreement",
-        "reason": "charter_signed",
-        "term": "charter",
-        "claimant": 0,
-        "controller": 0
-      },
-      {
-        "year": 2096000000,
-        "phase": "settlement",
-        "reason": "access_ended",
-        "term": "restored",
-        "claimant": 0,
-        "controller": 0
-      },
-      {
-        "year": 2096000000,
-        "phase": "agreement",
-        "reason": "charter_signed",
-        "term": "charter",
-        "claimant": 0,
-        "controller": 0
-      },
-      {
-        "year": 2096000001,
+        "year": 2632000001,
         "phase": "dispute",
         "reason": "charter_breached",
         "term": "contested",
-        "claimant": 15,
+        "claimant": 11,
         "controller": 0
       },
       {
-        "year": 2096000003,
+        "year": 2632000003,
         "phase": "clash",
         "reason": "persistent_claim",
         "term": "contested",
-        "claimant": 15,
+        "claimant": 11,
         "controller": 0
       },
       {
-        "year": 2096000006,
+        "year": 2632000006,
         "phase": "war",
         "reason": "failed_talks",
         "term": "contested",
-        "claimant": 15,
+        "claimant": 11,
         "controller": 0
       },
       {
-        "year": 2096000007,
+        "year": 2632000007,
         "phase": "war_year",
         "reason": "continuing_claim",
         "term": "contested",
-        "claimant": 15,
+        "claimant": 11,
         "controller": 0
       },
       {
-        "year": 2096000008,
+        "year": 2632000008,
         "phase": "war_year",
         "reason": "continuing_claim",
         "term": "contested",
-        "claimant": 15,
+        "claimant": 11,
         "controller": 0
       },
       {
-        "year": 2096000009,
+        "year": 2632000009,
         "phase": "war_year",
         "reason": "continuing_claim",
         "term": "contested",
-        "claimant": 15,
+        "claimant": 11,
         "controller": 0
       },
       {
-        "year": 2096000010,
+        "year": 2632000010,
         "phase": "war_year",
         "reason": "continuing_claim",
         "term": "contested",
-        "claimant": 15,
+        "claimant": 11,
         "controller": 0
       },
       {
-        "year": 2096000011,
+        "year": 2632000011,
+        "phase": "war_year",
+        "reason": "continuing_claim",
+        "term": "contested",
+        "claimant": 11,
+        "controller": 0
+      },
+      {
+        "year": 2632000012,
+        "phase": "war_year",
+        "reason": "continuing_claim",
+        "term": "contested",
+        "claimant": 11,
+        "controller": 0
+      },
+      {
+        "year": 2632000013,
         "phase": "settlement",
         "reason": "jurisdiction_conceded",
         "term": "exclusive",
-        "claimant": 15,
-        "controller": 15
+        "claimant": 11,
+        "controller": 11
       },
       {
-        "year": 2096000011,
+        "year": 2632000013,
         "phase": "ceasefire",
         "reason": "provisions_exhausted",
         "term": "exclusive",
-        "claimant": 15,
-        "controller": 15
+        "claimant": 11,
+        "controller": 11
       },
       {
-        "year": 2096000014,
+        "year": 2632000016,
         "phase": "peace",
         "reason": "truce_held",
         "term": "exclusive",
-        "claimant": 15,
-        "controller": 15
+        "claimant": 11,
+        "controller": 11
       },
       {
-        "year": 2096000031,
+        "year": 2632000033,
         "phase": "dispute",
         "reason": "levy_challenged",
         "term": "contested",
-        "claimant": 14,
-        "controller": 15
+        "claimant": 8,
+        "controller": 11
       },
       {
-        "year": 2096000033,
+        "year": 2632000035,
         "phase": "clash",
         "reason": "persistent_claim",
         "term": "contested",
-        "claimant": 14,
-        "controller": 15
+        "claimant": 8,
+        "controller": 11
       },
       {
-        "year": 2096000036,
+        "year": 2632000038,
         "phase": "settlement",
         "reason": "joint_control_restored",
         "term": "charter",
-        "claimant": 14,
+        "claimant": 8,
         "controller": 0
       },
       {
-        "year": 2096000036,
+        "year": 2632000038,
         "phase": "ceasefire",
         "reason": "negotiated",
         "term": "charter",
-        "claimant": 14,
+        "claimant": 8,
         "controller": 0
       }
     ]

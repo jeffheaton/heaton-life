@@ -34,9 +34,9 @@ namespace HeatonLife.Tests
         [Fact]
         public void InhabitedNetworkLosesARealEndpointAndTheRecoveredClockIsDeterministic()
         {
-            const long start = 1_741_002_744;
-            var first = SolarFixture.Create(20005, PlanetsSession.OriginalModel).World;
-            var second = SolarFixture.Create(20005, PlanetsSession.OriginalModel).World;
+            const long start = 1_312_010_655;
+            var first = SolarFixture.Create(20043, PlanetsSession.OriginalModel).World;
+            var second = SolarFixture.Create(20043, PlanetsSession.OriginalModel).World;
             first.AdvanceTo(start);
             second.AdvanceTo(start);
             int endpoint = Assert.Single(first.FoodWeb!.WorkingDigitalPairs()).From;
@@ -64,12 +64,11 @@ namespace HeatonLife.Tests
         [Fact]
         public void ImpactWinterBlocksSettlementGrowthAtTheNextEcologyBoundary()
         {
-            // The first network has already failed by the boundary. Check the same inhabited
-            // area here separately from the direct loss of a working terminal above.
-            const long start = 1_741_999_999;
-            var world = SolarFixture.Create(20005, PlanetsSession.OriginalModel).World;
+            // Strike the same inhabited area one year before the ecology update.
+            const long start = 1_312_999_999;
+            var world = SolarFixture.Create(20043, PlanetsSession.OriginalModel).World;
             world.AdvanceTo(start);
-            var receipt = world.TriggerAsteroidImpact(769);
+            var receipt = world.TriggerAsteroidImpact(449);
             Assert.True(receipt.SettlementsAfter > 0);
             world.AdvanceTo(start + 1);
             Assert.True(world.ImpactSunlightFraction < .1);

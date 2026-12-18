@@ -173,12 +173,26 @@ def smoke(expected: dict[str, Any], runner: Path | None) -> None:
             seed, arm = case["seed"], case["arm"]
             output = work / f"{arm}-{seed}.json"
             profile = case.get("drift_profile", "plate-drift-v1")
-            subprocess.run(
-                ["dotnet", str(runner), str(seed), arm, str(output), "--drift-profile", profile],
-                check=True,
-            )
+            command = [
+                "dotnet",
+                str(runner),
+                str(seed),
+                arm,
+                str(output),
+                "--drift-profile",
+                profile,
+            ]
+            if expected.get("continuity"):
+                command.append("--continuity")
+            subprocess.run(command, check=True)
             world = json.loads(output.read_text())
             row = observed(world, seed, arm, profile)
+            if "model" in expected and world.get("model") != expected["model"]:
+                raise ValueError(f"Expected {expected['model']}, got {world.get('model')}")
+            if expected.get("continuity"):
+                row["continuity"] = world["continuity"]
+            if "planetary" in case and world["planetary"] != case["planetary"]:
+                raise ValueError(f"{arm} {seed} changed Planetary continuity: {world['planetary']}")
             groups = sorted({v[0] for v in row["qualified"].values()})
             if groups != case["qualified_groups"] or world["journal_crossings"] != case["closures"]:
                 raise ValueError(
@@ -192,8 +206,12 @@ def smoke(expected: dict[str, Any], runner: Path | None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    sample = commands.add_parser(
-        "smoke", help="check three seeds on fixed terrain and both gradual drift versions"
+    sample = commands.add_parser("smoke", help="check representative histories against their model")
+    sample.add_argument(
+        "--sample",
+        type=Path,
+        default=HERE / "current-sample.json",
+        help="Use a saved sample with a matching runner",
     )
     sample.add_argument("--runner", type=Path, help="use an existing Release runner DLL")
     full = commands.add_parser("controls", help="verify all 100 fixed-arm JSON histories")
@@ -207,7 +225,7 @@ def main() -> None:
     elif args.command == "archive":
         archive(args.path, expected)
     else:
-        smoke(json.loads((HERE / "current-sample.json").read_text()), args.runner)
+        smoke(json.loads(args.sample.read_text()), args.runner)
 
 
 if __name__ == "__main__":

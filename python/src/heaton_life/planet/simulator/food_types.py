@@ -42,6 +42,11 @@ class AquaticSpeciesEvent:
     trait: str
 
 
+def shore_grazer_id(population: FoodWebPopulation) -> int:
+    """One identity for a shore grazer in both the census and its offspring's ancestry."""
+    return 4_000_000 + population.births
+
+
 class FoodWebPopulation:
     def __init__(self, count: int, group: str, seed: int, sequence: int):
         self.group = group

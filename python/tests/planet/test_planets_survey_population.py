@@ -122,6 +122,7 @@ def test_modern_earth_census_matches_the_shared_observations():
     case = json.loads((VECTORS / "demographics" / "params.json").read_text())
     session = load_starter(case["starter"], seed=case["seed"])
     assert session.opening_year == case["opening_year"]
+    peak = 0
     for row in case["observations"]:
         session.advance_to(session.opening_year + row["elapsed_years"])
         snapshot = session.snapshot()
@@ -139,9 +140,10 @@ def test_modern_earth_census_matches_the_shared_observations():
         assert len(snapshot.settlements) == row["settlements"]
         assert snapshot.working_digital_links == row["working_digital_links"]
         assert snapshot.current_level == row["current_level"]
-        assert snapshot.peak_level == 9
+        peak = max(peak, row["current_level"])
+        assert snapshot.peak_level == peak
         assert any(
-            s.current_level == 9 and s.power_consumed > 0 and s.standing_works > 0
+            s.current_level >= 9 and s.power_consumed > 0 and s.standing_works > 0
             for s in snapshot.settlements
         ) == bool(row["working_digital_links"])
         home = snapshot.settlements[0]

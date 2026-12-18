@@ -34,7 +34,7 @@
   "new_skill": {
     "starter": "solar-earth",
     "seed": 20005,
-    "start_year": 1437000100,
+    "start_year": 1151000100,
     "skill": "toolmaking",
     "source": 635,
     "source_species": 3,
@@ -49,12 +49,12 @@
   "new_farm": {
     "starter": "solar-earth",
     "seed": 20005,
-    "start_year": 1409000100,
+    "start_year": 1159000100,
     "skill": "farming",
     "source": 635,
     "source_species": 3,
     "source_group": "Fish",
-    "target": 632,
+    "target": 634,
     "target_species": 3,
     "target_group": "Fish",
     "practiced_years": 1,

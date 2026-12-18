@@ -37,16 +37,16 @@
         {
           "region": 5665,
           "opening": 3909167,
-          "closing": 3334522,
-          "food_deaths": 4590,
-          "water_deaths": 541549,
+          "closing": 3330824,
+          "food_deaths": 0,
+          "water_deaths": 540154,
           "moved_out": 0,
           "moved_in": 0
         },
         {
           "region": 5664,
           "opening": 75552975,
-          "closing": 78111295,
+          "closing": 76481133,
           "food_deaths": 0,
           "water_deaths": 0,
           "moved_out": 0,
@@ -84,16 +84,16 @@
         {
           "region": 5665,
           "opening": 3909167,
-          "closing": 3246818,
-          "food_deaths": 14924,
-          "water_deaths": 608279,
-          "moved_out": 33795,
+          "closing": 3252168,
+          "food_deaths": 0,
+          "water_deaths": 606607,
+          "moved_out": 33654,
           "moved_in": 0
         },
         {
           "region": 5664,
           "opening": 75552975,
-          "closing": 77975689,
+          "closing": 76424273,
           "food_deaths": 0,
           "water_deaths": 0,
           "moved_out": 0,
@@ -132,18 +132,18 @@
         {
           "region": 5665,
           "opening": 3909167,
-          "closing": 3241514,
-          "food_deaths": 21275,
-          "water_deaths": 608713,
+          "closing": 3257400,
+          "food_deaths": 0,
+          "water_deaths": 607138,
           "moved_out": 0,
           "moved_in": 0
         },
         {
           "region": 5664,
           "opening": 75552975,
-          "closing": 67366445,
-          "food_deaths": 678271,
-          "water_deaths": 7617039,
+          "closing": 67661132,
+          "food_deaths": 0,
+          "water_deaths": 7596717,
           "moved_out": 0,
           "moved_in": 0
         }
@@ -194,19 +194,19 @@
         {
           "region": 5665,
           "opening": 3909167,
-          "closing": 2000933,
-          "food_deaths": 18329,
-          "water_deaths": 1709851,
-          "moved_out": 349852,
-          "moved_in": 56183
+          "closing": 1915631,
+          "food_deaths": 0,
+          "water_deaths": 1693996,
+          "moved_out": 396241,
+          "moved_in": 55187
         },
         {
           "region": 5664,
           "opening": 75552975,
-          "closing": 32432799,
-          "food_deaths": 69571,
-          "water_deaths": 39720616,
-          "moved_out": 6783133,
+          "closing": 30295828,
+          "food_deaths": 0,
+          "water_deaths": 39416531,
+          "moved_out": 6891942,
           "moved_in": 0
         }
       ],
@@ -283,20 +283,20 @@
         {
           "region": 5665,
           "opening": 3909167,
-          "closing": 315820,
-          "food_deaths": 9535,
-          "water_deaths": 3134412,
-          "moved_out": 541197,
+          "closing": 280535,
+          "food_deaths": 0,
+          "water_deaths": 3107169,
+          "moved_out": 544294,
           "moved_in": 0
         },
         {
           "region": 5664,
           "opening": 75552975,
-          "closing": 28498557,
-          "food_deaths": 278303,
-          "water_deaths": 43427561,
-          "moved_out": 6052040,
-          "moved_in": 64998
+          "closing": 26983374,
+          "food_deaths": 0,
+          "water_deaths": 42995964,
+          "moved_out": 6507625,
+          "moved_in": 63168
         }
       ],
       "outside_requests": [

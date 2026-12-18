@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 from solar_fixture import solar_session
 
-from heaton_life.planet import PlanetsSession
+from heaton_life.planet import PlanetConfig, PlanetsSession, RegionalOpening, SpeciesTemplate
 
 VECTOR = Path(__file__).resolve().parents[3] / "vectors/planets/coastal-crossings/params.json"
 
@@ -26,7 +26,7 @@ def living_coasts():
     world = solar_session(case["seed"], starter=case["starter"])
     ages = {example["year"] for example in case["cases"]}
     coasts = {}
-    for year in sorted(ages | {1_098_000_000}):
+    for year in sorted(ages):
         world.advance_to(year)
         coasts[year] = deepcopy(world)
     return coasts
@@ -53,7 +53,7 @@ def test_shared_crossings_follow_actual_transfer_and_local_reproduction(living_c
         assert np.count_nonzero(np.asarray(before.elevation_km) != after.elevation_km) == 1
         assert sum(after.water_depth_km) == pytest.approx(sum(before.water_depth_km), rel=1e-11)
         assert world.crossings[0].entries == ()
-        if center == 511:
+        if center == 717:
             # Both banks already have plants. The new bridge cannot claim this colony.
             plants = world.world.food_web.shore.plants.population
             assert plants.stock[preview.bank_a] > 0 and plants.stock[preview.bank_b] > 0
@@ -170,19 +170,19 @@ def test_far_bank_colony_can_establish_after_the_crossing_is_replaced(outside_do
     assert arrived.established_year == (-1 if outside_donor else web.year)
 
 
-@pytest.mark.parametrize("close_with, established", [("bridge", 28), ("water", 29)])
+@pytest.mark.parametrize("close_with, established", [("bridge", 40), ("water", 45)])
 def test_establishment_continues_after_a_real_channel_closes(
     living_coasts, close_with, established
 ):
-    world = deepcopy(living_coasts[1_750_000_000])
+    world = deepcopy(living_coasts[1_450_000_000])
     opening = world.age_years
-    world.apply_crossing("sea_channel", 325)
+    world.apply_crossing("sea_channel", 765)
     if close_with == "bridge":
         world.advance_to(opening + 27_000_000)
         assert world.crossings[0].open
-        world.apply_crossing("land_bridge", 325)
+        world.apply_crossing("land_bridge", 765)
     else:
-        world.advance_to(opening + 25_000_000)
+        world.advance_to(opening + 23_000_000)
         assert world.crossings[0].open
         world.adjust_water(-18)
     assert not world.crossings[0].open
@@ -194,30 +194,65 @@ def test_establishment_continues_after_a_real_channel_closes(
     assert world.crossings[0].entries[0].established_year == establishment
     world.advance_to(establishment + 5_000_000)
     retired = world.crossings[0]
-    found = next(entry for entry in retired.entries if entry.species_id == 1)
-    assert found.year == opening + 16_000_000
+    found = next(entry for entry in retired.entries if entry.species_id == 0)
+    assert found.year == opening + 23_000_000
     assert found.established_year == establishment
 
 
-@pytest.mark.parametrize("delay, arrivals, first", [(0, {675, 722}, 4), (1, {675}, 4)])
-def test_two_bridges_supplying_one_colony_cannot_identify_its_founder(
-    living_coasts, delay, arrivals, first
-):
-    world = deepcopy(living_coasts[1_098_000_000])
-    opening = world.age_years
-    world.apply_crossing("land_bridge", 675)
-    world.advance_to(opening + delay * 1_000_000)
-    world.apply_crossing("land_bridge", 722)
-    world.advance_to(opening + 30_000_000)
-    assert world.world.food_web.shore.plants.population.established[674]
-    world.advance_to(opening + 45_000_000)
-    found = {
-        watch.region: entry
-        for watch in world.crossings
-        for entry in watch.entries
-        if entry.to_region == 674 and entry.group == "Plants"
-    }
-    assert found.keys() == arrivals
-    for entry in found.values():
-        assert entry.year == opening + first * 1_000_000
-        assert entry.established_year == -1
+def _island_bridges(second_bridge_delay):
+    # Two populated islands flank an empty island. The first bridge receives seeds
+    # on a range review. A later donor invalidates the sole claim to establishment.
+    elevation = [-0.10] * 32
+    stock = [0.0] * 32
+    elevation[8] = elevation[10] = elevation[12] = 0.02
+    stock[8] = stock[12] = 0.1
+    opening = RegionalOpening(
+        age_years=1_000_000_000,
+        elevation_km=elevation,
+        producer_biomass=stock,
+        species=[SpeciesTemplate("Plant", "Plants", "producer", habit="land")],
+    )
+    config = PlanetConfig(
+        seed=7, bands=4, sectors=8, water_inventory=0.10 * 29 / 32 + 0.005, opening=opening
+    )
+    world = PlanetsSession.create(config, 7)
+    world.apply_crossing("land_bridge", 9)
+    if second_bridge_delay is not None:
+        world.advance_to(opening.age_years + second_bridge_delay)
+        world.apply_crossing("land_bridge", 11)
+    return world
+
+
+@pytest.mark.parametrize("second_bridge_delay", [None, 0, 1_000_000])
+def test_a_second_bridge_supplying_one_colony_prevents_unique_attribution(second_bridge_delay):
+    world = _island_bridges(second_bridge_delay)
+    first_seed = 1_002_000_500
+    world.advance_to(first_seed - 1)
+    assert not any(watch.entries for watch in world.crossings)
+    world.advance_to(first_seed)
+    (arrival,) = [entry for watch in world.crossings for entry in watch.entries]
+    assert (arrival.from_region, arrival.to_region, arrival.group) == (8, 10, "Plants")
+    assert arrival.year == first_seed and arrival.established_year == -1
+    plants = world.world.food_web.shore.plants.population
+    assert not plants.established[10]
+    world.advance_to(world.opening_year + 20_000_000)
+    assert plants.established[10]
+    (arrival,) = [entry for watch in world.crossings for entry in watch.entries]
+    assert arrival.established_year == (1_006_000_000 if second_bridge_delay is None else -1)
+
+
+def test_simultaneous_seed_arrivals_cannot_be_credited_to_either_bridge():
+    world = _island_bridges(0)
+    world.advance_to(world.opening_year + 2_000_000)
+    # Make the center temporarily unsuitable for early arrivals, so both donors
+    # supply the same unoccupied patch at the next ordinary ecological update.
+    plants = world.world.food_web.shore.plants
+    plants.suitable[10] = False
+    world.advance_to(world.opening_year + 20_000_000)
+    assert plants.population.established[10]
+    (first, second) = [entry for watch in world.crossings for entry in watch.entries]
+    assert (first.from_region, second.from_region) == (8, 12)
+    for arrival in (first, second):
+        assert arrival.to_region == 10 and arrival.group == "Plants"
+        assert arrival.year == 1_003_000_000
+        assert arrival.established_year == -1

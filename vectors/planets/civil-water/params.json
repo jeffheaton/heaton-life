@@ -184,28 +184,28 @@
     },
     {
       "year": 1,
-      "drought_residents": 3559829,
-      "food_route_residents": 3559829
+      "drought_residents": 3550557,
+      "food_route_residents": 3550557
     },
     {
       "year": 2,
-      "drought_residents": 3567032,
-      "food_route_residents": 3577965
+      "drought_residents": 3552577,
+      "food_route_residents": 3554953
     },
     {
       "year": 10,
-      "drought_residents": 3548117,
-      "food_route_residents": 3745457
+      "drought_residents": 3545766,
+      "food_route_residents": 3596319
     },
     {
       "year": 12,
-      "drought_residents": 3544616,
-      "food_route_residents": 3782877
+      "drought_residents": 3542807,
+      "food_route_residents": 3606422
     },
     {
       "year": 40,
-      "drought_residents": 3512863,
-      "food_route_residents": 4171836
+      "drought_residents": 3514689,
+      "food_route_residents": 3740110
     }
   ]
 }

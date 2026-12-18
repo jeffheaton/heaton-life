@@ -11,7 +11,9 @@ namespace HeatonLife.Tests
         public void RealOffspringDebitTheirParentAndFoundIndependentCommunities()
         {
             var config = PlanetStarters.All.Single(s => s.Id == "solar-earth").Config;
-            var world = PlanetsEcology.WithCoastalCommunities(config, 20001);
+            // Under model 43 the second-generation population on 20049 establishes
+            // in multiple regions at 3.356 billion years, after paying development costs.
+            var world = PlanetsEcology.WithCoastalCommunities(config, 20049);
             var web = world.FoodWeb!;
             var births = new Dictionary<int, long>();
             bool spread = false, paidForDevelopment = false, extractedFood = false;

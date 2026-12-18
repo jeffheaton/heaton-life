@@ -5,7 +5,7 @@ namespace HeatonLife.Planet
     // A camp chooses how much equipment and time to take to a protected patch.
     // Paying for too much preparation wastes effort; too little leaves a real meal
     // behind. Juveniles compare a prediction with simply repeating the last trip.
-    public sealed class PlanetsLearnedForaging
+    public sealed partial class PlanetsLearnedForaging
     {
         private double older, recent, pupils, adults, available;
         private double recentTrace, olderTrace;

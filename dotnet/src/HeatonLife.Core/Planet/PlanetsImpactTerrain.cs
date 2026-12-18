@@ -7,7 +7,7 @@ namespace HeatonLife.Planet
     public enum PlanetsCraterKind { Impact, VolcanicCaldera }
 
     /// <summary>A permanent impact or collapse basin anchored to a crust parcel. Longitudes increase from the grid's first edge.</summary>
-    public sealed class PlanetsImpactCrater
+    public sealed partial class PlanetsImpactCrater
     {
         public PlanetsCraterKind Kind { get; }
         public int Region { get; }

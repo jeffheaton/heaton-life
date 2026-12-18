@@ -151,6 +151,20 @@ class LandCommunityRules:
             self.first_tool_use_year = self.year
             self.first_tool_use_region = region
             self.first_tool_use_species_id = animal.species_id
+        # Assess the previous harvest before adding seed from this meal.
+        wild = self.shore.plants.population.established[region]
+        standing_farm = (
+            self.can_cultivate_seed(site)
+            if site.managed_crop
+            else (
+                site.local_level >= 3
+                and site.productive_harvests >= 2
+                and site.nursery > self.viable_stock
+                and relief > 0
+                and site.energy_access > 0
+                and wild
+            )
+        )
         site.local_level = 1 if paid else 0
         team_recently_worked = (
             site.cooperative_catch * self.grazing_yield > site.cooperative_cost
@@ -173,30 +187,44 @@ class LandCommunityRules:
         )
         site.farm_feed = site.managed_harvest = site.field_tending = 0
         if organized and site.nursery > 0:
-            if site.managed_crop:
-                # A managed plot claims part of this interval's local plant production.
-                # Its growth is transferred out of the standing plants, never created anew.
+            if standing_farm:
+                cultivated, gathered = self.nursery_inputs(
+                    site,
+                    site.energy_access,
+                    self.diversity.moisture[region],
+                    edible_plant if wild else 0,
+                    self.shore.field_budget[region],
+                    stock * (animal.upkeep + animal.added_development_cost),
+                )
+                self.shore.field_budget[region] -= cultivated
+                site.farm_feed = cultivated + gathered
+                edible_plant -= gathered
+            elif site.managed_crop:
+                # Starter plots still need a share of actual wild plant growth.
                 unclaimed_growth = max(
                     0,
                     self.diversity.plant_production[region] - tool_plants - team_plants,
                 )
                 local_growth = min(edible_plant, unclaimed_growth)
                 site.farm_feed = min(0.25 * local_growth, site.nursery * 0.8 * habitat)
-                growth_input = site.farm_feed
+                edible_plant -= site.farm_feed
             else:
                 site.farm_feed = min(
                     0.15 * edible_plant,
                     0.74 * site.nursery * edible_plant / (edible_plant + 4 * self.founder_stock),
                 )
-                growth_input = self.grazing_yield * site.farm_feed
-            edible_plant -= site.farm_feed
+                edible_plant -= site.farm_feed
+            growth_input = (
+                site.farm_feed if site.managed_crop else self.grazing_yield * site.farm_feed
+            )
             growth = (
                 growth_input
                 - (self.algal_upkeep if site.managed_crop else self.grazer_upkeep) * site.nursery
             )
             site.nursery = max(0, site.nursery + growth)
             site.managed_harvest = min(
-                site.nursery, max(0.48 * max(0, growth), site.nursery - 5 * stock)
+                site.nursery,
+                max(0.48 * max(0, growth), site.nursery - (stock if standing_farm else 5 * stock)),
             )
             site.nursery -= site.managed_harvest
             site.field_tending = 0.007 * min(site.nursery, stock)
@@ -251,8 +279,8 @@ class LandCommunityRules:
             plant_share,
             animal.movement_rate,
         )
-        return (
-            self.provision_settlement(site, upkeep, gain),
-            edible_plant,
-            edible_prey,
-        )
+        remaining = self.provision_settlement(site, upkeep, gain)
+        if standing_farm:
+            # Extra field rations support residents and work, as on the workshop clock.
+            remaining = min(remaining, max(0, gain - self.grazing_yield * site.managed_harvest))
+        return remaining, edible_plant, edible_prey

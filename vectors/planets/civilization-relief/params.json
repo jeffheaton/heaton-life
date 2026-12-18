@@ -40,29 +40,29 @@
   "observations": [
     {
       "years": 1,
-      "inhabitants": 3559829,
+      "inhabitants": 3550557,
       "food": 0.705771070394407,
       "domestic": 0,
       "foreign": 0
     },
     {
       "years": 10,
-      "inhabitants": 3548117,
+      "inhabitants": 3545766,
       "food": 0.55,
       "domestic": 4,
       "foreign": 3
     },
     {
       "years": 20,
-      "inhabitants": 3531131,
+      "inhabitants": 3531287,
       "food": 0.55,
       "domestic": 6,
       "foreign": 6
     },
     {
       "years": 40,
-      "inhabitants": 3512863,
-      "food": 0.6024848846322671,
+      "inhabitants": 3514689,
+      "food": 0.6019331504253217,
       "domestic": 16,
       "foreign": 11
     }
@@ -74,7 +74,7 @@
       "to_region": 5665,
       "from_civilization_id": 2,
       "to_civilization_id": 2,
-      "food": 2.5734859672067274e-08
+      "food": 2.5734874916451894e-08
     },
     {
       "year": 4540000006,
@@ -82,7 +82,7 @@
       "to_region": 5665,
       "from_civilization_id": 2,
       "to_civilization_id": 2,
-      "food": 3.3179407789598855e-08
+      "food": 3.3179414882798816e-08
     },
     {
       "year": 4540000007,
@@ -90,7 +90,7 @@
       "to_region": 5665,
       "from_civilization_id": 2,
       "to_civilization_id": 2,
-      "food": 1.0898697453482509e-08
+      "food": 1.0898682702960832e-08
     },
     {
       "year": 4540000007,
@@ -106,7 +106,7 @@
       "to_region": 5665,
       "from_civilization_id": 4,
       "to_civilization_id": 2,
-      "food": 1.2745577053718018e-08
+      "food": 1.274559875230891e-08
     },
     {
       "year": 4540000008,
@@ -114,7 +114,7 @@
       "to_region": 5665,
       "from_civilization_id": 4,
       "to_civilization_id": 2,
-      "food": 3.303455460943701e-08
+      "food": 3.30345614119391e-08
     },
     {
       "year": 4540000009,
@@ -122,7 +122,7 @@
       "to_region": 5665,
       "from_civilization_id": 4,
       "to_civilization_id": 2,
-      "food": 1.199786100599839e-08
+      "food": 1.199784248000587e-08
     },
     {
       "year": 4540000018,
@@ -210,7 +210,7 @@
       "to_region": 5665,
       "from_civilization_id": 4,
       "to_civilization_id": 2,
-      "food": 7.30743030840176e-09
+      "food": 7.510946013106468e-09
     },
     {
       "year": 4540000024,
@@ -226,7 +226,7 @@
       "to_region": 5665,
       "from_civilization_id": 4,
       "to_civilization_id": 2,
-      "food": 4.404469222104017e-09
+      "food": 4.601177339124901e-09
     },
     {
       "year": 4540000025,
@@ -242,7 +242,7 @@
       "to_region": 5665,
       "from_civilization_id": 4,
       "to_civilization_id": 2,
-      "food": 1.425193094011542e-09
+      "food": 1.6150731699211018e-09
     },
     {
       "year": 4540000026,
@@ -250,7 +250,7 @@
       "to_region": 5665,
       "from_civilization_id": 2,
       "to_civilization_id": 2,
-      "food": 8.085843366495139e-09
+      "food": 8.268874886412757e-09
     },
     {
       "year": 4540000027,
@@ -258,7 +258,7 @@
       "to_region": 5665,
       "from_civilization_id": 2,
       "to_civilization_id": 2,
-      "food": 6.159266058308323e-09
+      "food": 6.3354284457167804e-09
     },
     {
       "year": 4540000028,
@@ -266,7 +266,7 @@
       "to_region": 5665,
       "from_civilization_id": 2,
       "to_civilization_id": 2,
-      "food": 4.204012532740929e-09
+      "food": 4.373285149300766e-09
     },
     {
       "year": 4540000029,
@@ -274,7 +274,7 @@
       "to_region": 5665,
       "from_civilization_id": 2,
       "to_civilization_id": 2,
-      "food": 2.2219520506553115e-09
+      "food": 2.3843141960189014e-09
     },
     {
       "year": 4540000030,
@@ -282,7 +282,7 @@
       "to_region": 5665,
       "from_civilization_id": 2,
       "to_civilization_id": 2,
-      "food": 2.1470644705132092e-10
+      "food": 3.701373586769121e-10
     }
   ],
   "mixed_census": {

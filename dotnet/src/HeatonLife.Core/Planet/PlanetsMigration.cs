@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace HeatonLife.Planet
 {
-    /// <summary>A physical movement of living inhabitants between existing settlements, before the year's acute deaths.</summary>
-    public readonly struct PlanetsSettlementMigration
+    /// <summary>A physical movement of living inhabitants to an existing settlement or a newly founded outpost.</summary>
+    public readonly partial struct PlanetsSettlementMigration
     {
         public long Year { get; }
         public long FirstNeedYear { get; }
@@ -16,6 +16,8 @@ namespace HeatonLife.Planet
         public long Individuals { get; }
         public bool FoodShort { get; }
         public bool WaterShort { get; }
+        /// <summary>True for a voluntary expedition to start a settlement funded by the home farm.</summary>
+        public bool IsFounding => !FoodShort && !WaterShort;
         public long SourceBefore { get; }
         public long SourceAfter => SourceBefore - Individuals;
         public long TargetBefore { get; }
@@ -144,6 +146,8 @@ namespace HeatonLife.Planet
             }
             if (origins == null) return false;
             origins.Sort((a, b) => CompareReliefSites(a.Site, b.Site));
+            var totals = new Dictionary<int, double>();
+            SumFarmOutputs(totals);
             var hosts = new Dictionary<(int region, int species), PlanetsSettlement>();
             foreach (var site in societies.Settlements)
                 if (site.CurrentLevel > 0 && site.Stock > 0 && site.HouseholdFood >= RationFloor - PantryTolerance && RegionInhabitants(site) > 0)
@@ -163,7 +167,7 @@ namespace HeatonLife.Planet
                     if (region == from.Region || (DepthAt(region) > 0) != sea || !hosts.TryGetValue((region, from.SpeciesId), out var to)) continue;
                     double water = availableWater(region, year);
                     if (water < PlanetsEcology.BasicFreshwater - PantryTolerance || SettlementPopulation(to) != SettlementPopulation(from)) continue;
-                    double capacity = LocalCensusCapacity(to);
+                    double capacity = LocalCapacity(to, LocalCensusCapacity(to), totals);
                     long residents = RegionInhabitants(to);
                     long places = Places(capacity, to.HouseholdFood, water, residents);
                     if (!remaining.TryGetValue(to, out long allowance)) remaining[to] = allowance = places;
@@ -183,7 +187,8 @@ namespace HeatonLife.Planet
             return moved;
         }
 
-        private void MoveHouseholds(long year, MovingHouseholds request, PlanetsSettlement to, long residents, long count, long places, double water)
+        private void MoveHouseholds(long year, MovingHouseholds request, PlanetsSettlement to, long residents, long count,
+            long places, double water, bool founding = false)
         {
             var from = request.Site;
             int origin = from.Region, target = to.Region;
@@ -195,10 +200,10 @@ namespace HeatonLife.Planet
             from.MoveCivicResidents(to, residents, targetBefore, count);
             double share = (double)count / residents;
             double sourceFood = from.HouseholdFood, targetFood = to.HouseholdFood;
-            double siteMass = from.Stock * share, carried = siteMass * sourceFood;
             double originalFrom = pop.Stock[origin], originalTo = pop.Stock[target];
             double originCohort = originalFrom * species.Fraction(origin), targetCohort = originalTo * species.Fraction(target);
             double mass = originCohort * share;
+            double siteMass = founding ? mass : from.Stock * share, carried = siteMass * sourceFood;
             double sourceCapacity = LocalCensusCapacity(from), targetCapacity = LocalCensusCapacity(to);
             pop.Stock[origin] -= mass; pop.Stock[target] += mass;
             if (slot.Species.Count > 1)
@@ -208,14 +213,25 @@ namespace HeatonLife.Planet
                     member.Share![origin] = (originalFrom * member.Share[origin] - moved) / pop.Stock[origin];
                     member.Share[target] = (originalTo * member.Share[target] + moved) / pop.Stock[target];
                 }
-            // Moving inhabitants changes living biomass and headcounts, while the plots and local productive capacity stay put.
-            if (species.LocalScale == null)
+            if (founding)
             {
-                species.LocalScale = new double[RegionCount];
-                Array.Fill(species.LocalScale, species.BaseScale);
+                // Preserve local capacity and bring the travelers' share from home.
+                if (species.LocalScale != null)
+                    species.LocalScale[target] = originalTo > 0
+                        ? (targetCapacity + mass * species.LocalScale[origin]) / (originalTo + mass)
+                        : species.LocalScale[origin];
             }
-            species.LocalScale[origin] = sourceCapacity / (originCohort - mass);
-            species.LocalScale[target] = targetCapacity / (targetCohort + mass);
+            else
+            {
+                // For emergency moves between existing towns, productive capacity stays in place.
+                if (species.LocalScale == null)
+                {
+                    species.LocalScale = new double[RegionCount];
+                    Array.Fill(species.LocalScale, species.BaseScale);
+                }
+                species.LocalScale[origin] = sourceCapacity / (originCohort - mass);
+                species.LocalScale[target] = targetCapacity / (targetCohort + mass);
+            }
             slot.PreviousStock[origin] = pop.Stock[origin]; slot.PreviousStock[target] = pop.Stock[target];
             census[origin] -= count; census[target] += count;
             double teachers = from.TrainedHelpers * share, apprentices = from.Apprentices * share;
@@ -224,6 +240,16 @@ namespace HeatonLife.Planet
             to.HouseholdFood = (targetFood * to.Stock + carried) / (to.Stock + siteMass);
             from.Stock -= siteMass; to.Stock += siteMass;
             from.HouseholdFood = sourceFood;
+            if (founding)
+            {
+                pop.LocalGrowth[origin] = Math.Max(0, pop.LocalGrowth[origin] - mass);
+                if (targetBefore == 0)
+                {
+                    pop.LocalGrowth[target] = 0;
+                    SettlementPopulation(to, out var hunter, out var animal);
+                    Commit(pop, hunter?.Loss ?? Shore!.Grazers.Loss, landAnimal: animal, onlyRegion: target);
+                }
+            }
             societies!.RecordMigration(new(year, request.Since, from, to, count, request.FoodShort, request.WaterShort,
                 residents, targetBefore, sourceFood, request.Water, targetFood, water, places, mass, carried));
         }

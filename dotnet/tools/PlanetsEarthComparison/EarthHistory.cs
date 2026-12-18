@@ -13,7 +13,7 @@ internal sealed class EarthHistory
     private readonly long?[] firstLevel = new long?[11];
     private readonly Dictionary<string, long?[]> firstLevelByGroup;
 
-    public static object Run(int seed, string arm, int terrainSeed, string driftProfile)
+    public static object Run(int seed, string arm, int terrainSeed, string driftProfile, bool continuity)
     {
         var config = Physics.Copy(PlanetStarters.All.Single(starter => starter.Id == "solar-earth").Config);
         if (config.terrain_profile is not ("continental-v1" or "plate-drift-v1" or "plate-drift-v2") || config.terrain_seed != 77003
@@ -26,8 +26,15 @@ internal sealed class EarthHistory
         config.terrain_profile = arm == "drift" ? driftProfile : "continental-v1";
         var session = PlanetsSession.Create(config, seed);
         var observer = new EarthHistory(session);
+        var service = continuity ? new NetworkContinuity(End) : null;
+        var planetary = continuity ? new PlanetaryContinuity(End) : null;
+        if (service != null)
+            session.World.DigitalNetworkObserved += (year, site) => service.Observe(year, site != null);
+        if (planetary != null)
+            observer.societies.Changed += planetary.Observe;
         session.AdvanceTo(End);
-        return observer.Finish(arm, config);
+        service?.Finish();
+        return observer.Finish(arm, config, service, planetary);
     }
 
     private EarthHistory(PlanetsSession session)
@@ -157,7 +164,7 @@ internal sealed class EarthHistory
         }
     }
 
-    private object Finish(string arm, PlanetConfig config)
+    private object Finish(string arm, PlanetConfig config, NetworkContinuity? continuity, PlanetaryContinuity? planetary)
     {
         var world = session.World;
         var snapshot = session.Snapshot();
@@ -174,7 +181,9 @@ internal sealed class EarthHistory
         foreach (var site in snapshot.Settlements)
         {
             var group = groups[site.Group];
-            group.FinalLevel = Math.Max(group.FinalLevel, site.CurrentLevel);
+            // Match the snapshot census. Abandoned sites still contribute to historic peaks.
+            if (site.Inhabitants > 0)
+                group.FinalLevel = Math.Max(group.FinalLevel, site.CurrentLevel);
             group.PeakLevel = Math.Max(group.PeakLevel, site.PeakLevel);
         }
         if (groups.Values.Any(g => (g.LivingSpecies > 0 && !g.Appeared) || g.EverDigital != (g.PeakLevel >= 9))
@@ -185,10 +194,16 @@ internal sealed class EarthHistory
             throw new InvalidDataException("The final world observation disagrees with its life or Digital history.");
         }
 
+        if (continuity != null && continuity.OnlineAtCutoff != (snapshot.WorkingDigitalLinks > 0))
+            throw new InvalidDataException("Network continuity disagrees with the final working link count.");
+
         var separations = world.FoodWeb!.Isolations;
         return new
         {
             seed = session.Seed,
+            model = session.ReplayModel,
+            continuity,
+            planetary = planetary?.Finish(snapshot),
             arm,
             terrain_seed = config.terrain_seed,
             terrain_profile = config.terrain_profile,

@@ -4,7 +4,7 @@ namespace HeatonLife.Planet
 {
     // A workshop can buy a sample of a neighbor's material and the result of a load
     // test. Its pupils have to make a working combined joint for a different load.
-    public sealed class PlanetsWorkshopSchool
+    public sealed partial class PlanetsWorkshopSchool
     {
         private long experimentYear = -1, lessonYear = -1;
         private double localCompliance, foreignCompliance, foreignMaterial;

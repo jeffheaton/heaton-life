@@ -5,7 +5,7 @@ using System.Threading;
 namespace HeatonLife.Planet
 {
     /// <summary>Observed interruption of a previously powered settlement (spec/planets.md).</summary>
-    public sealed class PlanetsStormSettlement
+    public sealed partial class PlanetsStormSettlement
     {
         public int Region { get; }
         public int SpeciesId { get; }
@@ -107,7 +107,7 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>Annual auroral activity and settlement outages recorded during a solar storm (spec/planets.md).</summary>
-    public sealed class PlanetsSolarStorm
+    public sealed partial class PlanetsSolarStorm
     {
         private readonly double atmosphericRetention;
         public long Year { get; }

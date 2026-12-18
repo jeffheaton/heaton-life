@@ -27,10 +27,19 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>Stocks are normalized to planetary area. Establishment requires growth in the region.</summary>
-    public sealed class FoodWebPopulation
+    public sealed partial class FoodWebPopulation
     {
         internal readonly string Group;
         internal readonly double[] Stock, LocalGrowth, Movement;
+
+        // A workshop may harvest wild producers without a new ecology census.
+        // Record those debits so we only sum the affected producer at the close.
+        internal bool StockCensusDirty;
+        internal void Harvest(int region, double amount)
+        {
+            Stock[region] -= amount;
+            if (amount != 0) StockCensusDirty = true;
+        }
         internal readonly bool[] Present, Established, Ever;
         internal readonly Pcg32 Random;
         internal double OpportunityLeft;
@@ -79,6 +88,8 @@ namespace HeatonLife.Planet
             Physics.Validate(config);
             historySeed = seed;
             planetMassEarth = config.mass_earth;
+            double radius = 6371 * DetMath.Pow(planetMassEarth, 1.0 / 3);
+            cellAreaKm2 = 4 * Math.PI * radius * radius / (config.bands * config.sectors);
             impactTerrainSeed = config.terrain_seed;
             Sectors = config.sectors;
             RegionCount = config.bands * Sectors;
@@ -126,7 +137,16 @@ namespace HeatonLife.Planet
         public FoodWebPopulation Algae { get; }
         public FoodWebPopulation Grazers { get; }
         public IReadOnlyList<AquaticHunter> Hunters => hunters;
-        public int GrazerSpeciesId => Grazers.Births == 0 ? 0 : 3 * (Grazers.Births - 1) + 1;
+        public int GrazerSpeciesId
+        {
+            get
+            {
+                if (censusSlots.TryGetValue(Grazers, out var slot) && slot.Survey &&
+                    slot.Origin == Grazers.Births && slot.Species.Count == 1)
+                    return slot.Species[0].Id;
+                return Grazers.Births == 0 ? 0 : 3 * (Grazers.Births - 1) + 1;
+            }
+        }
         public event Action<AquaticSpeciesEvent>? SpeciesChanged;
         public bool HasLivingStock => Algae.RawOccupied + Grazers.RawOccupied > 0 || Shore?.HasLivingStock == true || diversity?.HasLivingStock == true || inheritance?.HasLivingStock == true
             || (hunters.Length != 0 && (hunters[0].Population.RawOccupied > 0 || hunters[1].Population.RawOccupied > 0));

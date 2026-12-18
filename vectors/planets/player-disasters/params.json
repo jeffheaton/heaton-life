@@ -43,7 +43,7 @@
     {
       "offset": 1,
       "species": 21,
-      "residents": 8205207728,
+      "residents": 8192046947,
       "level": 2,
       "links": 0,
       "biomass": 0.2005752397390933
@@ -51,7 +51,7 @@
     {
       "offset": 2,
       "species": 21,
-      "residents": 8115182217,
+      "residents": 8102379407,
       "level": 2,
       "links": 0,
       "biomass": 0.10077988734049047
@@ -59,7 +59,7 @@
     {
       "offset": 9,
       "species": 21,
-      "residents": 7608923255,
+      "residents": 7598218236,
       "level": 2,
       "links": 0,
       "biomass": 0.023816584224783333
@@ -67,7 +67,7 @@
     {
       "offset": 40,
       "species": 21,
-      "residents": 7667038505,
+      "residents": 7483143451,
       "level": 2,
       "links": 919,
       "biomass": 0.08434908389022057

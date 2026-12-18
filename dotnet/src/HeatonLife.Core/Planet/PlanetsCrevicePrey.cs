@@ -4,7 +4,7 @@ namespace HeatonLife.Planet
 {
     /// <summary>One region's sheltered grazer biomass and transfers in the latest ecology interval.
     /// Sheltered and exposed are subsets of the same living grazer population.</summary>
-    public struct CreviceStockStep
+    public partial struct CreviceStockStep
     {
         public double OpeningSheltered { get; internal set; }
         public double MaintenanceLoss { get; internal set; }

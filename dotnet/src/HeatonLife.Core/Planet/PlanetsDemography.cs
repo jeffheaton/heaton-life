@@ -26,7 +26,7 @@ namespace HeatonLife.Planet
         private readonly HashSet<int> toolUsers = new();
         private long censusYear;
 
-        private sealed class CensusSpecies
+        private sealed partial class CensusSpecies
         {
             internal readonly int Id;
             internal readonly string Name, Group;
@@ -47,10 +47,19 @@ namespace HeatonLife.Planet
             internal double Fraction(int i) => Share == null ? 1 : Share[i];
         }
 
-        private sealed class CensusSlot
+        private sealed partial class CensusSlot
         {
             internal readonly int Origin;
             internal readonly List<CensusSpecies> Species = new();
+            // A workshop tries many sites before a departure. Avoid allocating
+            // a captured predicate for every candidate, including early exits.
+            internal CensusSpecies? FindSpecies(int id)
+            {
+                foreach (var item in Species)
+                    if (item.Id == id) return item;
+                return null;
+            }
+
             internal readonly double[] PreviousStock;
             internal int StockIndex = -1;
             internal bool Survey;
@@ -79,17 +88,21 @@ namespace HeatonLife.Planet
 
         internal static bool CountsIndividuals(string group) => GenerationYears(group) != 0;
 
+        // The same shore grazer supplies a census record and a parent ID for ground invertebrates.
+        private static int ShoreGrazerId(FoodWebPopulation population) => 4_000_000 + population.Births;
+
         private int CensusId(ImpactPopulation body)
         {
             if (body.Hunter != null) return body.Hunter.SpeciesId;
             if (body.Animal != null) return body.Animal.SpeciesId;
-            return body.Population == Grazers ? GrazerSpeciesId : 4_000_000 + body.Population.Births;
+            return body.Population == Grazers ? GrazerSpeciesId : ShoreGrazerId(body.Population);
         }
 
         // Invoked after feeding, reproduction, movement and loss have finished.
         // Counting consumes neither ecological resources nor random numbers.
         private void UpdatePopulationCounts(bool shock = false)
         {
+            recentResidents = default;
             occupiedPopulationStocks.Clear();
             plantStockIndex = algaeStockIndex = -1;
             regionalLivingSpecies = 0;
@@ -188,6 +201,7 @@ namespace HeatonLife.Planet
         {
             censusYear = openingYear;
             ResetSettlementFood(openingYear);
+            recentResidents = default;
             occupiedPopulationStocks.Clear();
             plantStockIndex = algaeStockIndex = -1;
             regionalLivingSpecies = 0;
@@ -307,11 +321,22 @@ namespace HeatonLife.Planet
             }
         }
 
+        // Workshop appointments repeatedly ask for the same species. Keep a
+        // reference to its live headcounts, never a copy of a region's total.
+        private (int plan, int species, long[]? residents) recentResidents;
+
         internal long RegionInhabitants(PlanetsSettlement site)
         {
-            if (censusSlots.TryGetValue(SettlementPopulation(site), out var slot))
-                foreach (var species in slot.Species)
-                    if (species.Id == site.SpeciesId && species.Residents != null) return species.Residents[site.Region];
+            int plan = site.Slot - site.Region;
+            if (recentResidents.residents != null && recentResidents.plan == plan &&
+                recentResidents.species == site.SpeciesId)
+                return recentResidents.residents[site.Region];
+            if (censusSlots.TryGetValue(SettlementPopulation(site), out var slot) &&
+                slot.FindSpecies(site.SpeciesId)?.Residents is long[] residents)
+            {
+                recentResidents = (plan, site.SpeciesId, residents);
+                return residents[site.Region];
+            }
             return 0;
         }
     }

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>A decision about emergency drinking water between neighboring settlements (spec/planets.md).</summary>
-    public sealed class PlanetsWaterRequestEvent
+    public sealed partial class PlanetsWaterRequestEvent
     {
         public long Year { get; }
         public long StartedYear { get; }
@@ -36,7 +36,7 @@ namespace HeatonLife.Planet
         }
     }
 
-    internal sealed class PlanetsNeighborWaterEpisode
+    internal sealed partial class PlanetsNeighborWaterEpisode
     {
         internal readonly PlanetsSettlement Site;
         internal readonly int Region;

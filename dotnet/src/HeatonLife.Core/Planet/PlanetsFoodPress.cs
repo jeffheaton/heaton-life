@@ -5,7 +5,7 @@ namespace HeatonLife.Planet
     // A fed workshop can stamp an implement for a real unmet food order. Only the
     // following harvest can use its paid capacity. Hard plant matter and
     // shelled prey require different die settings. Each batch debits living food.
-    public sealed class PlanetsFoodPress
+    public sealed partial class PlanetsFoodPress
     {
         private double requested, aperture = .5, batch, batchCost, oldAperture;
         private bool taught, profitable;
@@ -145,7 +145,7 @@ namespace HeatonLife.Planet
             else
             {
                 var stock = Shore!.Plants.Population;
-                stock.Stock[i] -= ground;
+                stock.Harvest(i, ground);
                 stock.LocalGrowth[i] = Math.Max(0, stock.LocalGrowth[i] - ground);
                 TakeBankPrey(donor, shelled);
             }

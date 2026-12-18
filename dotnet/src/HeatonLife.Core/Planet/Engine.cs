@@ -39,7 +39,7 @@ namespace HeatonLife.Planet
         public List<WorldEvent> events = new List<WorldEvent>();
     }
 
-    internal sealed class Pcg32
+    internal sealed partial class Pcg32
     {
         internal ulong State;
         private readonly ulong increment;

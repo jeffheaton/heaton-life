@@ -11,32 +11,44 @@
     {
       "offset": 0,
       "powered": 1007,
-      "working_links": 0
+      "working_links": 0,
+      "repair_dispatches": 0
     },
     {
       "offset": 1,
       "powered": 1215,
-      "working_links": 602
+      "working_links": 602,
+      "repair_dispatches": 0
     },
     {
       "offset": 2,
       "powered": 1395,
-      "working_links": 695
+      "working_links": 695,
+      "repair_dispatches": 182
     },
     {
       "offset": 3,
-      "powered": 1687,
-      "working_links": 840
+      "powered": 1695,
+      "working_links": 843,
+      "repair_dispatches": 387
+    },
+    {
+      "offset": 4,
+      "powered": 1943,
+      "working_links": 966,
+      "repair_dispatches": 431
     },
     {
       "offset": 5,
       "powered": 1998,
-      "working_links": 999
+      "working_links": 999,
+      "repair_dispatches": 431
     },
     {
       "offset": 10,
       "powered": 1998,
-      "working_links": 999
+      "working_links": 999,
+      "repair_dispatches": 431
     }
   ],
   "aurora_strength": [

@@ -22,7 +22,7 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>An aquatic hunter with a feeding habitat, a movement cost tradeoff and regional populations.</summary>
-    public sealed class AquaticHunter
+    public sealed partial class AquaticHunter
     {
         public string Name { get; }
         public string Group { get; }

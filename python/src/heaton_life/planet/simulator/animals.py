@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 
-from .food_types import FoodWebPopulation, notify
+from .food_types import FoodWebPopulation, notify, shore_grazer_id
 from .industry import PlanetsWorkshopCrew
+from .migration import short_of_food
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
+
+    from .societies import PlanetsSettlement, PlanetsSocieties
 
 
 class PlanetsAnimal:
@@ -288,6 +296,26 @@ class StructuralBrood:
 
 
 class AnimalRules:
+    if TYPE_CHECKING:
+        # Supplied by PlanetsFoodWeb and SocietyRules.
+        societies: PlanetsSocieties | None
+        region_count: int
+        year: int
+        founder_stock: float
+        grazing_yield: float
+        initial_flux: float
+        brightening: float
+        light: NDArray[np.float64]
+        exposed: NDArray[np.float64]
+        region_band: NDArray[np.int_]
+
+        def can_cultivate_seed(
+            self, site: PlanetsSettlement, stock: float | None = None
+        ) -> bool: ...
+        def crop_covers_needs(
+            self, site: PlanetsSettlement, stock: float, cultivated: float, needs: float
+        ) -> bool: ...
+
     spawning_survival = 0.98
 
     def enable_diversity(self):
@@ -471,6 +499,31 @@ class AnimalRules:
         prey.population.local_growth[region] = max(0, prey.population.local_growth[region] - eaten)
         prey.reproduction[region] = max(0, prey.reproduction[region] - eaten)
 
+    def provisioned_growers(
+        self, animal: PlanetsAnimal, i: int, stock: float, budget: float
+    ) -> bool:
+        if self.societies is None or not animal.population.established[i]:
+            return False
+        site = self.societies.at(animal.culture_slot * self.region_count + i)
+        if (
+            site is None
+            or site.species_id != animal.species_id
+            or site.current_level < 3
+            or site.productive_harvests < 2
+            or short_of_food(site.household_food)
+            or 0.91 * site.trained_helpers < 0.002 * stock
+            or not self.can_cultivate_seed(site, stock)
+        ):
+            return False
+        needs = stock * (animal.upkeep + animal.added_development_cost)
+        if self.grazing_yield * site.managed_harvest - site.field_tending < needs:
+            return False
+        sun = self.initial_flux * (1 + self.brightening * (self.year // 1_000_000)) * self.light[i]
+        sunlight = min(1, sun * self.exposed[self.region_band[i]])
+        capacity = 0.8 * min(site.nursery, stock) * sunlight
+        cultivated = min(budget, capacity * min(1, 2 * self.diversity.moisture[i]))
+        return self.crop_covers_needs(site, stock, cultivated, needs)
+
     def feed_land_body(self, shore, land, animal):
         pop = animal.population
         vacant = pop.raw_occupied == 0
@@ -524,6 +577,18 @@ class AnimalRules:
                 continue
             # Only exposed parts of each stock can be found; a scarce plant or grazer
             # survives in root stores or crevices. No competing strategy can eat the same biomass.
+            accessible = plants
+            if (
+                shore.tended[i]
+                and plants < self.founder_stock
+                and shore.plants.population.established[i]
+            ):
+                accessible *= plants / self.founder_stock
+            if plants > 0 and self.provisioned_growers(animal, i, stock, shore.field_budget[i]):
+                accessible = min(accessible, land.plant_production[i])
+                shore.forage_ceiling[i] = max(shore.forage_ceiling[i], plants)
+            protected = plants - accessible
+            plants = accessible
             eaten_plant = self.grazer_intake(0.22 * plants, stock * plant_rate, True)
             eaten_prey = self.grazer_intake(0.25 * prey, stock * prey_rate, True)
             extra_plants = 0
@@ -583,6 +648,7 @@ class AnimalRules:
                 self.debit_ground_prey(later_forager, i, late)
                 self.debit_ground_prey(forager, i, insects_eaten - secondary - late)
             tended_plants = plants_after_wild_meal - shore.plants.population.stock[i]
+            shore.plants.population.stock[i] += protected
             shore.plants.population.local_growth[i] = max(
                 0, shore.plants.population.local_growth[i] - tended_plants
             )
@@ -651,7 +717,7 @@ class AnimalRules:
         if target.parent_slot == -1:
             grazers = shore.grazers.population
             return (
-                StructuralBrood(900000 + grazers.births, grazers, land.shore_reproduction),
+                StructuralBrood(shore_grazer_id(grazers), grazers, land.shore_reproduction),
                 StructuralBrood(),
                 StructuralBrood(),
             )

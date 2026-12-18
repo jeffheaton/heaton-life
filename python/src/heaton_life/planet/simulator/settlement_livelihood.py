@@ -20,11 +20,99 @@ if TYPE_CHECKING:
     from .societies import PlanetsSettlement
 
 
+# Annual rates per thousand at low density and the yield of fully working farms.
+# These are gameplay assumptions, shared by every species and planet.
+_BIRTHS = (38, 38, 40, 43, 39, 38, 34, 32, 21, 13, 13)
+_DEATHS = (37, 37, 38, 37, 34, 32, 21, 10, 8, 7, 7)
+_DENSITY = (0, 0, 0, 12, 28, 60, 140, 320, 420, 450, 450)
+
+
+def farm_outputs(web):
+    """A region's productive area is shared, even across species and governments."""
+    totals = {}
+    for site in web.societies.settlements:
+        if (
+            site.current_level < 3
+            or site.stock <= 0
+            or site.productive_harvests < 2
+            or site.trained_helpers <= 0
+        ):
+            continue
+        surplus = site.managed_harvest - 0.15 * site.stock
+        if surplus <= 0:
+            continue
+        _, hunter, animal = web.settlement_residents(site)
+        aquatic = hunter is not None or (animal.is_inherited and animal.parent_slot == -1)
+        if aquatic == (web.depth_at(site.region) > 0):
+            totals[site.region] = totals.get(site.region, 0.0) + surplus
+    return totals
+
+
+def local_capacity(web, site, base, totals):
+    total = totals.get(site.region, 0.0)
+    if (
+        total <= 0
+        or site.current_level < 3
+        or site.stock <= 0
+        or site.productive_harvests < 2
+        or site.trained_helpers <= 0
+    ):
+        return base
+    surplus = site.managed_harvest - 0.15 * site.stock
+    if surplus <= 0:
+        return base
+    _, hunter, animal = web.settlement_residents(site)
+    aquatic = hunter is not None or (animal.is_inherited and animal.parent_slot == -1)
+    if aquatic != (web.depth_at(site.region) > 0):
+        return base
+    size = hunter.body_size if hunter is not None else animal.body_size
+    level = site.current_level if site.industry.power_consumed > 0 else min(6, site.current_level)
+    level = max(level, site.retained_farm_level)
+    if aquatic:
+        share = surplus / max(0.10 * web.founder_stock, total)
+    else:
+        if web.diversity is None or web.shore is None:
+            return base
+        i = site.region
+        # A tended crop can persist even where grazing has depleted wild plants.
+        plants = web.shore.plants.population.stock[i] + (site.nursery if site.managed_crop else 0.0)
+        cover = min(1.0, plants / web.founder_stock)
+        light = web.diversity.warmth[i]
+        productive = web.diversity.moisture[i] * light * web.exposed[web.region_band[i]] * cover
+        share = productive * surplus / (total + 0.10 * web.founder_stock)
+    area = web.cell_area_km2 * share
+    services = 0.25 + 0.75 * min(1.0, site.industry.public_works / 0.1)
+    return max(base, area * (2.5 / (1 + size * size / 1.5)) * _DENSITY[level] * services)
+
+
+def vital_rates(web, site, residents, totals):
+    if residents <= 0:
+        return 0.0, 0.0, 0
+    base = web.demography.settlement_capacity(web, site)
+    limit = local_capacity(web, site, base, totals) * (0.50 + 0.85 * site.household_food)
+    if limit <= 0:
+        return 0.0, 0.0, 0
+    b, d = _BIRTHS[site.current_level], _DEATHS[site.current_level]
+    crowding = (b - d) * min(1.0, residents / limit)
+    loss = 20 * max(0.0, 1 - limit / residents)
+    return b - 0.60 * crowding, d + 0.40 * crowding + loss, math.floor(limit + 0.5)
+
+
+def project_residents(opening, limit, level, elapsed):
+    """Closed-form density regulation, with extra mortality above capacity."""
+    if opening >= limit:
+        return limit + (opening - limit) * detmath.exp(-elapsed / 50.0)
+    rate = (_BIRTHS[level] - _DEATHS[level]) / 1000.0
+    memory = detmath.exp(-elapsed * rate)
+    return opening / (memory + (opening / limit) * (1 - memory))
+
+
 @dataclass(slots=True)
 class _SettlementInterval:
     site: PlanetsSettlement
     residents: np.ndarray
-    opening_count: int
+    opening_count: float
+    level: int
     capacity: float
     opening_food: float
     food_target: float
@@ -60,6 +148,7 @@ class SettlementLivelihood:
         intervals = []
         if web.societies is None:
             return intervals
+        totals = farm_outputs(web)
         brightening = 1 + web.brightening * (web.year // MILLION)
         for site in web.societies.settlements:
             pop, hunter, animal = web.settlement_residents(site)
@@ -92,12 +181,15 @@ class SettlementLivelihood:
             )
             if region in web.diverted_water and web.depth_at(region) <= 0:
                 support = clamp(support + 0.25 * web.diverted_water[region])
+            opening = int(cohort.counts[region])
+            fraction = site.resident_fraction if site.projected_residents == opening else 0.0
             intervals.append(
                 _SettlementInterval(
                     site,
                     cohort.counts,
-                    int(cohort.counts[region]),
-                    capacity,
+                    opening + fraction,
+                    site.current_level,
+                    local_capacity(web, site, capacity, totals),
                     site.household_food,
                     support,
                 )
@@ -117,14 +209,15 @@ class SettlementLivelihood:
                 web, world.impacts.transmission(start) * world.disasters.transmission(start)
             )
         food_memory = detmath.exp(-elapsed / 5.0)
-        people_memory = detmath.exp(-elapsed / 50.0)
+        mean_memory = (1 - food_memory) * 5 / elapsed
         for interval in self.intervals:
             target = interval.food_target
             difference = interval.opening_food - target
             interval.site.household_food = target + difference * food_memory
-            # Exact solution for a population approaching its changing food-supported capacity.
-            count = interval.opening_count * people_memory + interval.capacity * (
-                (0.50 + 0.85 * target) * (1 - people_memory)
-                + 0.85 * difference * (people_memory - food_memory) / 9
-            )
-            interval.residents[interval.site.region] = math.floor(max(0.0, count) + 0.5)
+            mean_food = target + difference * mean_memory
+            limit = interval.capacity * (0.50 + 0.85 * mean_food)
+            count = project_residents(interval.opening_count, limit, interval.level, elapsed)
+            site = interval.site
+            site.projected_residents = math.floor(max(0.0, count) + 0.5)
+            site.resident_fraction = count - site.projected_residents
+            interval.residents[site.region] = site.projected_residents

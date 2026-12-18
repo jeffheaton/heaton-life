@@ -3,7 +3,7 @@ using System;
 namespace HeatonLife.Planet
 {
     /// <summary>Masses actually removed from these two settlements and delivered to one another.</summary>
-    public readonly struct PlanetsShipment
+    public readonly partial struct PlanetsShipment
     {
         public readonly int Peer;
         public readonly double Food, Ore;
@@ -126,12 +126,22 @@ namespace HeatonLife.Planet
         public double ExperimentError { get; private set; }
         public double MachineOutput { get; private set; }
         public double PowerGenerated { get; private set; }
+        public bool HasMillPower => PowerGenerated > .00005;
         public double PowerConsumed { get; private set; }
         public double RefinedMaterial { get; private set; }
         public int ElectronicReadings { get; private set; }
         public int ComputerOperations { get; private set; }
         public int PacketsSent { get; private set; }
-        public int PacketsReceived { get; private set; }
+        private int packetsReceived;
+        public int PacketsReceived
+        {
+            get => packetsReceived;
+            private set
+            {
+                if (packetsReceived == 0 && value > 0) Services?.MarkTerminal(ServiceIndex);
+                packetsReceived = value;
+            }
+        }
         public int LastPacketPeer { get; private set; } = -1;
         public int LastPacketValue { get; private set; }
         public int SentPacketValue { get; private set; }
@@ -300,7 +310,7 @@ namespace HeatonLife.Planet
         private void RunMill(double work, long year, double mineral, PlanetsWorkshopCrew crew,
             double operatingLoad, double couplingLoad, PlanetsMachineDesign design)
         {
-            if (PowerGenerated <= .00005) return;
+            if (!HasMillPower) return;
 
             double installedMachine = design.HasOpeningInstallation ? machine : 0;
             int operatingRig = design.BuiltRatio;
@@ -335,30 +345,47 @@ namespace HeatonLife.Planet
             double additionalOrders = QuotePrecisionContacts(crew, maintenance.Specialists, repairDemand, work);
             precision.Operate(this, crew, reference, target, .965 + .03 * mineral,
                 repairDemand, maintenance.Specialists, additionalOrders);
+            if (metalworking != null)
+                metalworking.regulatorMetal = .15 * Math.Min(repairDemand, precision.PartsAccepted) * sitePopulation;
             if (precision.PartsAccepted < precision.PartsRequired) return;
-            MakeOrderedEquipment();
-            double installedCircuits = circuits;
-            // A circuit consumes a fitted contact and pays for its separate conductive traces.
-            double circuitOrder = Math.Min(1 - circuits, Math.Min(work * .018, 12 * precision.UnallocatedContacts));
-            double newCircuits = FabricateCircuits(circuitOrder);
-            precision.AssignContacts(newCircuits / 12);
-            circuits += newCircuits;
-            if (installedCircuits < .00035 || electricity < .00004) return;
+            // Meter the running line before spending power on expansion. The port
+            // still needs a partner, paid freight and parts to use its reserved power.
+            RunInstalledElectronics();
+            double reserved = ComputerOperations > 0 && electricity >= maintenance.NetworkPowerRequired
+                ? maintenance.NetworkPowerRequired : 0;
+            electricity -= reserved;
+            ExpandElectronics(work, precision);
+            electricity += reserved;
+        }
+
+        private void RunInstalledElectronics()
+        {
+            if (circuits < .00035 || electricity < .00004) return;
             SpendPower(.00004);
             ElectronicReadings = 1;
             int sensor = (int)Math.Round(1023 * Unit(MachineOutput / (.04 + MachineOutput)));
-            double installedComputer = computer;
-            // The assembled computer retains the wiring of the circuits removed below.
-            double assembled = Fabricate(Math.Min(1 - computer, Math.Min(work * .009, .25 * circuits)), 1.2);
-            circuits -= assembled;
-            computer = Math.Min(1, computer + assembled);
-            if (installedComputer < .00035 || electricity < .00010) return;
+            if (computer < .00035 || electricity < .00010) return;
             SpendPower(.00010);
             // The computer converts an electronic meter reading, reconciles physical stocks and
             // the ledger, and forms a procurement packet a neighboring port can actually receive.
             int shortage = (int)Math.Round(1023 * (1 - Unit(ore / (.04 + ore))));
             SentPacketValue = ((sensor + 1) << 20) | ((ledger & 1023) << 10) | shortage;
             ComputerOperations = 3;
+        }
+
+        private void ExpandElectronics(double work, PlanetsPrecisionDesign precision)
+        {
+            MakeOrderedEquipment();
+            // A circuit consumes a fitted contact and pays for its separate conductive traces.
+            double circuitOrder = Math.Min(1 - circuits, Math.Min(work * .018, 12 * precision.UnallocatedContacts));
+            double newCircuits = FabricateCircuits(circuitOrder);
+            precision.AssignContacts(newCircuits / 12);
+            circuits += newCircuits;
+            if (ElectronicReadings == 0) return;
+            // The assembled computer retains the wiring of the circuits removed below.
+            double assembled = Fabricate(Math.Min(1 - computer, Math.Min(work * .009, .25 * circuits)), 1.2);
+            circuits -= assembled;
+            computer = Math.Min(1, computer + assembled);
         }
 
         // A functioning workshop can book a share of its existing carriers for a real
@@ -381,7 +408,12 @@ namespace HeatonLife.Planet
             return true;
         }
 
-        public static void Exchange(PlanetsIndustry a, PlanetsIndustry b) => Exchange(a, b, 0, 0);
+        public static void Exchange(PlanetsIndustry a, PlanetsIndustry b)
+        {
+            a.InvalidateShift();
+            b.InvalidateShift();
+            Exchange(a, b, 0, 0);
+        }
 
         internal static void Exchange(PlanetsIndustry a, PlanetsIndustry b, double reservedA, double reservedB)
             => ExchangeCargo(a, b, 1, reservedA, reservedB);
@@ -515,7 +547,7 @@ namespace HeatonLife.Planet
         private bool CanLink() => ComputerOperations > 0 && PacketsReceived == 0 && maintenance != null;
         private void Receive(PlanetsIndustry sender)
         {
-            serviceBudget = null;
+            ClearServiceBudget();
             LastMessageYear = messageShiftYear >= 0 ? messageShiftYear : null;
             LastPacketPeer = sender.region;
             if (RegionalPort != null) RegionalPort.RepairPeer = PortOperating ? sender.region : -1;
@@ -565,7 +597,7 @@ namespace HeatonLife.Planet
 
         private void NewInterval()
         {
-            serviceBudget = null;
+            ClearServiceBudget();
             ClearElectricalOrders();
             RegionalPort?.ClearContactReceipts();
             TradeReceived = TradeSent = freight = labor = electricity = oreForSale = foodForSale = 0;
@@ -579,6 +611,12 @@ namespace HeatonLife.Planet
 
         private void Wear()
         {
+            if (metalworking != null)
+            {
+                double worn = .12 * generator + .16 * (circuits + computer);
+                metalworking.ScrapMetal += .15 * worn * sitePopulation + metalworking.regulatorMetal;
+                metalworking.regulatorMetal = 0;
+            }
             SurfaceCollector *= .93; SolarInputGain = 0;
             spareRacks *= .96; requestedRacks *= .8;
             food *= .65; ore *= .82; RefinedMaterial *= .86;

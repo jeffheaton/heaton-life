@@ -41,8 +41,15 @@ from .exchanges import (
 from .habitat import clamp
 from .impact import PlanetsImpactReport, census
 from .migration import short_of_drinking_water, short_of_food
+from .orbits import (
+    PlanetsSatellite,
+    PlanetsSatelliteBenefit,
+    PlanetsSatelliteEvent,
+    PlanetsSatelliteLink,
+)
 from .population import PlanetsPopulationSnapshot
 from .power_outages import PlanetsRecoveryLink
+from .settlement_livelihood import farm_outputs, vital_rates
 from .societies import PlanetsCivilization, PlanetsCivilizationLevels, PlanetsCivilizationResidents
 from .survey import open_survey
 
@@ -81,6 +88,14 @@ class PlanetsSettlementSnapshot:
     civilization_name: str = ""
     civic_population: tuple[PlanetsCivilizationResidents, ...] = ()
     knowledge_level: int = 0
+    planetary_readiness: float = 0.0
+    planetary_link_ready: bool = False
+    founded_by_migrants: bool = False
+    births_per_thousand: float = 0.0
+    deaths_per_thousand: float = 0.0
+    carrying_capacity: int = 0
+    coordinated_links: int = 0
+    coordinated_reach: int = 0
 
     @property
     def food_short(self) -> bool:
@@ -165,6 +180,7 @@ def _groups(
 def _settlements(
     web: PlanetsFoodWeb, year: int, region: int | None = None
 ) -> tuple[PlanetsSettlementSnapshot, ...]:
+    totals = farm_outputs(web)
     return tuple(
         PlanetsSettlementSnapshot(
             site.region,
@@ -184,6 +200,12 @@ def _settlements(
             site.civilization_name,
             site.civic_population_at(residents),
             site.knowledge_at(year) if residents > 0 else 0,
+            site.planetary_readiness,
+            site.planetary_link_ready,
+            site.founded_by_migrants,
+            *vital_rates(web, site, residents, totals),
+            site.coordinated_links,
+            site.coordinated_reach,
         )
         for site in web.societies.settlements
         if region is None or site.region == region
@@ -199,8 +221,40 @@ def _integer(value: object, low: int, high: int, name: str) -> int:
 class PlanetsSession:
     """A generated or surveyed world with its own initial conditions and random streams."""
 
-    MODEL = "planets-coastal/42"
-    ORIGINAL_MODEL = "planets-coastal/42-original-weathering"
+    MODEL = "planets-coastal/58"
+    ORIGINAL_MODEL = "planets-coastal/58-original-weathering"
+    _BEFORE_RECURRING_RECOVERY = "planets-coastal/57"
+    _BEFORE_RECURRING_RECOVERY_ORIGINAL = "planets-coastal/57-original-weathering"
+    _BEFORE_SATELLITE_AID = "planets-coastal/56"
+    _BEFORE_SATELLITE_AID_ORIGINAL = "planets-coastal/56-original-weathering"
+    _BEFORE_SPACEFLIGHT = "planets-coastal/55"
+    _BEFORE_SPACEFLIGHT_ORIGINAL = "planets-coastal/55-original-weathering"
+    _BEFORE_REMOTE_SEATS = "planets-coastal/54"
+    _BEFORE_REMOTE_SEATS_ORIGINAL = "planets-coastal/54-original-weathering"
+    _BEFORE_SHORE_SMELTING = "planets-coastal/53"
+    _BEFORE_SHORE_SMELTING_ORIGINAL = "planets-coastal/53-original-weathering"
+    _BEFORE_WATER_ROUTES = "planets-coastal/52"
+    _BEFORE_WATER_ROUTES_ORIGINAL = "planets-coastal/52-original-weathering"
+    _BEFORE_SHORE_KILNS = "planets-coastal/51"
+    _BEFORE_SHORE_KILNS_ORIGINAL = "planets-coastal/51-original-weathering"
+    _BEFORE_FORAGE_BALANCE = "planets-coastal/50"
+    _BEFORE_FORAGE_BALANCE_ORIGINAL = "planets-coastal/50-original-weathering"
+    _BEFORE_LOCAL_REPLANTING = "planets-coastal/49"
+    _BEFORE_LOCAL_REPLANTING_ORIGINAL = "planets-coastal/49-original-weathering"
+    _BEFORE_FARM_EXPANSION = "planets-coastal/48"
+    _BEFORE_FARM_EXPANSION_ORIGINAL = "planets-coastal/48-original-weathering"
+    _BEFORE_COORDINATION = "planets-coastal/47"
+    _BEFORE_COORDINATION_ORIGINAL = "planets-coastal/47-original-weathering"
+    _BEFORE_DEMOGRAPHICS = "planets-coastal/46"
+    _BEFORE_DEMOGRAPHICS_ORIGINAL = "planets-coastal/46-original-weathering"
+    _BEFORE_SHARED_HARVEST = "planets-coastal/45"
+    _BEFORE_SHARED_HARVEST_ORIGINAL = "planets-coastal/45-original-weathering"
+    _BEFORE_FORAGE = "planets-coastal/44"
+    _BEFORE_FORAGE_ORIGINAL = "planets-coastal/44-original-weathering"
+    _BEFORE_RANGE = "planets-coastal/43"
+    _BEFORE_RANGE_ORIGINAL = "planets-coastal/43-original-weathering"
+    _BEFORE_COLONIZATION = "planets-coastal/42"
+    _BEFORE_COLONIZATION_ORIGINAL = "planets-coastal/42-original-weathering"
     _BEFORE_RENEWAL = "planets-coastal/41"
     _BEFORE_RENEWAL_ORIGINAL = "planets-coastal/41-original-weathering"
     _BEFORE_SUCCESSION = "planets-coastal/40"
@@ -609,6 +663,27 @@ class PlanetsSession:
         else:
             self.trigger_disaster(kind, region, action[3] if len(action) == 4 else 0)
 
+    @property
+    def satellites(self) -> tuple[PlanetsSatellite, ...]:
+        """Operating and silent spacecraft currently in orbit."""
+        return self._web.societies.spaceflight.satellites
+
+    @property
+    def satellite_links(self) -> tuple[PlanetsSatelliteLink, ...]:
+        """Current two-way orbital inventory messages between ground stations."""
+        culture = self._web.societies
+        return culture.spaceflight.links(self.age_years, culture.settlements)
+
+    @property
+    def satellite_benefits(self) -> tuple[PlanetsSatelliteBenefit, ...]:
+        """Completed satellite-assisted actions by civilization and kind."""
+        return self._web.societies.spaceflight.benefits
+
+    @property
+    def satellite_history(self) -> tuple[PlanetsSatelliteEvent, ...]:
+        """First and latest milestones in the planet's orbital history."""
+        return self._web.societies.spaceflight.history
+
     def snapshot(self) -> PlanetsSnapshot:
         """Capture the current clock, groups, populated settlements and technology."""
         receipt = PlanetsImpactReport()
@@ -841,6 +916,38 @@ class PlanetsSession:
         source_model = record["model"]
         current_models = (cls.MODEL, cls.ORIGINAL_MODEL)
         previous_models = (
+            cls._BEFORE_RECURRING_RECOVERY,
+            cls._BEFORE_RECURRING_RECOVERY_ORIGINAL,
+            cls._BEFORE_SATELLITE_AID,
+            cls._BEFORE_SATELLITE_AID_ORIGINAL,
+            cls._BEFORE_SPACEFLIGHT,
+            cls._BEFORE_SPACEFLIGHT_ORIGINAL,
+            cls._BEFORE_REMOTE_SEATS,
+            cls._BEFORE_REMOTE_SEATS_ORIGINAL,
+            cls._BEFORE_SHORE_SMELTING,
+            cls._BEFORE_SHORE_SMELTING_ORIGINAL,
+            cls._BEFORE_WATER_ROUTES,
+            cls._BEFORE_WATER_ROUTES_ORIGINAL,
+            cls._BEFORE_SHORE_KILNS,
+            cls._BEFORE_SHORE_KILNS_ORIGINAL,
+            cls._BEFORE_FORAGE_BALANCE,
+            cls._BEFORE_FORAGE_BALANCE_ORIGINAL,
+            cls._BEFORE_LOCAL_REPLANTING,
+            cls._BEFORE_LOCAL_REPLANTING_ORIGINAL,
+            cls._BEFORE_FARM_EXPANSION,
+            cls._BEFORE_FARM_EXPANSION_ORIGINAL,
+            cls._BEFORE_COORDINATION,
+            cls._BEFORE_COORDINATION_ORIGINAL,
+            cls._BEFORE_DEMOGRAPHICS,
+            cls._BEFORE_DEMOGRAPHICS_ORIGINAL,
+            cls._BEFORE_SHARED_HARVEST,
+            cls._BEFORE_SHARED_HARVEST_ORIGINAL,
+            cls._BEFORE_FORAGE,
+            cls._BEFORE_FORAGE_ORIGINAL,
+            cls._BEFORE_RANGE,
+            cls._BEFORE_RANGE_ORIGINAL,
+            cls._BEFORE_COLONIZATION,
+            cls._BEFORE_COLONIZATION_ORIGINAL,
             cls._BEFORE_RENEWAL,
             cls._BEFORE_RENEWAL_ORIGINAL,
             cls._BEFORE_SUCCESSION,

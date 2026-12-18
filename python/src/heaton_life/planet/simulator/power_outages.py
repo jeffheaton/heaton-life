@@ -112,7 +112,9 @@ class _RecoveryLinks:
         self.coverage.clear()
         self.deliveries.clear()
 
-    def delivery(self, buyer, seller_region, received, required):
+    def delivery(
+        self, buyer: PlanetsSettlement, seller_region: int, received: float, required: float
+    ) -> None:
         sources = self.deliveries.setdefault(buyer, {})
         sources[seller_region] = sources.get(seller_region, 0.0) + received / required
 

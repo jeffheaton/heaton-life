@@ -46,13 +46,13 @@ namespace HeatonLife.Tests
             config.terrain_profile = PlanetsDrift.TerrainProfile;
             // The first newly flooded bridge separates an established animal population.
             var session = PlanetsSession.Create(config, 20005, PlanetsSession.OriginalModel);
-            session.AdvanceTo(1_621_000_000);
+            session.AdvanceTo(1_568_000_000);
             using var save = new MemoryStream();
             session.Save(save);
             save.Position = 0;
             var before = PlanetsSession.Load(save);
             Assert.Empty(before.World.FoodWeb!.Isolations);
-            session.AdvanceTo(1_622_000_000);
+            session.AdvanceTo(1_569_000_000);
             var web = session.World.FoodWeb!;
             Assert.Single(web.Isolations);
             foreach (var split in web.Isolations)
@@ -68,7 +68,7 @@ namespace HeatonLife.Tests
                 Assert.Contains(wasB, Walk(original, wasA));
                 Assert.DoesNotContain(split.SecondRegion, Walk(web, split.FirstRegion));
             }
-            before.AdvanceTo(1_622_000_000);
+            before.AdvanceTo(1_569_000_000);
             Assert.Equal(JsonSerializer.Serialize(web.Isolations), JsonSerializer.Serialize(before.World.FoodWeb!.Isolations));
             Assert.Equal(session.ObserveSurface().water_depth_km, before.ObserveSurface().water_depth_km);
 

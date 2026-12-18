@@ -12,7 +12,7 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>Evidence from a settlement expedition, shipping order, or freshwater diversion.</summary>
-    public sealed class PlanetsExchangeRecord
+    public sealed partial class PlanetsExchangeRecord
     {
         public PlanetsPlayerAction Action { get; }
         public bool Active { get; internal set; }

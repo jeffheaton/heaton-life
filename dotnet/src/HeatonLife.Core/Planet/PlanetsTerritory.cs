@@ -30,7 +30,7 @@ namespace HeatonLife.Planet
         }
     }
 
-    internal sealed class PlanetsLandRight
+    internal sealed partial class PlanetsLandRight
     {
         internal readonly PlanetsSettlement A, B;
         internal readonly int Region;

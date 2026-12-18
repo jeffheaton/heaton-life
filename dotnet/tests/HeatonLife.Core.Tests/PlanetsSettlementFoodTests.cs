@@ -11,6 +11,104 @@ namespace HeatonLife.Tests
 {
     public sealed class PlanetsSettlementFoodTests
     {
+        [Fact]
+        public void IndustryAcceleratesGrowthAndCrowdingStabilizesIt()
+        {
+            static double Grow(int level) => PlanetsFoodWeb.ProjectResidents(100_000, 10_000_000, level, 100);
+            Assert.True(Grow(2) < Grow(3) && Grow(3) < Grow(6) && Grow(6) < Grow(7));
+            Assert.True(Grow(7) > Grow(8) && Grow(8) > Grow(9));
+            Assert.Equal(Grow(9), Grow(10));
+            Assert.Equal(10_000_000, PlanetsFoodWeb.ProjectResidents(100_000, 10_000_000, 9, 1_000_000), 6);
+            Assert.Equal(22_180.17549129514, PlanetsFoodWeb.ProjectResidents(100_000, 10_000, 9, 100), 6);
+            Assert.Equal(10_000, PlanetsFoodWeb.ProjectResidents(10_000, 10_000, 9, 100));
+        }
+
+        [Fact]
+        public void ProductiveAreaDependsOnSharedSurplusAndPower()
+        {
+            var session = PlanetsSession.Create("earth-modern", 58104);
+            var web = session.World.FoodWeb!;
+            var site = web.Societies!.Settlements.First(t => t.CurrentLevel == 9 && web.DepthAt(t.Region) == 0);
+            double baseline = web.RegionInhabitants(site);
+            var totals = new System.Collections.Generic.Dictionary<int, double>();
+            web.SumFarmOutputs(totals);
+            Assert.Equal(baseline, web.LocalCapacity(site, baseline, totals));
+            // A surveyed settlement can use its local growing conditions immediately.
+            Assert.InRange(web.Diversity!.Moisture[site.Region], double.Epsilon, 1);
+            Assert.InRange(web.Diversity.Warmth[site.Region], double.Epsilon, 1);
+            double founder = .0001 / web.RegionCount;
+            site.ManagedHarvest = .15 * site.Stock;
+            web.SumFarmOutputs(totals);
+            Assert.Equal(0, web.LocalCapacity(site, 0, totals));
+            // A surplus of 0.10 founder stock works half the suitable land. A second
+            // identical farm brings the total to two thirds, leaving each one third.
+            site.ManagedHarvest = .15 * site.Stock + .10 * founder;
+            web.SumFarmOutputs(totals);
+            double single = web.LocalCapacity(site, 0, totals);
+            Assert.True(single > 0);
+            totals[site.Region] *= 2;
+            Assert.Equal(single * 2 / 3, web.LocalCapacity(site, 0, totals), 6);
+            // Nine times the surplus works 90% of the land, with the same yield per acre.
+            site.ManagedHarvest = .15 * site.Stock + .90 * founder;
+            web.SumFarmOutputs(totals);
+            Assert.Equal(single * 1.8, web.LocalCapacity(site, 0, totals), 6);
+            site.ManagedHarvest = .15 * site.Stock + .10 * founder;
+            site.Industry.TripStormGrid(site.CurrentLevel, .05, session.OpeningYear);
+            web.SumFarmOutputs(totals);
+            Assert.Equal(single * 140 / 450, web.LocalCapacity(site, 0, totals), 6);
+            site.TrainedHelpers = 0;
+            web.SumFarmOutputs(totals);
+            Assert.Equal(baseline, web.LocalCapacity(site, baseline, totals));
+        }
+
+        [Fact]
+        public void AquaticFarmsKeepTheirYieldWithoutLandPlants()
+        {
+            var web = PlanetsSession.Create("earth-modern", 58104).World.FoodWeb!;
+            int i = Enumerable.Range(0, web.RegionCount).First(i => web.DepthAt(i) > 0);
+            var site = web.Societies!.Add(web.RegionCount + i, i, 12345, "Fish");
+            site.CurrentLevel = 3;
+            site.Stock = site.TrainedHelpers = .0001 / web.RegionCount;
+            site.ProductiveHarvests = 2;
+            site.ManagedHarvest = site.Stock;
+            var totals = new System.Collections.Generic.Dictionary<int, double>();
+            web.SumFarmOutputs(totals);
+            double full = web.LocalCapacity(site, 0, totals);
+            Assert.True(full > 0);
+            // Surplus of 0.05 founder stock works half the aquatic farm.
+            site.ManagedHarvest = .20 * site.Stock;
+            web.SumFarmOutputs(totals);
+            Assert.Equal(full / 2, web.LocalCapacity(site, 0, totals), 6);
+        }
+
+        [Fact]
+        public void LandFarmsNeedLightMoistureAndLivingPlants()
+        {
+            var web = PlanetsSession.Create("earth-modern", 58104).World.FoodWeb!;
+            var site = web.Societies!.Settlements.First(t => t.CurrentLevel == 9 && web.DepthAt(t.Region) == 0);
+            int i = site.Region;
+            double founder = .0001 / web.RegionCount;
+            web.Diversity!.Moisture[i] = web.Diversity.Warmth[i] = 1;
+            web.Shore!.Plants.Population.Stock[i] = founder;
+            site.ManagedHarvest = .15 * site.Stock + founder;
+            var totals = new System.Collections.Generic.Dictionary<int, double>();
+            web.SumFarmOutputs(totals);
+            double prime = web.LocalCapacity(site, 0, totals);
+            Assert.True(prime > 0);
+            web.Diversity.Moisture[i] = .5;
+            web.Diversity.Warmth[i] = .75;
+            Assert.Equal(prime * .375, web.LocalCapacity(site, 0, totals), 6);
+            web.Shore.Plants.Population.Stock[i] = 0;
+            site.Nursery = .5 * founder;
+            site.ManagedCrop = true;
+            Assert.Equal(prime * .1875, web.LocalCapacity(site, 0, totals), 6);
+            site.ManagedCrop = false;
+            Assert.Equal(123, web.LocalCapacity(site, 123, totals));
+            web.Shore.Plants.Population.Stock[i] = founder;
+            web.Diversity.Moisture[i] = 0;
+            Assert.Equal(123, web.LocalCapacity(site, 123, totals));
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]

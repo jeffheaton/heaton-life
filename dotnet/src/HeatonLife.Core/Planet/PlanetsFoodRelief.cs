@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>A paid delivery. Both quantities are stored-food biomass in the same units as settlement stock.</summary>
-    public readonly struct PlanetsFoodRelief
+    public readonly partial struct PlanetsFoodRelief
     {
         public long Year { get; }
         public int FromCivilizationId { get; }

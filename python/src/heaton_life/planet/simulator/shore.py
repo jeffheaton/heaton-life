@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from enum import Enum
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -11,6 +12,9 @@ from heaton_life.core import detmath
 
 from ..random import Pcg32
 from .food_types import FoodWebPopulation
+
+if TYPE_CHECKING:
+    from .societies import PlanetsSettlement, PlanetsSocieties
 
 
 class ShoreDonorStatus(Enum):
@@ -38,6 +42,11 @@ class ShoreFoodWeb:
         self.plant_growth = 0.0
         self.seed_wind = Pcg32(seed, 483)
         self.plant_production = np.zeros(count)
+        self.field_budget = np.zeros(count)
+        self.forage_ceiling = np.zeros(count)
+        self.tended = np.zeros(count, dtype=bool)
+        self.forage_rate = np.zeros(count)
+        self.forage_budget = np.zeros(count)
         self.plants_eaten = 0.0
         self.encounter_limited_grazing = True
         self.plants = ShoreSpecies(count, "Plants", seed, 481)
@@ -51,10 +60,43 @@ class ShoreFoodWeb:
 
 
 class ShoreRules:
+    if TYPE_CHECKING:
+        societies: PlanetsSocieties | None
+
+        def can_cultivate_seed(
+            self, site: PlanetsSettlement, stock: float | None = None
+        ) -> bool: ...
+
     def enable_shore_food_web(self):
         if self.shore is None:
             self.shore = ShoreFoodWeb(self.region_count, self.history_seed)
         return self.shore
+
+    def update_land_climate(self, i, climate, flux):
+        """Size up growing conditions without advancing either food web."""
+        moisture = self.shore_moisture(i)
+        band = self.region_band[i]
+        if self.diversity is not None:
+            # Evaporation above exposed seas supplies regional rainfall as well as wet banks.
+            # Higher ground receives less usable surface water. Inland vegetation still
+            # requires light, locally available primary production, and a living propagule.
+            height = self.elevation[i] - max(self.waterline, self.last_waterline)
+            surface = min(self.exposed[band], self.last_exposed[band])
+            rain = (
+                surface
+                * min(1, climate.surface_water_inventory / 0.15)
+                * (0.3 + 0.25 * self.light[i])
+                / (1 + 0.4 * height)
+                if height >= 0
+                else 0
+            )
+            moisture = max(moisture, rain)
+            self.diversity.warmth[i] = min(1, self.light[i] * flux)
+        if self.diverted_water and i in self.diverted_water:
+            moisture = min(1.0, max(0.0, moisture + self.diverted_water[i]))
+        if self.diversity is not None:
+            self.diversity.moisture[i] = moisture
+        return moisture
 
     def advance_shore(
         self, shore, climate, band_food, parent_bands, unconsumed_supply_fraction, flux
@@ -63,29 +105,10 @@ class ShoreRules:
         grazers = shore.grazers
         shore.plant_production.fill(0)
         for i in range(self.region_count):
-            moisture = self.shore_moisture(i)
             band = self.region_band[i]
+            moisture = self.update_land_climate(i, climate, flux)
             if self.diversity is not None:
-                # Evaporation above exposed seas supplies regional rainfall as well as wet banks.
-                # Higher ground receives less usable surface water. Inland vegetation still
-                # requires light, locally available primary production, and a living propagule.
-                height = self.elevation[i] - max(self.waterline, self.last_waterline)
-                surface = min(self.exposed[band], self.last_exposed[band])
-                rain = (
-                    surface
-                    * min(1, climate.surface_water_inventory / 0.15)
-                    * (0.3 + 0.25 * self.light[i])
-                    / (1 + 0.4 * height)
-                    if height >= 0
-                    else 0
-                )
-                moisture = max(moisture, rain)
-                self.diversity.warmth[i] = min(1, self.light[i] * flux)
                 self.diversity.shore_reproduction[i] = 0
-            if self.diverted_water and i in self.diverted_water:
-                moisture = min(1.0, max(0.0, moisture + self.diverted_water[i]))
-            if self.diversity is not None:
-                self.diversity.moisture[i] = moisture
             sun = min(1, flux * self.light[i])
             share = 1 if parent_bands & 1 << band == 0 else unconsumed_supply_fraction
             # Spend only the unused regional primary-production allowance. This location must
@@ -100,6 +123,9 @@ class ShoreRules:
                 plants.population.established[i]
                 and graze_rate * self.grazing_yield > self.grazer_upkeep
             )
+            # A cultivated field can outlast the wild food web in this region.
+            shore.field_budget[i] = budget
+            shore.forage_ceiling[i] = 0.0
             if p + g == 0:
                 continue
             if moisture <= 0:
@@ -107,8 +133,12 @@ class ShoreRules:
                 plants.loss[i] = grazers.loss[i] = "This region lost its moist, exposed shoreline."
                 continue
             grown = min(p * rate, budget)
+            # All tended fields share the production unused by wild vegetation this season.
+            shore.field_budget[i] -= grown
             eaten = self.grazer_intake(p, g * graze_rate, shore.encounter_limited_grazing)
             plant_cost = min(p - eaten, p * self.algal_upkeep)
+            shore.forage_rate[i] = rate - self.algal_upkeep
+            shore.forage_budget[i] = budget
             plant_gain = grown - eaten - plant_cost
             grazer_gain = self.grazing_yield * eaten - self.grazer_upkeep * g if eaten > 0 else -g
             plants.population.stock[i] = p + plant_gain
@@ -148,6 +178,11 @@ class ShoreRules:
             shore.grazer_surplus if len(self.hunters) == 0 else self.grazer_surplus,
         )
         if self.diversity is not None:
+            shore.tended.fill(False)
+            if self.societies is not None:
+                for site in self.societies.settlements:
+                    if self.can_cultivate_seed(site):
+                        shore.tended[site.region] = True
             self.advance_land(shore, self.diversity)
             if self.societies is not None:
                 self.advance_inheritance(self.diversity)
@@ -182,7 +217,9 @@ class ShoreRules:
             # Equal-area rows are uniform in sine of latitude. Cosine wraps the seam.
             y1 = (2 * (source // self.sectors) + 1) / rows - 1
             y2 = (2 * (target // self.sectors) + 1) / rows - 1
-            longitude = 2 * math.pi * abs(source % self.sectors - target % self.sectors) / self.sectors
+            longitude = (
+                2 * math.pi * abs(source % self.sectors - target % self.sectors) / self.sectors
+            )
             radial = math.sqrt(1 - y1 * y1) * math.sqrt(1 - y2 * y2)
             chord_sq = max(0, 2 - 2 * (y1 * y2 + radial * detmath.cos(longitude)))
             arrival = offer / (1 + 4 * chord_sq)

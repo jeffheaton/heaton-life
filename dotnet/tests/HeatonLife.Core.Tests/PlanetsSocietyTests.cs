@@ -77,20 +77,28 @@ namespace HeatonLife.Tests
                 seedChange.Clear();
                 staffChange.Clear();
                 foodChange.Clear();
-                var before = societies.Settlements.ToDictionary(s => s, s => s.Nursery);
+                var before = societies.Settlements.ToDictionary(s => s, s => (s.Nursery, s.Apprentices));
                 world.AdvanceTo(year);
                 foreach (var site in societies.Settlements)
                 {
                     if (site.Apprentices > 0)
                     {
-                        sawTeaching = true;
+                        if (site.TeachingEffort > 0) sawTeaching = true;
+                        else
+                        {
+                            // An outpost can arrive with trained pupils before it establishes.
+                            // No instruction means its cohort must be unchanged from the opening.
+                            Assert.True(site.FoundedByMigrants);
+                            Assert.Equal(0, site.LocalLevel);
+                            Assert.Equal(before[site].Apprentices, site.Apprentices);
+                        }
                         // Undoing regional crew transfers can round down the last bit.
                         double rounding = 1e-14 * Math.Max(site.TrainedHelpers, Math.Abs(staffChange.GetValueOrDefault(site)));
-                        Assert.True(site.TeachingEffort > 0 && site.TrainedHelpers - staffChange.GetValueOrDefault(site) + rounding >= site.Apprentices, $"Region {site.Region}: teaching {site.TeachingEffort}, apprentices {site.Apprentices}, staff {site.TrainedHelpers}, worker net {staffChange.GetValueOrDefault(site)}");
+                        Assert.True(site.TrainedHelpers - staffChange.GetValueOrDefault(site) + rounding >= site.Apprentices, $"Region {site.Region}: teaching {site.TeachingEffort}, apprentices {site.Apprentices}, staff {site.TrainedHelpers}, worker net {staffChange.GetValueOrDefault(site)}");
                     }
                     if (site.FarmFeed <= 0) continue;
                     sawFarm = true;
-                    double opening = before.TryGetValue(site, out double stock) ? stock : 0;
+                    double opening = before.GetValueOrDefault(site).Nursery;
                     double stocked = opening + site.BroodstockAdded;
                     Assert.InRange(site.BroodstockAdded, 0, site.CooperativeCatch);
                     // In a pen, feed becomes grazer biomass. A field receives new plant growth

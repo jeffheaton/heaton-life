@@ -74,8 +74,9 @@ namespace HeatonLife.Tests
             var path = System.IO.Path.Combine(TestPaths.VectorRoot(), "planets", "mature-sheltered-prey", "params.json");
             using var document = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path));
             var example = document.RootElement;
-            var world = PlanetStarters.Open(example.GetProperty("starter").GetString()!,
-                evolutionSeed: example.GetProperty("seed").GetInt32());
+            using var survey = System.IO.File.OpenRead(System.IO.Path.Combine(TestPaths.VectorRoot(),
+                "planets", "mature-sheltered-prey", "pangaea-8x16.json"));
+            var world = PlanetsSession.Create(PlanetPersistence.ReadConfig(survey), example.GetProperty("seed").GetInt32());
             int fish = example.GetProperty("fish_species_id").GetInt32();
             foreach (var row in example.GetProperty("checks").EnumerateArray())
             {
@@ -93,27 +94,54 @@ namespace HeatonLife.Tests
                 Assert.Equal(row.GetProperty("intelligent_population").GetInt64(), world.Snapshot().IntelligentPopulation);
             }
 
-            var workshops = example.GetProperty("workshops");
-            var smallerWorld = PlanetStarters.Open(workshops.GetProperty("starter").GetString()!,
-                evolutionSeed: workshops.GetProperty("seed").GetInt32());
-            AssertFoodOrders(smallerWorld, workshops);
+            // These large maps exercise physical inventory, freight exhaustion and
+            // the next censuses. Keep the longer histories on the standard grid.
+            foreach (var cargo in example.GetProperty("pangaea_freight").EnumerateArray())
+            {
+                var freight = PlanetStarters.Open(example.GetProperty("starter").GetString()!,
+                    evolutionSeed: cargo.GetProperty("seed").GetInt32());
+                AssertFreightAndPopulation(freight, cargo);
+            }
         }
 
         [Fact]
-        public void ExtendedPangaeaFoodOrdersReachTheRecordedFortyFiveMillionYearPopulation()
+        public void SmallPangaeaMixedMealsPayForInputsAndExhaustFreight()
+        {
+            var folder = System.IO.Path.Combine(TestPaths.VectorRoot(), "planets", "mature-sheltered-prey");
+            using var document = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(
+                System.IO.Path.Combine(folder, "params.json")));
+            using var survey = System.IO.File.OpenRead(System.IO.Path.Combine(folder, "pangaea-8x16.json"));
+            var mixed = document.RootElement.GetProperty("survey_workshops");
+            var world = PlanetsSession.Create(PlanetPersistence.ReadConfig(survey), mixed.GetProperty("seed").GetInt32());
+            AssertFoodOrders(world, mixed);
+        }
+
+        [Fact]
+        public void ExtendedPangaeaMixedMealsPayForInputsAndExhaustFreight()
         {
             var path = System.IO.Path.Combine(TestPaths.VectorRoot(), "planets", "mature-sheltered-prey", "params.json");
             using var document = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path));
             var example = document.RootElement;
+            var mixed = example.GetProperty("pangaea_mixed_meals");
+            var world = PlanetStarters.Open(example.GetProperty("starter").GetString()!,
+                evolutionSeed: mixed.GetProperty("seed").GetInt32());
+            AssertFoodOrders(world, mixed);
+        }
+
+        [Theory]
+        [InlineData("workshops")]
+        [InlineData("extended_workshops")]
+        public void MixedMealOrdersMatchTwoCensusesThroughFortyFiveMillionYearsAfterTrade(string key)
+        {
+            var path = System.IO.Path.Combine(TestPaths.VectorRoot(), "planets", "mature-sheltered-prey", "params.json");
+            using var document = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path));
+            var example = document.RootElement.GetProperty(key);
             var world = PlanetStarters.Open(example.GetProperty("starter").GetString()!,
                 evolutionSeed: example.GetProperty("seed").GetInt32());
-            AssertFreightAndPopulation(world, example.GetProperty("original_freight"));
-
-            // The first seed now buys only one type of food. Exercise mixed meals separately.
-            var extended = example.GetProperty("extended");
-            var mixed = PlanetStarters.Open(example.GetProperty("starter").GetString()!,
-                evolutionSeed: extended.GetProperty("seed").GetInt32());
-            AssertFoodOrders(mixed, extended);
+            AssertFoodOrders(world, example);
+            long trade = example.GetProperty("exhausted_freight").GetProperty("elapsed_years").GetInt64();
+            world.AdvanceTo(world.OpeningYear + trade + 45_000_000);
+            Assert.Equal(example.GetProperty("population_45_myr_after_freight").GetInt64(), world.Snapshot().IntelligentPopulation);
         }
 
         private static void AssertFoodOrders(PlanetsSession world, System.Text.Json.JsonElement example)

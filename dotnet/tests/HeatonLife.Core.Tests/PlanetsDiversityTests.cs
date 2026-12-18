@@ -8,13 +8,45 @@ namespace HeatonLife.Tests
     public class PlanetsDiversityTests
     {
         [Fact]
+        public void GroundInvertebrateHasTheLivingShoreGrazerAsParent()
+        {
+            var config = PlanetStarters.All.Single(s => s.Id == "solar-earth").Config;
+            config.bands = 8;
+            config.sectors = 16;
+            var session = PlanetsSession.Create(config, 20005);
+            var web = session.World.FoodWeb!;
+            var births = new List<PlanetsLandEvent>();
+            web.LandSpeciesChanged += births.Add;
+            session.AdvanceTo(1_003_000_000);
+            var birth = Assert.Single(births, e => e.Kind == "founder" && e.Group == "Invertebrates");
+            Assert.Equal((1_000_016, 56, 4_000_001), (birth.SpeciesId, birth.Region, birth.ParentId));
+            Assert.Equal(birth.ParentId, web.Diversity!.Animals[0].ParentId);
+            Assert.Contains(session.Snapshot().Populations, p => p.SpeciesId == birth.ParentId);
+        }
+
+        [Fact]
+        public void SurveyedMarineGrazerUsesItsCensusIdentityOnlyForItsOwnOrigin()
+        {
+            var session = PlanetsSession.Create("earth-pangaea", 20005);
+            var web = session.World.FoodWeb!;
+            var parent = session.Snapshot().Populations.Single(p => p.Name == "Seafloor bivalve");
+            Assert.Equal(parent.SpeciesId, web.GrazerSpeciesId);
+            // A new founder arrives before the next census refresh.
+            web.Grazers.Births++;
+            Assert.Equal(4, web.GrazerSpeciesId);
+        }
+
+        [Fact]
         public void ADerivedAnimalPaysForTheFounderOfANewBodyPlan()
         {
             var config = SolarFixture.Config();
-            // This replay includes mammals descending from a derived amphibian.
-            var world = PlanetsSession.Create(config, 20011, PlanetsSession.OriginalModel).World;
+            // This smaller grid produces a bird from a derived reptile.
+            config.bands = 8;
+            config.sectors = 16;
+            var world = PlanetsSession.Create(config, 20050, PlanetsSession.OriginalModel).World;
             var web = world.FoodWeb!;
-            bool foundDerivedParent = false;
+            const long year = 2_094_000_000;
+            int births = 0;
             web.LandSpeciesChanged += birth =>
             {
                 if (birth.Kind != "founder" || birth.Inherited) return;
@@ -22,15 +54,17 @@ namespace HeatonLife.Tests
                 if (parent == null) return;
                 var child = web.Diversity!.Animals.Single(a => a.SpeciesId == birth.SpeciesId);
                 Assert.True(parent.IsInherited);
-                Assert.NotEqual(parent.Group, child.Group);
+                Assert.Equal(("Reptiles", "Birds"), (parent.Group, child.Group));
+                Assert.Equal((year, 77, 77), (birth.Year, birth.DonorRegion, birth.Region));
                 Assert.Equal(parent.SpeciesId, child.ParentId);
                 Assert.Equal(birth.ParentStockBefore - birth.DonorDebit, parent.Population.BiomassAt(birth.DonorRegion));
                 Assert.Equal(birth.FounderBiomass, child.Population.BiomassAt(birth.Region));
-                Assert.True(birth.DonorDebit >= birth.FounderBiomass && birth.FounderBiomass > 0);
-                foundDerivedParent = true;
+                Assert.Equal(.0001 / web.RegionCount, birth.FounderBiomass);
+                Assert.Equal(birth.FounderBiomass, birth.DonorDebit);
+                births++;
             };
-            world.AdvanceTo(1_311_000_000);
-            Assert.True(foundDerivedParent);
+            world.AdvanceTo(year);
+            Assert.Equal(1, births);
         }
 
         [Fact]
@@ -97,7 +131,8 @@ namespace HeatonLife.Tests
                 }
                 if (e.Kind == "established") established = true;
             };
-            world.AdvanceTo(3_510_000_000);
+            // The founder arrives at 1,434 Myr and establishes at 1,439 Myr.
+            world.AdvanceTo(1_440_000_000);
             Assert.True(birth > 0 && established);
         }
 
@@ -129,7 +164,8 @@ namespace HeatonLife.Tests
                 if (animals.Any(a => a.SpeciesId == e.ParentId && a.Population.Count > 0))
                     coexisting = true;
             };
-            world.AdvanceTo(5_000_000_000);
+            // The first established descendant and its parent coexist at 1,053 Myr.
+            world.AdvanceTo(1_060_000_000);
             Assert.True(coexisting);
         }
     }

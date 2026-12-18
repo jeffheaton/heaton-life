@@ -4,14 +4,14 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>A paid delivery during the observed shift, as a share of the receiving terminal's repair.</summary>
-    public readonly struct PlanetsContactDelivery
+    public readonly partial struct PlanetsContactDelivery
     {
         public int SenderRegion { get; }
         public double RepairShare { get; }
         internal PlanetsContactDelivery(int sender, double share) { SenderRegion = sender; RepairShare = share; }
     }
 
-    public readonly struct PlanetsRecoveryTerminal
+    public readonly partial struct PlanetsRecoveryTerminal
     {
         public int Region { get; }
         public bool Inhabited { get; }
@@ -27,7 +27,7 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>The most recent measured service of two original settlement terminals. Years are planet ages.</summary>
-    public sealed class PlanetsRecoveryLink
+    public sealed partial class PlanetsRecoveryLink
     {
         public int SpeciesId { get; }
         public PlanetsRecoveryTerminal First { get; }
@@ -48,7 +48,7 @@ namespace HeatonLife.Planet
     // detached values, so looking back at an earlier frame cannot reveal the next year's receipts.
     internal sealed partial class PlanetsOutageHistory
     {
-        private sealed class WatchedPair
+        private sealed partial class WatchedPair
         {
             internal readonly PlanetsSettlement A, B;
             internal long? LastExchange;

@@ -16,7 +16,7 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>Observation after the first ecology update following delivery. Inventory can also change through trade and production.</summary>
-    public sealed class PlanetsGiftFollowUp
+    public sealed partial class PlanetsGiftFollowUp
     {
         public PlanetsPlayerAction Gift { get; }
         public long Year { get; }
@@ -277,7 +277,7 @@ namespace HeatonLife.Planet
             double before = SupplyInventory(resource);
             double after = Math.Min(1, before + amount);
             if (after <= before) throw PlanetsPlayerAction.Unavailable("The settlement already has a full store of these supplies.");
-            if (resource == "ore") { serviceBudget = null; ore = after; }
+            if (resource == "ore") { ClearServiceBudget(); ore = after; }
             else (maintenance ??= new PlanetsWorkshopMaintenance()).SpareParts = after;
             return (before, after);
         }

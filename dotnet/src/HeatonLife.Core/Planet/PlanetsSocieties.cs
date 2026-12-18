@@ -51,7 +51,17 @@ namespace HeatonLife.Planet
         public double MineralAccess { get; internal set; }
         public double EnergyAccess { get; internal set; }
         public int LocalLevel { get; internal set; }
-        public int CurrentLevel { get; internal set; }
+        private int currentLevel;
+        public int CurrentLevel
+        {
+            get => currentLevel;
+            internal set
+            {
+                int previous = currentLevel;
+                currentLevel = value;
+                Industry.Services?.ChangeLevel(this, previous);
+            }
+        }
         public int PeakLevel { get; internal set; }
         public PlanetsIndustry Industry { get; } = new PlanetsIndustry();
         public PlanetsFoodPress? FoodPress { get; internal set; }
@@ -83,12 +93,41 @@ namespace HeatonLife.Planet
         private readonly List<PlanetsSettlement> sites = new List<PlanetsSettlement>();
         private int[] index;
         private Pcg32? landTrials;
-        internal PlanetsSocieties(int slots, int[][]? neighbors = null)
+        internal PlanetsSocieties(int slots, int[][]? neighbors = null, int sectors = 0)
         {
             index = new int[slots];
             adjacentRegions = neighbors;
+            gridSectors = sectors;
         }
         public IReadOnlyList<PlanetsSettlement> Settlements => sites;
+        internal List<PlanetsSettlement> WorkshopRoster => sites;
+        internal PlanetsSettlement SiteByIndex(int index) => sites[index];
+        // Most workshop appointments involve one government. Index new arrivals
+        // in site order and rebuild only after a swap-delete or independence.
+        private readonly Dictionary<int, List<PlanetsSettlement>> workshopSites = new();
+        private int indexedSites;
+
+        private readonly List<PlanetsSettlement> emptyWorkshop = new();
+        internal List<PlanetsSettlement> WorkshopSites(int civilizationId)
+        {
+            while (indexedSites < sites.Count)
+            {
+                var site = sites[indexedSites++];
+                if (!workshopSites.TryGetValue(site.CivilizationId, out var group))
+                    workshopSites.Add(site.CivilizationId, group = new List<PlanetsSettlement>());
+                group.Add(site);
+            }
+            return workshopSites.TryGetValue(civilizationId, out var members)
+                ? members : emptyWorkshop;
+        }
+
+        private void InvalidateWorkshopSites()
+        {
+            if (indexedSites == 0) return;
+            foreach (var group in workshopSites.Values) group.Clear();
+            indexedSites = 0;
+        }
+
         internal HashSet<int>? WorkingCivilizations;
         public int CurrentLevel { get; internal set; }
         public int PeakLevel { get; private set; }
@@ -123,6 +162,9 @@ namespace HeatonLife.Planet
             if (key >= index.Length) Array.Resize(ref index, Math.Max(2 * index.Length, key + 1));
             var site = new PlanetsSettlement(key, region, speciesId, group);
             site.Civilization = Affiliation(site, year, founder, surveyName);
+            site.DistantColony = founder != null && adjacentRegions != null &&
+                Array.IndexOf(adjacentRegions[region], founder.Region) < 0;
+            Service.Register(site, sites.Count);
             sites.Add(site);
             index[key] = sites.Count;
             return site;
@@ -166,15 +208,54 @@ namespace HeatonLife.Planet
             SettlementLost?.Invoke(sites[i]);
             var last = sites[sites.Count - 1];
             index[sites[i].Slot] = 0;
-            if (i != sites.Count - 1) { sites[i] = last; index[last.Slot] = i + 1; }
+            Service.Remove(sites[i]);
+            if (i != sites.Count - 1)
+            {
+                Service.Remove(last);
+                Service.Register(last, i);
+                sites[i] = last;
+                index[last.Slot] = i + 1;
+            }
             sites.RemoveAt(sites.Count - 1);
+            InvalidateWorkshopSites();
         }
         internal void Report(long year, PlanetsSettlement site, int level, string evidence)
         {
             int previous = site.CurrentLevel;
             if (level == previous) return;
+            int prior = previous;
+            if (level >= 3 && site.PeakLevel < 3 && IsolatedColony(site))
+            {
+                int parent = site.CivilizationId;
+                histories[parent - 1].Change(year, previous, 0);
+                site.Civilization = RecordCivilization(site, year, null, parent);
+                InvalidateWorkshopSites();
+                if (site.CivicCensus != null)
+                {
+                    var census = site.CivicCensus;
+                    for (int i = 0; i < census.Length; i++)
+                        if (census[i].CivilizationId == parent)
+                            census[i] = new PlanetsCivilizationResidents(site.CivilizationId,
+                                site.CivilizationName, census[i].Inhabitants);
+                    site.SetCivicCensus(census);
+                }
+                prior = 0;
+                evidence += " The colony grew its own food and formed a new government" +
+                    " beyond the reach of its sponsor's towns and trade.";
+            }
+            if (site.KnowledgeLevel > previous) site.AgeKnowledge(year);
+            if (level < 9 && previous >= 9)
+            {
+                site.Industry.GridParts = 0;
+                if (site.PlanetaryPartner != null)
+                {
+                    site.PlanetaryPartner.PlanetaryPartner = null;
+                    site.PlanetaryPartner = null;
+                    gridLosses.Add(site.CivilizationId);
+                }
+            }
             site.CurrentLevel = level;
-            histories[site.CivilizationId - 1].Change(year, previous, level);
+            histories[site.CivilizationId - 1].Change(year, prior, level);
             site.LearnOperation(year, level);
             if (level > site.PeakLevel)
             {
@@ -216,7 +297,7 @@ namespace HeatonLife.Planet
         {
             if (stoneTrial == null) throw new InvalidOperationException("Local tool use must be enabled to found a society.");
             if (societies != null) return societies;
-            societies = new PlanetsSocieties(hunters.Length * RegionCount, neighbors);
+            societies = new PlanetsSocieties(hunters.Length * RegionCount, neighbors, Sectors);
             // A development checkpoint can predate the society ledger. Recognize only techniques its inhabitants already use.
             for (int h = 0; h < hunters.Length; h++)
                 for (int i = 0; i < RegionCount; i++)
@@ -443,6 +524,33 @@ namespace HeatonLife.Planet
         }
 
         private double[]? nativeMetalRemaining;
+        private bool DryKilnGround(int region) =>
+            elevation[region] > Math.Max(lastWaterline, waterline) && exposed[regionBand[region]] > 0;
+
+        private (int Region, int Origin, double Growth) KilnShore(PlanetsSettlement site, double oxidant,
+            FoodWebPopulation? plants)
+        {
+            var shop = site.Industry.Metalworking;
+            double order = Math.Max(site.Industry.UnfilledInsulatorOrder, site.Industry.UnfilledConductorOrder);
+            if (shop == null || shop.WaterDepthKm <= 0 || shop.WaterDepthKm > ShelfDepthKm ||
+                oxidant <= .15 || (order <= 0 && shop.ShoreRegion < 0)) return (-1, -1, 0);
+
+            int best = -1, origin = -1;
+            double available = 0;
+            foreach (int region in neighbors[site.Region])
+            {
+                if (!DryKilnGround(region)) continue;
+                int source = crustOrigin?[region] ?? region;
+                double growth = plants != null && plants.Established[region]
+                    ? Math.Min(Math.Max(0, plants.Stock[region] - founderStock), plants.LocalGrowth[region]) : 0;
+                // Keep a surviving kiln even when another patch now has more fuel.
+                if (region == shop.ShoreRegion && source == shop.shoreOrigin) return (region, source, growth);
+                if (order > 0 && (growth > available || (growth == available && region < best)))
+                    (best, origin, available) = (region, source, growth);
+            }
+            return (best, origin, available);
+        }
+
         private void WorkLocalMinerals(PlanetsSettlement site, double oxidant)
         {
             if (nativeMetalRemaining == null)
@@ -452,34 +560,57 @@ namespace HeatonLife.Planet
                     nativeMetalRemaining[r] = 8 * founderStock * terrain.NativeMetalExposure(crustOrigin?[r] ?? r);
             }
             int i = site.Region;
-            bool dry = elevation[i] > Math.Max(lastWaterline, waterline) && exposed[regionBand[i]] > 0;
+            bool dry = DryKilnGround(i);
             var plants = Shore?.Plants.Population;
-            double growth = plants != null && plants.Established[i]
-                ? Math.Min(Math.Max(0, plants.Stock[i] - viableStock), plants.LocalGrowth[i]) : 0;
-            double harvested = site.Industry.WorkMinerals(year, oxidant, dry, Math.Max(0, growth), ref nativeMetalRemaining[i]);
+            var (shore, origin, growth) = KilnShore(site, oxidant, plants);
+            int fuelRegion = shore >= 0 ? shore : i;
+            if (dry && plants != null && plants.Established[i])
+                growth = Math.Min(Math.Max(0, plants.Stock[i] - viableStock), plants.LocalGrowth[i]);
+            double residue = dry && site.ManagedCrop && site.FarmFeed > 0 && site.Nursery > 0
+                ? .15 * site.ManagedHarvest : 0;
+            double harvested = site.Industry.WorkMinerals(year, oxidant, dry || shore >= 0,
+                Math.Max(0, growth) + residue, ref nativeMetalRemaining[i], shore, origin);
+            double surplus = growth > 0 ? Math.Min(growth, Math.Max(0, plants!.Stock[fuelRegion] - founderStock)) : 0;
+            if (harvested > surplus) harvested = Math.Max(surplus, harvested - residue);
             if (plants != null && harvested > 0)
             {
-                plants.Stock[i] -= harvested;
-                plants.LocalGrowth[i] -= harvested;
+                InvalidateFoodRegion(fuelRegion);
+                plants.Harvest(fuelRegion, harvested);
+                plants.LocalGrowth[fuelRegion] -= harvested;
             }
         }
 
         private void FinishSettlementSeason(PlanetsSocieties culture, double atmosphericOxidant)
         {
-            WorkAndTrade(culture, atmosphericOxidant, culture.Settlements, year, false);
+            WorkAndTrade(culture, atmosphericOxidant, culture.WorkshopRoster, year, false);
             ShareHusbandry(culture);
             HireForagingMentors(culture);
         }
 
+        // These scratch lists never escape the shift. Reuse their backing
+        // arrays across dates and release references before reporting changes.
+        private readonly List<(PlanetsSettlement, PlanetsSettlement)> priorRoutes = new();
+        private readonly List<PlanetsSettlement> poweredSites = new();
+
         // Keep one production order for the harvest and the shorter rounds it can fund.
         private void WorkAndTrade(PlanetsSocieties culture, double atmosphericOxidant,
-            IReadOnlyList<PlanetsSettlement> sites, long harvestYear, bool betweenHarvests)
+            List<PlanetsSettlement> sites, long harvestYear, bool betweenHarvests)
         {
-            var standingRoutes = PreviousOperatingRoutes(culture, sites);
-            var poweredPorts = RunSettlementWorkshops(culture, atmosphericOxidant, sites, harvestYear, betweenHarvests);
-            RenewOperatingRoutes(culture, standingRoutes);
-            TradeSettlementGoods(culture, poweredPorts, sites);
+            try
+            {
+                culture.AgeSatellites(year);
+                var standingRoutes = PreviousOperatingRoutes(culture, sites);
+                var poweredPorts = RunSettlementWorkshops(culture, atmosphericOxidant, sites, harvestYear, betweenHarvests);
+                RenewOperatingRoutes(culture, standingRoutes);
+                TradeSettlementGoods(culture, poweredPorts, sites);
+            }
+            finally
+            {
+                priorRoutes.Clear();
+                poweredSites.Clear();
+            }
             SupplyAndOperateDistrictPorts(culture, sites);
+            SupplyRemoteContacts(culture, sites);
             TradeLocalWorkshopMaterials(sites);
             // Trade may supply a tested sample. A field party must assay its own find.
             foreach (var site in sites)
@@ -499,7 +630,7 @@ namespace HeatonLife.Planet
         }
 
         private List<(PlanetsSettlement, PlanetsSettlement)>? PreviousOperatingRoutes(
-            PlanetsSocieties culture, IReadOnlyList<PlanetsSettlement> sites)
+            PlanetsSocieties culture, List<PlanetsSettlement> sites)
         {
             // Keep the previous shift's operating routes. A regional terminal can
             // renew an actual maintenance delivery as soon as this shift's crews,
@@ -512,13 +643,13 @@ namespace HeatonLife.Planet
                 if (next <= site.Region) continue;
                 var peer = culture.SiteInRegion(site, next);
                 if (peer?.Industry.DistrictServicePeer(year) == site.Region)
-                    (standingRoutes ??= new()).Add((site, peer));
+                    (standingRoutes ??= priorRoutes).Add((site, peer));
             }
             return standingRoutes;
         }
 
         private List<PlanetsSettlement>? RunSettlementWorkshops(PlanetsSocieties culture,
-            double atmosphericOxidant, IReadOnlyList<PlanetsSettlement> sites, long harvestYear, bool betweenHarvests)
+            double atmosphericOxidant, List<PlanetsSettlement> sites, long harvestYear, bool betweenHarvests)
         {
             List<PlanetsSettlement>? poweredPorts = null;
             for (int k = sites.Count - 1; k >= 0; k--)
@@ -527,7 +658,9 @@ namespace HeatonLife.Planet
                 int i = site.Region;
                 var population = SettlementPopulation(site, out var hunter, out var animal);
                 double upkeep = hunter?.Upkeep ?? animal!.Upkeep;
-                if (betweenHarvests && animal != null && !population.Established[i]) GrowOutpost(site, animal);
+                if (site.FeedRounds > 0) FeedNewNursery(site, betweenHarvests);
+                if (betweenHarvests && !population.Established[i])
+                    GrowOutpost(site, population, hunter, animal);
                 if (!population.Established[i] || site.SpeciesId != (hunter?.SpeciesId ?? animal!.SpeciesId))
                 {
                     // Only the ecology census removes a site from the global list.
@@ -571,7 +704,7 @@ namespace HeatonLife.Planet
                         site.Industry.StockGranary(crew, ration, site.FoodForTrade, issued);
                     WorkLocalMinerals(site, atmosphericOxidant);
                     if (site.Industry.ComputerOperations > 0)
-                        (poweredPorts ??= new List<PlanetsSettlement>()).Add(site);
+                        (poweredPorts ??= poweredSites).Add(site);
                 }
                 else site.Industry.Idle();
                 site.Industry.OpenDistrict(site.Stock, Math.Min(1, site.EnergyAccess + site.Industry.SolarInputGain), site.TrainedHelpers / site.Stock,
@@ -637,7 +770,7 @@ namespace HeatonLife.Planet
         }
 
         private void TradeSettlementGoods(PlanetsSocieties culture, List<PlanetsSettlement>? poweredPorts,
-            IReadOnlyList<PlanetsSettlement> sites)
+            List<PlanetsSettlement> sites)
         {
             Dictionary<PlanetsIndustry, double>? contactFreight = null;
             if (poweredPorts?.Count >= 2)
@@ -679,7 +812,7 @@ namespace HeatonLife.Planet
             }
         }
 
-        private void SupplyAndOperateDistrictPorts(PlanetsSocieties culture, IReadOnlyList<PlanetsSettlement> sites)
+        private void SupplyAndOperateDistrictPorts(PlanetsSocieties culture, List<PlanetsSettlement> sites)
         {
             // A district order pays its own freight and ore, independently of food barter.
             foreach (var site in sites)
@@ -711,8 +844,9 @@ namespace HeatonLife.Planet
         }
 
         private void RecordSettlementLevels(PlanetsSocieties culture,
-            IReadOnlyList<PlanetsSettlement> sites, bool betweenHarvests)
+            List<PlanetsSettlement> sites, bool betweenHarvests)
         {
+            culture.PrepareGridReserves(year, sites);
             culture.CurrentLevel = 0;
             foreach (var site in sites)
             {
@@ -728,18 +862,20 @@ namespace HeatonLife.Planet
                 }
                 int higher = site.LocalLevel < 3 ? 0 : site.Industry.Finish();
                 int level = Math.Max(site.LocalLevel, higher);
+                if (level == 9 && culture.HasCoordination(site))
+                    level = 10;
                 if (site.LocalLevel >= 3) site.Industry.RecordTerminalProgress(year);
                 site.NewWorkshopPeak = level > site.PeakLevel;
                 if (level != site.CurrentLevel)
                     culture.Report(year, site, level, DescribeChange(site, level));
                 site.MaintainKnowledge(year);
-                site.RenewFarming(year);
+                site.RenewFarming(year, peer: culture.SiteInRegion(site, site.Industry.LastPacketPeer));
                 culture.CurrentLevel = Math.Max(culture.CurrentLevel, level);
                 if (site.Industry.Records != null) culture.ObserveMarket(year, site);
             }
             if (betweenHarvests)
-                foreach (var site in culture.Settlements)
-                    culture.CurrentLevel = Math.Max(culture.CurrentLevel, site.CurrentLevel);
+                culture.CurrentLevel = Math.Max(culture.CurrentLevel, culture.Service.HighestLevel());
+            culture.RefreshSatellites(year, sites);
         }
 
         private void HireForagingMentors(PlanetsSocieties culture)
@@ -775,7 +911,7 @@ namespace HeatonLife.Planet
         // shipment ends the expedition, so a farmer cannot spend its freight repeatedly.
         // Staffed neighboring markets can buy materials from another species on
         // land or at a shoreline. A delivery never counts as operating a network.
-        private void TradeLocalWorkshopMaterials(IReadOnlyList<PlanetsSettlement> sites)
+        private void TradeLocalWorkshopMaterials(List<PlanetsSettlement> sites)
         {
             Dictionary<int, List<PlanetsSettlement>>? sellers = null;
             foreach (var buyer in sites)
@@ -836,7 +972,7 @@ namespace HeatonLife.Planet
             }
         }
 
-        private static string DescribeChange(PlanetsSettlement site, int level)
+        internal static string DescribeChange(PlanetsSettlement site, int level)
         {
             if (site.WorkingToolUses >= 2 && level > site.CurrentLevel)
             {
@@ -909,6 +1045,8 @@ namespace HeatonLife.Planet
                 6 => "Local crews invested food, materials and labor in experiments and correctly predicted two measurements.",
                 7 => "A later crew reproduced the taught hoist design, fitted a mill coupling, and a powered mill processed ore.",
                 8 => "A successor learned the master gauge, fitted contacts to a different socket, and powered a working sensor.",
+                10 => "Crews across the region coordinated emergency repairs on at least three working links. Each settlement used spare solar power to recycle worn contacts and stock replacement parts.",
+                9 when site.CurrentLevel == 10 => PlanetsSocieties.LostReserve,
                 9 => "Two settlements delivered replacement contacts, powered both ends of their link, and exchanged computer messages.",
                 _ => "A working capability changed."
             };

@@ -16,6 +16,7 @@ from .crafts import _covers_order
 from .habitat import MILLION
 from .impact import PlanetsImpactReport, _disturb_basal
 from .megadrought import PlanetsMegadrought
+from .orbital_trade import orbital_sources, seek_remote_contacts
 from .power_outages import PlanetsPowerOutage, _RecoveryLinks
 from .societies import _RELIEF_TARGET, PlanetsDroughtSurvival, PlanetsSettlement
 from .solar_storm import PlanetsSolarStorm
@@ -347,6 +348,7 @@ class PlanetsDisasters:
                         - 1
                     )
                     damage = 0.05 * max(0.0, sine - (0.80 - 0.15 * setting))
+                    damage = shop.spend_grid_parts(damage)
                     shop.trip_storm_grid(site.current_level, damage, year)
                     self._solar_level(
                         culture,
@@ -396,6 +398,7 @@ class PlanetsDisasters:
                 previous.links.reset_shift(year)
                 previous.links.observe(web)
         if culture is not None:
+            culture.resolve_grid_losses(year)
             culture.current_level = max((s.current_level for s in culture.settlements), default=0)
         self.history.append(report)
         self.last_year = year
@@ -481,6 +484,7 @@ class PlanetsDisasters:
             )
 
         if losses:
+            culture.resolve_grid_losses(year)
             web.demography.update(web, year, shock=True)
             culture.current_level = max((s.current_level for s in culture.sites), default=0)
 
@@ -536,7 +540,15 @@ class PlanetsDisasters:
             if recover_links and site.industry.power_consumed > 0:
                 powered.add(site)
         if recover_links:
-            PlanetsDisasters._supply_and_operate_ports(web, event, powered, light, event.links)
+            PlanetsDisasters._supply_and_operate_ports(
+                web,
+                event,
+                powered,
+                light,
+                event.links,
+                year,
+                repair_grids=bool(world.disasters._solar_followups),
+            )
             if world.disasters._solar_followups:
                 for site in web.societies.settlements:
                     PlanetsDisasters._solar_level(
@@ -554,7 +566,9 @@ class PlanetsDisasters:
             event.links.observe(web)
 
     @staticmethod
-    def _supply_and_operate_ports(web, event, powered, light, monitor=None):
+    def _supply_and_operate_ports(
+        web, event, powered, light, monitor=None, year=0, *, repair_grids=False
+    ):
         shops = [
             site
             for site in web.societies.settlements
@@ -579,15 +593,20 @@ class PlanetsDisasters:
                     and min(a.industry.population, b.industry.population) > 0
                 ):
                     connected.append((a, b))
+        # Losses can move the last settlement into a vacancy. Process competing
+        # requests in current settlement order, as in the native workshop shift.
+        connected.sort(key=lambda pair: web.societies.index[pair[0].slot])
         # Production, freight and terminal service spend the same shift's pantry and crew.
         with ExitStack() as shifts:
             for site in shops:
                 shifts.enter_context(site.industry._recovery_crew(site))
+            funded = []
             with ExitStack() as reservations:
                 for a, b in connected:
                     budget_a = a.industry._terminal_reservation(demand[a], light)
                     budget_b = b.industry._terminal_reservation(demand[b], light)
                     if budget_a is not None and budget_b is not None:
+                        funded.extend((a, b))
                         reservations.enter_context(a.industry._reserve_terminal_shift(*budget_a))
                         reservations.enter_context(b.industry._reserve_terminal_shift(*budget_b))
                 for site in shops:
@@ -615,6 +634,15 @@ class PlanetsDisasters:
                                     monitor.delivery(buyer, seller.region, received, needed)
                                 if _covers_order(port.contacts, 2 * needed):
                                     break
+                for site in funded:
+                    seek_remote_contacts(
+                        web,
+                        site,
+                        demand[site],
+                        year,
+                        emergency=demand,
+                        monitor=monitor,
+                    )
             if monitor is not None:
                 for site, needed in demand.items():
                     if needed > 0:
@@ -624,6 +652,27 @@ class PlanetsDisasters:
                         )
             for site, peer in connected:
                 site.industry.exchange_recovery_packets(site, peer, light)
+            if repair_grids:
+                PlanetsDisasters._dispatch_grid_crews(web, event, demand, year)
+
+    @staticmethod
+    def _dispatch_grid_crews(web, event, demand, year):
+        # Dispatch after local services. Power can restart on the next annual check.
+        space = web.societies.spaceflight
+        for site in web.societies.settlements:
+            if (
+                site.industry.grid_repair_work <= 0
+                or site not in event.lighting_sites
+                or event.lighting_sites[site].region != site.region
+                or site.farm_crew_unavailable(year)
+                or web.demography.inhabitants(web, site) <= 0
+                or not space.has_service(site.civilization_id)
+            ):
+                continue
+            for source, distance in orbital_sources(web, site, 1, require_power=False):
+                if source in demand and source.industry.send_grid_crew(site.industry, distance):
+                    space.record_use(year, "repair", source, site)
+                    break
 
     @staticmethod
     def _outer_contact_regions(web, buyer, shops):
@@ -658,6 +707,7 @@ class PlanetsDisasters:
         if grid_suspended:
             return False
         self._light_sites(world, event, year, recover_links=True)
+        world._refresh_spaceflight(year)
         world._observe_digital_network(year)
         return True
 
@@ -690,6 +740,12 @@ class PlanetsDisasters:
                 e.report.kind == "nuclear_war" for e in self.active
             )
             world._maintain_networks(year - int(scheduled or year == production_year))
+            if (
+                (scheduled or year == production_year)
+                and world.food_web is not None
+                and world.food_web.societies is not None
+            ):
+                world.food_web.societies.spaceflight.age(year)
             if not self.active:
                 if world.food_web is not None:
                     world.food_web.regrow_plants(world.habitat, year)

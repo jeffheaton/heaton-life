@@ -3,7 +3,7 @@ using System;
 namespace HeatonLife.Planet
 {
     /// <summary>A workshop's exported instruments remain identifiable when technicians operate them abroad.</summary>
-    public sealed class PlanetsRegionalPort
+    public sealed partial class PlanetsRegionalPort
     {
         public int Supplier { get; internal set; } = -1;
         internal int RepairPeer { get; set; } = -1;

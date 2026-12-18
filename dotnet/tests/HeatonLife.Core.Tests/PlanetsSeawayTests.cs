@@ -37,7 +37,9 @@ namespace HeatonLife.Tests
         {
             var config = SolarFixture.Config();
             config.terrain_profile = PlanetsSeaway.TerrainProfile;
-            var session = PlanetsSession.Create(config, 20005);
+            // Use a populated coast that can replay twice in the normal suite.
+            // Seed 20005 at 24 × 48 is a separate stress input with over 1,400 settlements.
+            var session = PlanetsSession.Create(config, 20037);
             long before = PlanetsSeaway.FirstShiftYear - 1;
             session.AdvanceTo(before);
             Assert.Equal(0, session.World.FoodWeb!.SeawaySteps);
@@ -62,13 +64,14 @@ namespace HeatonLife.Tests
             var actual = session.ObserveSurface();
             var replay = reopened.ObserveSurface();
             Assert.Equal(2, session.World.FoodWeb.SeawaySteps);
-            Assert.Equal(0d, opening.water_depth_km[443]);
-            Assert.Equal(0d, opening.water_depth_km[444]);
-            Assert.Equal(opening.elevation_km[443], actual.elevation_km[441]);
-            Assert.Equal(opening.elevation_km[444], actual.elevation_km[446]);
-            Assert.All(actual.water_depth_km.Skip(442).Take(4), depth => Assert.True(depth > .2));
+            Assert.Equal(0d, opening.water_depth_km[1019]);
+            Assert.Equal(0d, opening.water_depth_km[1020]);
+            Assert.Equal(opening.elevation_km[1019], actual.elevation_km[1017]);
+            Assert.Equal(opening.elevation_km[1020], actual.elevation_km[1022]);
+            Assert.All(actual.water_depth_km.Skip(1018).Take(4), depth => Assert.True(depth > .2));
             Assert.Equal(actual.elevation_km, replay.elevation_km);
             Assert.Equal(actual.water_depth_km, replay.water_depth_km);
+            Assert.NotEmpty(session.Snapshot().Settlements);
             Assert.Equal(session.Snapshot().Biomass, reopened.Snapshot().Biomass);
             Assert.Equal(session.Snapshot().Settlements.Select(s => (s.Region, s.SpeciesId, s.CurrentLevel)),
                 reopened.Snapshot().Settlements.Select(s => (s.Region, s.SpeciesId, s.CurrentLevel)));

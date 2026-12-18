@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using HeatonLife.Planet;
 using Xunit;
 
@@ -21,8 +22,8 @@ namespace HeatonLife.Tests
         }
 
         [Theory]
-        [InlineData(20001, 946_000_000, 706, 10_877_531)]
-        [InlineData(20003, 1_160_000_000, 609, 10_731_552)]
+        [InlineData(20001, 946_000_000, 706, 10_345_214)]
+        [InlineData(20003, 1_151_000_000, 757, 5_679_070)]
         public void SecondTrialDrawsDownFoodThenPaysForApprentices(int seed, long year, int region, long residents)
         {
             var session = PlanetsSession.Create("solar-earth", seed);
@@ -74,17 +75,19 @@ namespace HeatonLife.Tests
         [Fact]
         public void EdibleNearshorePreyCanSupportToolUseWithoutLocalPlants()
         {
-            var session = PlanetsSession.Create("solar-earth", 20011);
-            session.AdvanceTo(1_008_000_000);
+            var session = PlanetsSession.Create("solar-earth", 20024);
+            // This coastal trial precedes the first Digital network on this world.
+            session.AdvanceTo(1_583_000_000);
             var web = session.World.FoodWeb!;
-            var site = Assert.Single(web.Societies!.Settlements, s => s.Region == 550 && s.Group == "Amphibians");
-            Assert.False(web.Shore!.Plants.Population.IsEstablished(550));
-            double before = web.Grazers.Stock[551];
-            session.AdvanceTo(1_008_001_000);
+            var site = Assert.Single(web.Societies!.Settlements, s => s.Region == 501 && s.Group == "Amphibians");
+            Assert.True(web.DepthAt(501) <= 0 && web.DepthAt(502) > 0);
+            Assert.False(web.Shore!.Plants.Population.IsEstablished(501));
+            double before = web.Grazers.Stock[502];
+            session.AdvanceTo(1_583_001_000);
             Assert.Equal(1, site.CurrentLevel);
             Assert.True(site.ToolHarvest > 0);
-            Assert.Equal(before - site.ToolHarvest, web.Grazers.Stock[551]);
-            session.AdvanceTo(1_008_003_000);
+            Assert.Equal(before - site.ToolHarvest, web.Grazers.Stock[502]);
+            session.AdvanceTo(1_583_003_000);
             Assert.Equal(2, site.CurrentLevel);
             Assert.Equal(0, site.ManagedHarvest);
         }
@@ -129,29 +132,55 @@ namespace HeatonLife.Tests
         [Fact]
         public void ReviewsStopAtTheFarmLapseThenTheRebuildingAttempt()
         {
-            var session = PlanetsSession.Create("solar-earth", 20005);
+            var session = SolarFixture.Create(20043, PlanetsSession.OriginalModel);
             var world = session.World;
-            const long digital = 1_389_009_566;
+            const long digital = 1_312_009_989;
             Assert.Null(world.NextCivilizationReviewYear);
             session.AdvanceTo(digital - 1);
             Assert.Null(world.NextCivilizationReviewYear); // Active research.
-            session.AdvanceTo(digital + 227);
+            Assert.Equal(0, session.Snapshot().WorkingDigitalLinks);
+            session.AdvanceTo(digital);
+            Assert.Equal((694, 695), Assert.Single(world.FoodWeb!.WorkingDigitalPairs()));
+            // Five pairs carry messages, two have both backups.
+            session.AdvanceTo(digital + 31);
+            var snapshot = session.Snapshot();
+            Assert.Equal(9, snapshot.CurrentLevel);
+            Assert.Equal(5, snapshot.WorkingDigitalLinks);
+            Assert.Equal(4, snapshot.Settlements.Count(site => site.PlanetaryLinkReady));
+            session.AdvanceTo(digital + 33);
+            Assert.Equal(6, session.Snapshot().Settlements.Count(site => site.CurrentLevel == 10));
+
+            // Three pairs survive. Two can maintain backups but can no longer coordinate.
+            session.AdvanceTo(digital + 241);
+            Assert.Equal(3, session.Snapshot().WorkingDigitalLinks);
+            Assert.Equal(new[] { 649, 691, 697, 739 }, session.Snapshot().Settlements
+                .Where(site => site.CoordinatedLinks == 1 && site.CoordinatedReach == 1 && site.CurrentLevel == 9)
+                .Select(site => site.Region).OrderBy(region => region));
+            session.AdvanceTo(digital + 454);
+            Assert.Equal(2, session.Snapshot().WorkingDigitalLinks);
+            Assert.Equal(9, session.Snapshot().CurrentLevel);
+            session.AdvanceTo(digital + 455);
+            Assert.Equal(9, session.Snapshot().CurrentLevel);
+            Assert.Equal((449, 450), Assert.Single(world.FoodWeb!.WorkingDigitalPairs()));
+            session.AdvanceTo(digital + 670);
             Assert.Null(world.NextCivilizationReviewYear); // The last pair is still working.
-            session.AdvanceTo(digital + 228);
-            Assert.Equal(digital + 5_907, world.NextCivilizationReviewYear);
-            Assert.Equal(digital + 6_007, world.NextCivilizationYear);
-            session.AdvanceTo(digital + 5_907);
+            session.AdvanceTo(digital + 671);
+            Assert.Equal(digital + 3_085, world.NextCivilizationReviewYear);
+            session.AdvanceTo(digital + 3_085);
+            Assert.Equal(digital + 5_940, world.NextCivilizationReviewYear);
+            Assert.Equal(digital + 6_040, world.NextCivilizationYear);
+            session.AdvanceTo(digital + 5_940);
             Assert.Equal(2, session.Snapshot().CurrentLevel);
-            Assert.Equal(digital + 6_007, world.NextCivilizationReviewYear);
-            session.AdvanceTo(digital + 6_007);
+            Assert.Equal(digital + 6_040, world.NextCivilizationReviewYear);
+            session.AdvanceTo(digital + 6_040);
             Assert.Null(world.NextCivilizationReviewYear);
-            Assert.Equal(digital + 6_107, world.NextCivilizationYear);
+            Assert.Equal(digital + 6_140, world.NextCivilizationYear);
 
             // Replanting restores a real, staffed network under a new administration.
-            session.AdvanceTo(digital + 6_812);
-            Assert.Equal(2, session.Snapshot().WorkingDigitalLinks);
-            session.AdvanceTo(digital + 7_812);
-            Assert.True(session.Snapshot().WorkingDigitalLinks > 0);
+            session.AdvanceTo(digital + 6_711);
+            Assert.Equal(4, session.Snapshot().WorkingDigitalLinks);
+            session.AdvanceTo(digital + 7_711);
+            Assert.Equal(4, session.Snapshot().WorkingDigitalLinks);
             Assert.Contains(world.FoodWeb!.Societies!.Settlements, site =>
                 site.RenewalSurplus > 0 && site.FarmLapse > session.AgeYears &&
                 site.Industry.LastMessageYear == session.AgeYears);
@@ -161,11 +190,11 @@ namespace HeatonLife.Tests
         public void ALostCropPreventsTheDemonstrationAndClosesTheAttempt()
         {
             var session = PlanetsSession.Create("solar-earth", 20003);
-            session.AdvanceTo(1_160_000_000);
+            session.AdvanceTo(1_151_000_000);
             var web = session.World.FoodWeb!;
             var site = Assert.Single(web.Societies!.Settlements);
             web.Shore!.Plants.Population.Stock[site.Region] = 0;
-            session.AdvanceTo(1_160_001_000);
+            session.AdvanceTo(1_151_001_000);
             Assert.False(site.RepeatToolDue);
             Assert.Equal(0, site.TrainedHelpers);
             Assert.Equal(1, site.WorkingToolUses);

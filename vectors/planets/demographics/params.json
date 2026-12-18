@@ -18,9 +18,9 @@
     },
     {
       "elapsed_years": 100,
-      "animal_population": 19231005978892,
-      "intelligent_population": 9547346752,
-      "human_population": 9547346752,
+      "animal_population": 19230351831210,
+      "intelligent_population": 8893199070,
+      "human_population": 8893199070,
       "living_species": 21,
       "settlements": 2167,
       "current_level": 9,
@@ -28,33 +28,53 @@
     },
     {
       "elapsed_years": 1000,
-      "animal_population": 19231200178341,
-      "intelligent_population": 9741546201,
-      "human_population": 9741546201,
+      "animal_population": 19231196002243,
+      "intelligent_population": 9737370103,
+      "human_population": 9737370103,
       "living_species": 21,
       "settlements": 2167,
-      "current_level": 9,
+      "current_level": 10,
       "working_digital_links": 999
     },
     {
       "elapsed_years": 10000,
-      "animal_population": 19231200178344,
-      "intelligent_population": 9741546204,
-      "human_population": 9741546204,
+      "animal_population": 19231200178134,
+      "intelligent_population": 9741545994,
+      "human_population": 9741545994,
       "living_species": 21,
       "settlements": 2167,
-      "current_level": 9,
+      "current_level": 10,
       "working_digital_links": 999
     },
     {
+      "elapsed_years": 500000,
+      "animal_population": 19231200178134,
+      "intelligent_population": 9741545994,
+      "human_population": 9741545994,
+      "living_species": 21,
+      "settlements": 2167,
+      "current_level": 10,
+      "working_digital_links": 58
+    },
+    {
+      "elapsed_years": 999999,
+      "animal_population": 19236291914420,
+      "intelligent_population": 14833282280,
+      "human_population": 14833282280,
+      "living_species": 21,
+      "settlements": 2167,
+      "current_level": 7,
+      "working_digital_links": 0
+    },
+    {
       "elapsed_years": 1000000,
-      "animal_population": 14920641234590,
-      "intelligent_population": 8647709086,
-      "human_population": 8647709086,
+      "animal_population": 16431293343234,
+      "intelligent_population": 14833321326,
+      "human_population": 14833321326,
       "living_species": 25,
       "settlements": 2315,
-      "current_level": 9,
-      "working_digital_links": 3
+      "current_level": 8,
+      "working_digital_links": 0
     }
   ]
 }

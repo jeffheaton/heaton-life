@@ -3,7 +3,7 @@ using System;
 namespace HeatonLife.Planet
 {
     /// <summary>One coastal strategy, with a single living species at a time. Origin numbers are per strategy.</summary>
-    public sealed class ShoreSpecies
+    public sealed partial class ShoreSpecies
     {
         internal readonly double[] Sites;
         internal int LatestParentOrigin;
@@ -23,7 +23,7 @@ namespace HeatonLife.Planet
         }
     }
 
-    public sealed class ShoreFoodWeb
+    public sealed partial class ShoreFoodWeb
     {
         public ShoreSpecies Plants { get; }
         public ShoreSpecies Grazers { get; }
@@ -32,6 +32,8 @@ namespace HeatonLife.Planet
         /// <summary>Overlapping searches reduce the food found in sparse shore vegetation. Disable to reproduce the original feeding rule.</summary>
         public bool EncounterLimitedGrazing { get; set; } = true;
         internal readonly double[] AlgalSurplus, GrazerSurplus, PlantProduction;
+        internal readonly double[] ForageCeiling, ForageRate, ForageBudget, FieldBudget;
+        internal readonly bool[] Tended;
         internal readonly Pcg32 SeedWind;
 
         internal ShoreFoodWeb(int count, int seed)
@@ -40,6 +42,11 @@ namespace HeatonLife.Planet
             Grazers = new ShoreSpecies(count, "Shore grazers", seed, 482);
             SeedWind = new Pcg32(unchecked((ulong)seed), 483);
             PlantProduction = new double[count];
+            Tended = new bool[count];
+            ForageCeiling = new double[count];
+            ForageRate = new double[count];
+            ForageBudget = new double[count];
+            FieldBudget = new double[count];
             AlgalSurplus = new double[count];
             GrazerSurplus = new double[count];
         }
@@ -54,6 +61,28 @@ namespace HeatonLife.Planet
         /// <summary>Enable the coastal plant and plant-eater pilot. The planet must earn both branches.</summary>
         public ShoreFoodWeb EnableShoreFoodWeb() => Shore ??= new ShoreFoodWeb(RegionCount, historySeed);
 
+        // Size up growing conditions without advancing either food web.
+        private double UpdateLandClimate(int i, PlanetsHabitat climate, double flux)
+        {
+            double moisture = ShoreMoisture(i);
+            int band = regionBand[i];
+            if (diversity != null)
+            {
+                // Evaporation above exposed seas supplies regional rainfall as well as wet banks.
+                // Higher ground receives less usable surface water. Inland vegetation still
+                // requires light, locally available primary production, and a living propagule.
+                double height = elevation[i] - Math.Max(waterline, lastWaterline);
+                double surface = Math.Min(exposed[band], lastExposed[band]);
+                double rain = height >= 0 ? surface * Math.Min(1, climate.SurfaceWaterInventory / .15)
+                    * (.30 + .25 * light[i]) / (1 + .40 * height) : 0;
+                moisture = Math.Max(moisture, rain);
+                if (divertedWater != null) moisture = Math.Clamp(moisture + DivertedWaterAt(i), 0, 1);
+                diversity.Moisture[i] = moisture;
+                diversity.Warmth[i] = Math.Min(1, light[i] * flux);
+            }
+            return moisture;
+        }
+
         private void AdvanceShore(ShoreFoodWeb shore, PlanetsHabitat climate, ReadOnlySpan<double> bandFood,
             int parentBands, double unconsumedSupplyFraction, double flux)
         {
@@ -62,23 +91,9 @@ namespace HeatonLife.Planet
             for (int i = 0; i < RegionCount; i++)
             {
                 shore.PlantProduction[i] = 0;
-                double moisture = ShoreMoisture(i);
                 int band = regionBand[i];
-                if (diversity != null)
-                {
-                    // Evaporation above exposed seas supplies regional rainfall as well as wet banks.
-                    // Higher ground receives less usable surface water. Inland vegetation still
-                    // requires light, locally available primary production, and a living propagule.
-                    double height = elevation[i] - Math.Max(waterline, lastWaterline);
-                    double surface = Math.Min(exposed[band], lastExposed[band]);
-                    double rain = height >= 0 ? surface * Math.Min(1, climate.SurfaceWaterInventory / .15)
-                        * (.30 + .25 * light[i]) / (1 + .40 * height) : 0;
-                    moisture = Math.Max(moisture, rain);
-                    if (divertedWater != null) moisture = Math.Clamp(moisture + DivertedWaterAt(i), 0, 1);
-                    diversity.Moisture[i] = moisture;
-                    diversity.Warmth[i] = Math.Min(1, light[i] * flux);
-                    diversity.ShoreReproduction[i] = 0;
-                }
+                double moisture = UpdateLandClimate(i, climate, flux);
+                if (diversity != null) diversity.ShoreReproduction[i] = 0;
                 double sun = Math.Min(1, flux * light[i]);
                 double share = (parentBands & (1 << band)) == 0 ? 1 : unconsumedSupplyFraction;
                 // Spend only the unused regional primary-production allowance. This location must
@@ -89,6 +104,9 @@ namespace HeatonLife.Planet
                 double p = plants.Population.Stock[i], g = grazers.Population.Stock[i];
                 double grazeRate = moisture > 0 ? .72 * p / (p + .003 / RegionCount) : 0;
                 grazers.Suitable[i] = plants.Population.Established[i] && grazeRate * GrazingYield > GrazerUpkeep;
+                // A cultivated field can outlast the wild food web in this region.
+                shore.FieldBudget[i] = budget;
+                shore.ForageCeiling[i] = 0;
                 if (p + g == 0) continue;
                 if (moisture <= 0)
                 {
@@ -97,8 +115,12 @@ namespace HeatonLife.Planet
                     continue;
                 }
                 double grown = Math.Min(p * rate, budget);
+                // All tended fields share the production unused by wild vegetation this season.
+                shore.FieldBudget[i] -= grown;
                 double eaten = GrazerIntake(p, g * grazeRate, shore.EncounterLimitedGrazing);
                 double plantCost = Math.Min(p - eaten, p * AlgalUpkeep);
+                shore.ForageRate[i] = rate - AlgalUpkeep;
+                shore.ForageBudget[i] = budget;
                 double plantGain = grown - eaten - plantCost;
                 double grazerGain = eaten > 0 ? GrazingYield * eaten - GrazerUpkeep * g : -g;
                 plants.Population.Stock[i] = p + plantGain;
@@ -123,6 +145,10 @@ namespace HeatonLife.Planet
             FoundOnShore(grazers, Grazers, hunters.Length == 0 ? shore.GrazerSurplus : grazerSurplus);
             if (diversity != null)
             {
+                Array.Clear(shore.Tended, 0, RegionCount);
+                if (societies != null)
+                    foreach (var site in societies.Settlements)
+                        if (CanCultivateSeed(site)) shore.Tended[site.Region] = true;
                 AdvanceLand(shore, diversity);
                 if (societies != null) AdvanceInheritance(diversity);
             }

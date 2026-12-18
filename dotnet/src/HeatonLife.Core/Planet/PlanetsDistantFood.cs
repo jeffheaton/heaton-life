@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>A dated consignment from a civilization's freight network, or the closure of a previously supplied request.</summary>
-    public readonly struct PlanetsDistantFoodRelief : IEquatable<PlanetsDistantFoodRelief>
+    public readonly partial struct PlanetsDistantFoodRelief : IEquatable<PlanetsDistantFoodRelief>
     {
         public long Year { get; }
         public long FirstNeedYear { get; }
@@ -73,7 +73,7 @@ namespace HeatonLife.Planet
         private const double MinimumFreight = 1e-18;
         private const int MaxReliefDistance = 6;
 
-        private sealed class DistrictRequest
+        private sealed partial class DistrictRequest
         {
             internal readonly int Region;
             internal readonly long Since;
@@ -104,9 +104,13 @@ namespace HeatonLife.Planet
                 0, 0, sender, sender, receiver, receiver));
         }
 
+        private static bool FoodRadio(PlanetsSettlement site) => site.CurrentLevel >= 8 &&
+            site.Industry.PowerConsumed > 0 && site.Industry.ElectronicReadings > 0;
+
         private bool DispatchDistantFood(long at)
         {
             var ready = new List<PlanetsSettlement>();
+            List<PlanetsSettlement>? early = null;
             foreach (var site in societies!.Settlements)
             {
                 if (site.HouseholdFood >= RationFloor - PantryTolerance || !FreightSite(site)) continue;
@@ -114,6 +118,8 @@ namespace HeatonLife.Planet
                 {
                     if (request != null) EndDistrictRequest(at, site, request);
                     districtRequests[site] = new(site.Region, at);
+                    if (FoodRadio(site) && societies.HasSatelliteService(site.CivilizationId))
+                        (early ??= new()).Add(site);
                     continue;
                 }
                 request.LastSeen = at;
@@ -134,8 +140,14 @@ namespace HeatonLife.Planet
                     }
                 }
             }
-            if (ready.Count == 0) return false;
+            if (ready.Count == 0 && early == null) return false;
             ready.Sort(CompareReliefSites);
+            // A radio request cannot preempt previously confirmed freight.
+            if (early != null)
+            {
+                early.Sort(CompareReliefSites);
+                ready.AddRange(early);
+            }
             var hubs = new Dictionary<(int civ, int region), List<PlanetsSettlement>>();
             var capacity = new Dictionary<PlanetsSettlement, double>();
             foreach (var site in societies.Settlements)
@@ -169,6 +181,8 @@ namespace HeatonLife.Planet
             Dictionary<(int civ, int region), List<PlanetsSettlement>> hubs,
             Dictionary<PlanetsSettlement, double> capacity)
         {
+            var request = districtRequests[to];
+            bool immediate = request.Since == at;
             var seen = new HashSet<int> { to.Region };
             var frontier = new List<ReliefStop> { new(to, null, capacity[to]) };
             var approaches = new Dictionary<int, ReliefStop>();
@@ -202,6 +216,7 @@ namespace HeatonLife.Planet
                         if (relay == null || room > capacity[relay] || room == capacity[relay] && site.SpeciesId < relay.SpeciesId)
                             relay = site;
                         if (previous.Edges == 0) continue; // Direct neighbors already answered the local request.
+                        if (immediate && !FoodRadio(site)) continue;
                         double pathCapacity = Math.Min(previous.Space, room);
                         double mass = Math.Min(missing, Math.Min((site.HouseholdFood - DonorReserve) * site.Stock, pathCapacity));
                         if (mass > most || best != null && mass == most && (previous.Edges + 1 < best.Edges ||
@@ -227,10 +242,10 @@ namespace HeatonLife.Planet
                 capacity[stop.Site] -= most;
                 path[index++] = stop.Site.Region;
             }
-            var request = districtRequests[to];
             request.Supplier = from;
             request.LastPath = Array.AsReadOnly(path);
             if (request.FirstDispatch < 0) request.FirstDispatch = at;
+            if (immediate) societies!.RecordSatelliteUse(at, "food", from, to);
             societies!.ObserveDistantFood(new(at, request.Since, request.FirstDispatch, from, to, request.LastPath,
                 most, best.Space, sourceBefore, from.HouseholdFood, targetBefore, to.HouseholdFood));
             return true;

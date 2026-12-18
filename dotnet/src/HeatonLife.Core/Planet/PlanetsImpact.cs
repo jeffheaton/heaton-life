@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>Real stock of the represented populations, in the engine's biomass units.</summary>
-    public sealed class PlanetsImpactGroup
+    public sealed partial class PlanetsImpactGroup
     {
         public double BiomassBefore { get; internal set; }
         public double BiomassAfter { get; internal set; }
@@ -12,7 +12,7 @@ namespace HeatonLife.Planet
         public int LivingSpeciesAfter { get; internal set; }
     }
 
-    public sealed class PlanetsImpactReport
+    public sealed partial class PlanetsImpactReport
     {
         public long Year { get; internal set; }
         public int Region { get; internal set; }
@@ -49,7 +49,7 @@ namespace HeatonLife.Planet
         }
     }
 
-    internal sealed class PlanetsImpactState
+    internal sealed partial class PlanetsImpactState
     {
         internal readonly List<PlanetsImpactReport> History = new List<PlanetsImpactReport>();
         internal long Start, LastWinterYear;

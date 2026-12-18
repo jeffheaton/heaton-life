@@ -5,7 +5,7 @@ using System.Collections.ObjectModel;
 namespace HeatonLife.Planet
 {
     /// <summary>Loss of green cover on surviving vegetation and loss of water level from an inland basin.</summary>
-    public readonly struct PlanetsDroughtResponse
+    public readonly partial struct PlanetsDroughtResponse
     {
         public double VegetationStress { get; }
         public double LakeDrawdownKm { get; }
@@ -25,7 +25,7 @@ namespace HeatonLife.Planet
 
     /// <summary>Recoverable landscape responses to the same precipitation loss that affects local food and water.
     /// The regional annual forcing, reserves and population remain on their existing ledgers (spec/planets.md).</summary>
-    public sealed class PlanetsMegadrought
+    public sealed partial class PlanetsMegadrought
     {
         private const double LeafRetention = .75;
         private const double BasinRetention = .92;

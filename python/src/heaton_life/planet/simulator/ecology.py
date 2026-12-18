@@ -27,6 +27,7 @@ from .impact import PlanetsBiosphereSample, PlanetsImpactReport, PlanetsImpacts,
 from .microbes import FOUNDER, PlanetsMicrobialWeb
 from .migration import relocate_households
 from .network_service import maintain_networks
+from .range_expansion import RANGE_OFFSETS, expand_ranges, has_range_sources
 from .settlement_livelihood import SettlementLivelihood
 from .territory import PlanetsTerritory
 from .water_agreements import PlanetsWaterAgreement, PlanetsWaterAgreementEvent
@@ -103,6 +104,9 @@ class PlanetsEcology:
         self.habitat.update(0)
         self.food_web = food_web
         self._workshops: dict[int, _WorkshopClock] = {}
+        self._next_range = _NO_WORKSHOP
+        self._range_origin: int | None = None
+        self._range_index = 0
         self.digital_network_observed: list[Callable[[int, PlanetsSettlement | None], None]] = []
         self.exchanges = PlanetsExchanges()
         self._conflicts = CivilizationConflicts(seed)
@@ -203,10 +207,24 @@ class PlanetsEcology:
         """Return the opening and dated observations of biomass, species, and intelligent life."""
         return tuple(self._biosphere_samples)
 
+    def _finish_households(self, when: int) -> None:
+        # A dated farm or service failure may occur inside a large clock step.
+        if when > self.livelihood.start_year:
+            self.livelihood.advance(self, when)
+            self.livelihood.reset_projection(when)
+
     def _maintain_networks(self, through: int) -> None:
-        lost = maintain_networks(self.food_web, through)
+        lost = maintain_networks(self.food_web, through, self._finish_households)
         if lost is not None:
             self._observe_digital_network(lost)
+        web = self.food_web
+        if web is not None and web.societies is not None:
+            web.societies.spaceflight.age(through)
+
+    def _refresh_spaceflight(self, year: int) -> None:
+        web = self.food_web
+        if web is not None and web.societies is not None:
+            web.societies.spaceflight.refresh(year, web.societies.settlements)
 
     def _observe_digital_network(self, year: int) -> None:
         web = self.food_web
@@ -220,8 +238,14 @@ class PlanetsEcology:
             for observer in self.digital_network_observed:
                 observer(year, site)
 
-    def _record_biosphere(self, year: int) -> None:
-        self._observe_digital_network(year)
+    def _record_biosphere(
+        self, year: int, *, observe_network: bool = True, transient: bool = False
+    ) -> None:
+        if observe_network:
+            # A transient census describes the same service contract at a new date.
+            if not transient:
+                self._refresh_spaceflight(year)
+            self._observe_digital_network(year)
         self._temporary_census = False
         previous = self._biosphere_samples[-1] if self._biosphere_samples else None
         sample = sample_biosphere(self, year, previous)
@@ -407,6 +431,11 @@ class PlanetsEcology:
             return None
         next_year = self.next_civilization_year
         for site in web.societies.settlements:
+            if (
+                site._next_planting is not None
+                and self.age_years < site._next_planting < self._production_boundary()
+            ):
+                next_year = min(next_year, site._next_planting)
             if site.current_level < 3 or site._farm_lapse is None:
                 continue
             due = max(site._farm_lapse, (site.industry._last_exchange_year or 0) + 1)
@@ -487,15 +516,35 @@ class PlanetsEcology:
         if ready and last + 100 < self._production_boundary():
             self._workshops[civ_id] = _WorkshopClock(last + 100, 0, 0, True)
 
-    def _advance_workshops(self, year: int) -> None:
-        self.disasters.advance(self, year, workshop=True)
-        # Emergencies already have their own operators and maintenance budgets.
-        if (
+    def _emergency_active(self, year: int) -> bool:
+        return bool(
             self.disasters.active
             or self._conflicts.active
             or self.disasters._service_recovery is not None
             or self.impacts.transmission(year) < 1
-        ):
+        )
+
+    def _advance_range(self, year: int) -> None:
+        assert self._range_origin is not None
+        self.disasters.advance(self, year)
+        self._next_range = _NO_WORKSHOP
+        if not self._emergency_active(year):
+            moved, households = expand_ranges(self.food_web, year)
+            if not moved:
+                return
+            if households:
+                self.livelihood.reset_projection(year)
+            if self._biosphere_samples[-1].year == year:
+                # A workshop on this date already reported any network change.
+                self._record_biosphere(year, observe_network=False)
+        self._range_index += 1
+        if self._range_index < len(RANGE_OFFSETS):
+            self._next_range = self._range_origin + RANGE_OFFSETS[self._range_index]
+
+    def _advance_workshops(self, year: int) -> None:
+        self.disasters.advance(self, year, workshop=True)
+        # Emergencies already have their own operators and maintenance budgets.
+        if self._emergency_active(year):
             self._workshops.clear()
             return
 
@@ -509,8 +558,9 @@ class PlanetsEcology:
                 del self._workshops[civ_id]
                 if clock.rebuilding and not clock.rounds:
                     sites = [s for s in web.societies.settlements if s.civilization_id == civ_id]
-                    if any(s.current_level >= 3 for s in sites) or not any(
-                        s.current_level == 2 and s.can_replant() for s in sites
+                    if any(s.current_level >= 3 and not s._keeping_farms for s in sites) or not any(
+                        (s.current_level == 2 or s._keeping_farms) and s.can_replant()
+                        for s in sites
                     ):
                         continue
                 if web.workshop_delay(civ_id, planning=True) is not None:
@@ -519,6 +569,7 @@ class PlanetsEcology:
         if not working:
             self._maintain_networks(year)
             return
+        previous_count = len(web.societies._civilizations)
         web.work_between_harvests(year, self.oxidant, working)
         self.livelihood.reset_projection(year)
         self._maintain_networks(year)
@@ -529,6 +580,11 @@ class PlanetsEcology:
         for civ_id, clock in due.items():
             quiet = 0 if civ_id in progressed else clock.quiet + 1
             self._schedule_civilization(year, civ_id, clock.rounds + 1, quiet, clock.rebuilding)
+        # An independent outpost already worked this round, under its sponsor.
+        for i in range(previous_count, len(web.societies._civilizations)):
+            new_civ = web.societies._civilizations[i]
+            if new_civ.parent_civilization_id is not None:
+                self._schedule_civilization(year, new_civ.id, 1, 0)
 
     def _advance_to(self, age_years: int) -> None:
         while True:
@@ -562,11 +618,18 @@ class PlanetsEcology:
             self._biosphere_samples.pop()
             self._temporary_census = False
         target = age_years // MILLION
-        while self.last_tick < target or self.next_civilization_year <= age_years:
+        while (
+            self.last_tick < target
+            or self.next_civilization_year <= age_years
+            or self._next_range <= age_years
+        ):
             sample = self._production_boundary()
             due = self.next_civilization_year
-            if due < sample and due <= age_years:
+            if due <= self._next_range and due < sample and due <= age_years:
                 self._advance_workshops(due)
+                continue
+            if self._next_range < sample and self._next_range <= age_years:
+                self._advance_range(self._next_range)
                 continue
             if sample > age_years:
                 break
@@ -585,17 +648,23 @@ class PlanetsEcology:
             self.livelihood.reset(sample)
             self._conflicts.discover(self, sample)
             self._schedule_workshops(sample)
+            self._range_origin = sample if has_range_sources(self.food_web) else None
+            self._range_index = 0
+            self._next_range = (
+                sample + RANGE_OFFSETS[0] if self._range_origin is not None else _NO_WORKSHOP
+            )
         self.disasters.advance(self, age_years)
         self.age_years = age_years
         if (
             self.food_web is not None
             and (
-                self.food_web.has_plant_recovery_history
+                self._range_origin is not None
+                or self.food_web.has_plant_recovery_history
                 or (self.food_web.societies is not None and self.food_web.societies.settlements)
             )
             and self._biosphere_samples[-1].year < age_years
         ):
-            self._record_biosphere(age_years)
+            self._record_biosphere(age_years, transient=True)
             self._temporary_census = True
 
     def _end_biosphere(self) -> None:

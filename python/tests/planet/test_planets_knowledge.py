@@ -30,7 +30,18 @@ def test_storm_replay_preserves_knowledge_without_powering_the_network():
         assert snapshot.peak_level == snapshot.knowledge_level == CASE["peak_and_knowledge"]
         assert snapshot.civilization_levels == tuple(
             PlanetsCivilizationLevels(
-                c.id, 9, 9, level, session.opening_year, session.opening_year, None, 1, 9
+                c.id,
+                9,
+                9,
+                level,
+                session.opening_year,
+                session.opening_year,
+                None,
+                1,
+                9,
+                urban_since_year=session.opening_year,
+                urban_period_number=1,
+                urban_peak=9,
             )
             for c, level in zip(snapshot.civilizations, row["levels"], strict=True)
         )
@@ -67,7 +78,14 @@ def test_elapsed_loss_ignores_stale_students_and_keeps_the_extinct_civilizations
     remaining = SimpleNamespace(
         civilization_id=1, current_level=1, knowledge_level=1, inhabitants=1
     )
-    history = {"previous_end_year": 1_000_003, "administration_number": 1, "previous_peak": 9}
+    history = {
+        "previous_end_year": 1_000_003,
+        "administration_number": 1,
+        "previous_peak": 9,
+        "previous_urban_end_year": 2,
+        "urban_period_number": 1,
+        "previous_urban_peak": 9,
+    }
     assert culture.observe_levels([remaining]) == (
         PlanetsCivilizationLevels(1, 9, 1, 1, 1, **history),
     )
@@ -107,21 +125,48 @@ def test_administration_succession_uses_the_whole_affiliation_and_final_yearly_l
                 for s in sites
             )[0]
 
-        for year, levels, number, since, peak, end, previous in case["changes"]:
+        for change, urban in zip(case["changes"], case["urban_periods"], strict=True):
+            year, levels, number, since, peak, end, previous = change
             for index in order:
                 culture.report(year, sites[index], levels[index], "Change")
                 observe()  # A partial view must not commit a midyear collapse.
             row = observe()
+            # Year 2 replaces the only active town without a year-long gap.
+            assert row.active_since_year == (1 if any(levels) else None)
             assert row.administration_number == number
             assert row.administration_since_year == since
             assert row.administration_peak == peak
             assert row.previous_end_year == end
             assert row.previous_peak == previous
+            assert [
+                year,
+                row.urban_period_number,
+                row.urban_since_year,
+                row.urban_peak,
+                row.previous_urban_end_year,
+                row.previous_urban_peak,
+            ] == urban
         culture.remove(1)
         culture.remove(0)
         assert culture.observe_levels([]) == (row,)
         assert row.peak_level == 9
         assert len(culture.civilizations) == 1
+
+
+def test_transient_city_does_not_split_or_raise_the_government_peak():
+    culture = PlanetsSocieties(1)
+    town = culture.add(0, 0, 1, "Birds")
+    culture.report(1, town, 3, "Farm")
+    culture.report(2, town, 4, "Trial city")
+    culture.report(2, town, 3, "Lost funding")
+    census = SimpleNamespace(civilization_id=1, current_level=3, knowledge_level=4, inhabitants=1)
+    row = culture.observe_levels([census])[0]
+    assert (row.administration_number, row.administration_since_year, row.administration_peak) == (
+        1,
+        1,
+        3,
+    )
+    assert row.peak_level == 4 and row.urban_period_number == 0
 
 
 def test_transient_farm_does_not_start_an_administration():

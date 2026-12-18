@@ -4,7 +4,7 @@ namespace HeatonLife.Planet
 {
     /// <summary>One ecological guild in the area-weighted ancestral biosphere. Current established
     /// status follows the living population. First occurrence and establishment survive extinction.</summary>
-    public sealed class PlanetsMicrobialPopulation
+    public sealed partial class PlanetsMicrobialPopulation
     {
         public double Stock { get; internal set; }
         public long FoundedYear { get; private set; } = -1;
@@ -31,7 +31,7 @@ namespace HeatonLife.Planet
 
     /// <summary>Two competing primary metabolisms, microscopic predators, and absorptive decomposers.
     /// These stocks share the global biosphere's 12-band habitat and energy budget.</summary>
-    public sealed class PlanetsMicrobialWeb
+    public sealed partial class PlanetsMicrobialWeb
     {
         internal const double Founder = 1e-7;
         public PlanetsMicrobialPopulation Bacteria { get; } = new PlanetsMicrobialPopulation();

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     [Serializable]
-    public sealed class MoonConfig
+    public sealed partial class MoonConfig
     {
         public string moon_id = "Luna";
         public string origin = "formation";
@@ -30,7 +30,7 @@ namespace HeatonLife.Planet
     }
 
     [Serializable]
-    public sealed class PlanetConfig
+    public sealed partial class PlanetConfig
     {
         public int seed = 1;
         public int terrain_seed = 1;

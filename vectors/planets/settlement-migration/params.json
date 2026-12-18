@@ -6,12 +6,12 @@
     {
       "region": 5665,
       "opening_population": 3909167,
-      "closing_population": 3512863,
+      "closing_population": 3514689,
       "departed": 0,
       "arrived": 0,
-      "food_deaths": 12141,
-      "water_deaths": 363086,
-      "background_net": -21077,
+      "food_deaths": 0,
+      "water_deaths": 362140,
+      "background_net": -32338,
       "observations": [
         {
           "year": 0,
@@ -19,31 +19,31 @@
         },
         {
           "year": 1,
-          "inhabitants": 3559829
+          "inhabitants": 3550557
         },
         {
           "year": 2,
-          "inhabitants": 3567032
+          "inhabitants": 3552577
         },
         {
           "year": 3,
-          "inhabitants": 3570506
+          "inhabitants": 3553655
         },
         {
           "year": 4,
-          "inhabitants": 3571229
+          "inhabitants": 3553969
         },
         {
           "year": 9,
-          "inhabitants": 3550733
+          "inhabitants": 3547242
         },
         {
           "year": 10,
-          "inhabitants": 3548117
+          "inhabitants": 3545766
         },
         {
           "year": 40,
-          "inhabitants": 3512863
+          "inhabitants": 3514689
         }
       ],
       "receipts": []
@@ -51,12 +51,12 @@
     {
       "region": 5516,
       "opening_population": 5693207,
-      "closing_population": 5073417,
-      "departed": 0,
+      "closing_population": 5090786,
+      "departed": 1699,
       "arrived": 0,
-      "food_deaths": 89580,
-      "water_deaths": 528820,
-      "background_net": -1390,
+      "food_deaths": 44710,
+      "water_deaths": 527418,
+      "background_net": -28594,
       "observations": [
         {
           "year": 0,
@@ -64,44 +64,117 @@
         },
         {
           "year": 1,
-          "inhabitants": 5184746
+          "inhabitants": 5171003
         },
         {
           "year": 2,
-          "inhabitants": 5196013
+          "inhabitants": 5174137
         },
         {
           "year": 3,
-          "inhabitants": 5202182
+          "inhabitants": 5176011
         },
         {
           "year": 4,
-          "inhabitants": 5204580
+          "inhabitants": 5176866
         },
         {
           "year": 9,
-          "inhabitants": 5137086
+          "inhabitants": 5150344
         },
         {
           "year": 10,
-          "inhabitants": 5122529
+          "inhabitants": 5140057
         },
         {
           "year": 40,
-          "inhabitants": 5073417
+          "inhabitants": 5090786
         }
       ],
-      "receipts": []
+      "receipts": [
+        {
+          "year": 8,
+          "first_need_year": 7,
+          "from_region": 5516,
+          "to_region": 5388,
+          "from_civilization_id": 3,
+          "to_civilization_id": 3,
+          "species_id": 3000021,
+          "individuals": 1484,
+          "food_short": true,
+          "water_short": false,
+          "source_before": 5167795,
+          "source_after": 5166311,
+          "target_before": 380897,
+          "target_after": 382381,
+          "source_food": 0.5446595216551607,
+          "source_water": 0.4,
+          "target_food_before": 0.5973528894617176,
+          "target_food_after": 0.5972565789672465,
+          "target_water": 0.5726608769850827,
+          "host_capacity_before": 1515,
+          "biomass_moved": 4.5241055644680174e-10,
+          "food_carried": 2.4640971726606015e-10
+        },
+        {
+          "year": 9,
+          "first_need_year": 7,
+          "from_region": 5516,
+          "to_region": 5644,
+          "from_civilization_id": 3,
+          "to_civilization_id": 3,
+          "species_id": 3000021,
+          "individuals": 214,
+          "food_short": true,
+          "water_short": false,
+          "source_before": 5158022,
+          "source_after": 5157808,
+          "target_before": 39338,
+          "target_after": 39552,
+          "source_food": 0.5433628201439988,
+          "source_water": 0.4,
+          "target_food_before": 0.6,
+          "target_food_after": 0.599865877686676,
+          "target_water": 0.6453230818458723,
+          "host_capacity_before": 218,
+          "biomass_moved": 6.526854662760991e-11,
+          "food_carried": 3.5464501562278206e-11
+        },
+        {
+          "year": 10,
+          "first_need_year": 7,
+          "from_region": 5516,
+          "to_region": 5644,
+          "from_civilization_id": 3,
+          "to_civilization_id": 3,
+          "species_id": 3000021,
+          "individuals": 1,
+          "food_short": true,
+          "water_short": false,
+          "source_before": 5147970,
+          "source_after": 5147969,
+          "target_before": 39555,
+          "target_after": 39556,
+          "source_food": 0.542949919017263,
+          "source_water": 0.4,
+          "target_food_before": 0.6,
+          "target_food_after": 0.5999993684069697,
+          "target_water": 0.6546755902784211,
+          "host_capacity_before": 1,
+          "biomass_moved": 3.0513385696613206e-13,
+          "food_carried": 1.656724029291865e-13
+        }
+      ]
     },
     {
       "region": 6959,
       "opening_population": 1167605,
-      "closing_population": 933307,
-      "departed": 10631,
+      "closing_population": 923385,
+      "departed": 10583,
       "arrived": 0,
-      "food_deaths": 101796,
-      "water_deaths": 129449,
-      "background_net": 7578,
+      "food_deaths": 101291,
+      "water_deaths": 129066,
+      "background_net": -3280,
       "observations": [
         {
           "year": 0,
@@ -109,31 +182,31 @@
         },
         {
           "year": 1,
-          "inhabitants": 1063347
+          "inhabitants": 1060512
         },
         {
           "year": 2,
-          "inhabitants": 1041518
+          "inhabitants": 1037079
         },
         {
           "year": 3,
-          "inhabitants": 1035574
+          "inhabitants": 1030127
         },
         {
           "year": 4,
-          "inhabitants": 1036381
+          "inhabitants": 1030391
         },
         {
           "year": 9,
-          "inhabitants": 1025935
+          "inhabitants": 1020309
         },
         {
           "year": 10,
-          "inhabitants": 1017561
+          "inhabitants": 1012087
         },
         {
           "year": 40,
-          "inhabitants": 933307
+          "inhabitants": 923385
         }
       ],
       "receipts": [
@@ -145,21 +218,21 @@
           "from_civilization_id": 6,
           "to_civilization_id": 2,
           "species_id": 3000021,
-          "individuals": 8146,
+          "individuals": 8111,
           "food_short": false,
           "water_short": true,
-          "source_before": 1065709,
-          "source_after": 1057563,
-          "target_before": 5327856,
-          "target_after": 5336002,
-          "source_food": 0.6550892713304124,
+          "source_before": 1061167,
+          "source_after": 1053056,
+          "target_before": 5303497,
+          "target_after": 5311608,
+          "source_food": 0.6550892784900337,
           "source_water": 0.36942408308568053,
           "target_food_before": 0.7125483721621402,
-          "target_food_after": 0.7123946474027505,
+          "target_food_after": 0.7123946527751904,
           "target_water": 0.43489164211352266,
-          "host_capacity_before": 428828,
-          "biomass_moved": 4.514038738639582e-09,
-          "food_carried": 2.957098348052658e-09
+          "host_capacity_before": 453187,
+          "biomass_moved": 4.51388112081877e-09,
+          "food_carried": 2.956995126626953e-09
         },
         {
           "year": 3,
@@ -169,21 +242,21 @@
           "from_civilization_id": 6,
           "to_civilization_id": 2,
           "species_id": 3000021,
-          "individuals": 2485,
+          "individuals": 2472,
           "food_short": false,
           "water_short": true,
-          "source_before": 1043007,
-          "source_after": 1040522,
-          "target_before": 5346681,
-          "target_after": 5349166,
-          "source_food": 0.6125536008745719,
+          "source_before": 1037521,
+          "source_after": 1035049,
+          "target_before": 5314658,
+          "target_after": 5317130,
+          "source_food": 0.6125536181752028,
           "source_water": 0.39046722705891534,
-          "target_food_before": 0.6822108430315268,
-          "target_food_after": 0.6821541200540104,
+          "target_food_before": 0.6822108520161388,
+          "target_food_after": 0.682154127434812,
           "target_water": 0.4419060234379342,
-          "host_capacity_before": 371087,
-          "biomass_moved": 1.3750763921431437e-09,
-          "food_carried": 8.423079954848975e-10
+          "host_capacity_before": 403110,
+          "biomass_moved": 1.3751153391920896e-09,
+          "food_carried": 8.423318764303358e-10
         }
       ]
     }

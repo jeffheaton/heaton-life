@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>The grid's mean surface temperature and atmospheric carbon account at a climate update (spec/planets.md).</summary>
-    public readonly struct PlanetsClimateSample
+    public readonly partial struct PlanetsClimateSample
     {
         public long Year { get; }
         public double MeanTemperatureK { get; }
@@ -27,7 +27,7 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>The first major change in a run of rapid warming or cooling (spec/planets.md).</summary>
-    public readonly struct PlanetsClimateEvent
+    public readonly partial struct PlanetsClimateEvent
     {
         public PlanetsClimateSample Before { get; }
         public PlanetsClimateSample After { get; }

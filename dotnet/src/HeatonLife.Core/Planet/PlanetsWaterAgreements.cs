@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>A standing offer between two local civilizations to share spare drinking water.</summary>
-    public sealed class PlanetsWaterAgreement
+    public sealed partial class PlanetsWaterAgreement
     {
         internal PlanetsSettlement RequesterSite, NeighborSite;
         public long FormedYear { get; }
@@ -29,7 +29,7 @@ namespace HeatonLife.Planet
         }
     }
 
-    public sealed class PlanetsWaterAgreementEvent
+    public sealed partial class PlanetsWaterAgreementEvent
     {
         public long Year { get; }
         public long FormedYear { get; }

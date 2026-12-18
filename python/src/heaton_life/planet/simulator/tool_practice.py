@@ -90,6 +90,8 @@ class ToolPractice:
         hunter: AquaticHunter | None,
         animal: PlanetsAnimal | None,
         ration: float,
+        *,
+        instructor: bool = False,
     ) -> None:
         web = cast("_PracticeWeb", self)
         i = site.region
@@ -119,7 +121,12 @@ class ToolPractice:
                 (slot // plans - 1) * len(web.hunters) + slot % plans
             ]
         practice = copy.copy(practices[i])
-        if practice.functional_use_intervals != 1 or not practice.previous_wedge_paid:
+        if instructor:
+            # Immigrants have used a wedge at home, but must earn a local meal to teach it.
+            practice.instructor_plus_one = i + 1
+            practice.functional_use_intervals = 1
+            practice.profitable_intervals = 1
+        elif practice.functional_use_intervals != 1 or not practice.previous_wedge_paid:
             return
         ground = Ground(web.depth_at(i), trial.relief[i], web.region_count, prey)
         meal = StoneWedgeTrial.resolve(

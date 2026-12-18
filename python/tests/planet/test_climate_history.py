@@ -92,8 +92,16 @@ def test_survey_climate_starts_on_the_observed_date(starter, monkeypatch):
     session.advance_to(year + 200_000)
     assert session.world.climate_history == (s,)
     if starter == "earth-modern":
+        # Well-provisioned towns can go much longer before their first workshop.
+        # Check both a quiet observation and a later one with paid workshop dates.
+        assert [r.year - year for r in session.world.biosphere_history] == sorted(
+            {0, 1, 10, 100, 1000, 200_000, *shifts}
+        )
+        _assert_current_biosphere(session)
+        session.advance_to(year + 999_999)
+        assert session.world.climate_history == (s,)
         assert shifts
-        expected = sorted({0, 1, 10, 100, 1000, 200_000, *shifts})
+        expected = sorted({0, 1, 10, 100, 1000, 999_999, *shifts})
         assert [r.year - year for r in session.world.biosphere_history] == expected
         _assert_current_biosphere(session)
     else:

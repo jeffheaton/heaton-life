@@ -41,7 +41,7 @@ namespace HeatonLife.Planet
             site.Reserve = Math.Min(3 * ration, site.Reserve + surplus);
         }
 
-        private void RepeatWedge(PlanetsSettlement site, AquaticHunter? hunter, PlanetsAnimal? animal, double ration)
+        private void RepeatWedge(PlanetsSettlement site, AquaticHunter? hunter, PlanetsAnimal? animal, double ration, bool instructor = false)
         {
             int i = site.Region;
             var trial = stoneTrial!;
@@ -55,7 +55,14 @@ namespace HeatonLife.Planet
                 inheritance!.WedgePractices[(slot / (hunters.Length + diversity!.Animals.Count) - 1) * hunters.Length +
                     slot % (hunters.Length + diversity.Animals.Count)];
             var practice = practices[i];
-            if (practice.FunctionalUseIntervals != 1 || !practice.PreviousWedgePaid) return;
+            if (instructor)
+            {
+                // Migrants bring a tool tradition, but still must demonstrate it locally.
+                practice.FunctionalUseIntervals = 1;
+                practice.ProfitableIntervals = 1;
+                practice.InstructorPlusOne = i + 1;
+            }
+            else if (practice.FunctionalUseIntervals != 1 || !practice.PreviousWedgePaid) return;
             var ground = new StoneWedgeTrial.Ground(DepthAt(i), trial.Relief[i], RegionCount, prey);
             StoneWedgeTrial.Practice empty = default;
             var meal = StoneWedgeTrial.Resolve(ground.WithPrey(0, prey),

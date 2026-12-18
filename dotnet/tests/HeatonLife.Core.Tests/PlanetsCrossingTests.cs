@@ -49,9 +49,9 @@ namespace HeatonLife.Tests
         }
 
         [Theory]
-        [InlineData("land_bridge", 874)]
-        [InlineData("land_bridge", 511)]
-        [InlineData("sea_channel", 325)]
+        [InlineData("land_bridge", 314)]
+        [InlineData("land_bridge", 717)]
+        [InlineData("sea_channel", 765)]
         public void MovementAndLocalEstablishmentMatchSharedHistories(string kind, int center)
         {
             var fixture = JsonNode.Parse(File.ReadAllText(Path.Combine(TestPaths.VectorRoot(),
@@ -69,7 +69,7 @@ namespace HeatonLife.Tests
             Assert.Equal(natural, planet.NaturalElevationKm(center));
             Assert.Empty(Assert.Single(planet.Crossings).Entries);
             var observations = example["arrivals"]!.AsArray();
-            if (center == 511)
+            if (center == 717)
             {
                 // Both banks already have plants. Building the bridge cannot earn first-arrival credit.
                 var plants = planet.World.FoodWeb!.Shore!.Plants.Population;
@@ -112,24 +112,24 @@ namespace HeatonLife.Tests
         }
 
         [Theory]
-        [InlineData(true, 27, 28)]
-        [InlineData(false, 25, 29)]
+        [InlineData(true, 27, 40)]
+        [InlineData(false, 23, 45)]
         public void AnArrivedPopulationCanEstablishAfterItsRouteCloses(bool replace, int closeAt, int establishAt)
         {
-            const long start = 1_750_000_000, million = 1_000_000;
+            const long start = 1_450_000_000, million = 1_000_000;
             var world = SolarFixture.Create(20005);
             world.AdvanceTo(start);
-            world.ApplyCrossing("sea_channel", 325);
+            world.ApplyCrossing("sea_channel", 765);
             world.AdvanceTo(start + closeAt * million);
             Assert.True(world.Crossings[0].Open);
-            if (replace) world.ApplyCrossing("land_bridge", 325);
+            if (replace) world.ApplyCrossing("land_bridge", 765);
             else world.AdjustWater(-18);
 
             var original = world.Crossings[0];
             Assert.False(original.Open);
             var crossing = Assert.Single(original.Entries);
-            Assert.Equal(start + 16 * million, crossing.Year);
-            Assert.Equal(1, crossing.SpeciesId);
+            Assert.Equal(start + 23 * million, crossing.Year);
+            Assert.Equal(0, crossing.SpeciesId);
             Assert.Equal(-1, crossing.EstablishedYear);
             using var save = new MemoryStream();
             world.Save(save);
@@ -147,33 +147,61 @@ namespace HeatonLife.Tests
         }
 
         [Theory]
-        [InlineData(0)]
-        [InlineData(1)]
-        public void OverlappingImmigrationCannotBeCreditedToEitherRoute(int secondDelay)
+        [InlineData(-1, false)]
+        [InlineData(0, false)]
+        [InlineData(1, false)]
+        [InlineData(0, true)]
+        public void OverlappingImmigrationCannotBeCreditedToEitherRoute(int secondDelay, bool simultaneous)
         {
-            const long start = 1_098_000_000, million = 1_000_000;
-            var world = SolarFixture.Create(20005);
-            world.AdvanceTo(start);
-            world.ApplyCrossing("land_bridge", 675);
-            world.AdvanceTo(start + secondDelay * million);
-            world.ApplyCrossing("land_bridge", 722);
-            world.AdvanceTo(start + 45 * million);
-            var plants = world.Crossings.SelectMany(w => w.Entries).Where(e => e.Group == "Plants" &&
-                e.ToRegion == 674).OrderBy(e => e.FromRegion).ToArray();
-            // The colony succeeded, but immigrants from both routes contributed before establishment.
-            Assert.True(world.World.FoodWeb!.Shore!.Plants.Population.IsEstablished(674));
-            Assert.All(plants, e => Assert.Equal(-1, e.EstablishedYear));
-            if (secondDelay == 1)
+            // Two plant patches can colonize a vacant island. The first seed to arrive
+            // now uses the short dispersal clock, before the next million-year ecology check.
+            const long start = 1_000_000_000, million = 1_000_000;
+            var heights = Enumerable.Repeat(-.1, 32).ToArray();
+            heights[8] = heights[10] = heights[12] = .02;
+            var biomass = new double[32];
+            biomass[8] = biomass[12] = .1;
+            var config = new PlanetConfig(7, bands: 4, sectors: 8, waterInventory: .10 * 29 / 32 + .005)
             {
-                var first = Assert.Single(plants);
-                Assert.Equal(676, first.FromRegion);
-                Assert.Equal(start + 4 * million, first.Year);
-            }
-            else
+                opening = new RegionalOpening
+                {
+                    age_years = start,
+                    elevation_km = heights,
+                    producer_biomass = biomass,
+                    species = new[] { new SpeciesTemplate { name = "Plant", group = "Plants", habit = "land", stock = "producer" } }
+                }
+            };
+            var world = PlanetsSession.Create(config, 7);
+            world.ApplyCrossing("land_bridge", 9);
+            if (secondDelay >= 0)
             {
-                Assert.Equal(new[] { 676, 770 }, plants.Select(e => e.FromRegion));
-                Assert.All(plants, e => Assert.Equal(start + 4 * million, e.Year));
+                world.AdvanceTo(start + secondDelay * million);
+                world.ApplyCrossing("land_bridge", 11);
             }
+            var growth = world.World.FoodWeb!.Shore!.Plants;
+            if (simultaneous)
+            {
+                // A dry season blocks the first seeds until the next ecology update,
+                // when both bridge populations can disperse during the same tick.
+                world.AdvanceTo(start + 2 * million);
+                growth.Suitable[10] = false;
+            }
+            long firstSeed = start + (simultaneous ? 3 * million : 2_000_500);
+            world.AdvanceTo(firstSeed - 1);
+            Assert.Empty(world.Crossings.SelectMany(w => w.Entries));
+            world.AdvanceTo(firstSeed);
+            var arrivals = world.Crossings.SelectMany(w => w.Entries).OrderBy(e => e.FromRegion).ToArray();
+            Assert.Equal(simultaneous ? new[] { 8, 12 } : new[] { 8 }, arrivals.Select(e => e.FromRegion));
+            Assert.All(arrivals, entry =>
+            {
+                Assert.Equal(("Plants", 10, firstSeed), (entry.Group, entry.ToRegion, entry.Year));
+                Assert.Equal(-1, entry.EstablishedYear);
+            });
+            Assert.False(growth.Population.IsEstablished(10));
+            world.AdvanceTo(start + 20 * million);
+            Assert.True(growth.Population.IsEstablished(10));
+            // Both sources contributed before establishment if the second bridge was open.
+            Assert.All(arrivals, entry =>
+                Assert.Equal(secondDelay < 0 ? start + 6 * million : -1, entry.EstablishedYear));
         }
 
         [Fact]

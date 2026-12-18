@@ -96,6 +96,22 @@ def summarize(histories: Histories) -> Summary:
         "Two or more groups sustained Digital": lambda w: len(qualifying_groups(w)) >= 2,
         "All 12 groups appeared": lambda w: all(g["appeared"] for g in w["groups"].values()),
     }
+    if sample.get("continuity") is not None:
+        stages.update(
+            {
+                "All links went offline after first service": lambda w: (
+                    w["continuity"]["outages"] > 0
+                ),
+                "Service returned after an outage": lambda w: w["continuity"]["recoveries"] > 0,
+                "Service returned after a late outage": lambda w: (
+                    w["continuity"]["late_recoveries"] > 0
+                ),
+                "Service throughout the final 100 million years": lambda w: (
+                    w["continuity"]["online_years_in_final_window"] == 100_000_000
+                ),
+                "Service at the cutoff": lambda w: w["continuity"]["online_at_cutoff"],
+            }
+        )
     census = {}
     for name in GROUPS:
         census[name] = {
@@ -112,6 +128,7 @@ def summarize(histories: Histories) -> Summary:
         census[name]["first"] = paired(histories, partial(qualified_first, name))
     return {
         "world_pairs": len(histories),
+        "model": sample.get("model"),
         "age_years": AGE,
         "terrain_seed": sample["terrain_seed"],
         "drift_profile": next(iter(histories.values()))["drift"]["terrain_profile"],
@@ -153,6 +170,11 @@ def render(histories: Histories, directory: Path) -> Summary:
         lines.append(
             f"| {label} | {value['fixed']} | {value['drift']} | {len(value['only_fixed'])} | {len(value['only_drift'])} |"
         )
+    if next(iter(histories.values()))["fixed"].get("continuity") is not None:
+        lines += [
+            "",
+            "Service means at least one working link anywhere on the planet. The last network observation in each year holds until the next change. A late outage starts more than 100 million years after first service.",
+        ]
     lines += [
         "",
         "## Biological groups",
@@ -285,6 +307,11 @@ def main() -> None:
         help="Plate rules for the moving arm. Version 1 replays the original pilot.",
     )
     parser.add_argument(
+        "--continuity",
+        action="store_true",
+        help="Count planet years with a working Digital link, outages and recoveries",
+    )
+    parser.add_argument(
         "--workers",
         type=int,
         default=min(4, os.cpu_count() or 1),
@@ -319,6 +346,8 @@ def main() -> None:
                 str(PROJECT),
                 "-c",
                 "Release",
+                "--artifacts-path",
+                str(staging / "artifacts"),
                 "-o",
                 str(build),
                 "--nologo",
@@ -336,6 +365,7 @@ def main() -> None:
                     str(seed),
                     arm,
                     str(target),
+                    *(["--continuity"] if args.continuity else []),
                     "--terrain-seed",
                     str(args.terrain_seed),
                     "--drift-profile",
@@ -347,6 +377,7 @@ def main() -> None:
             if (
                 world["seed"] != seed
                 or world["arm"] != arm
+                or (world.get("continuity") is not None) != args.continuity
                 or world["terrain_seed"] != args.terrain_seed
                 or world["terrain_profile"]
                 != (args.drift_profile if arm == "drift" else "continental-v1")

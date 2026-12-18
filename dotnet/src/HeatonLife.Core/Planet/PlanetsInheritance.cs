@@ -5,7 +5,7 @@ namespace HeatonLife.Planet
 {
     // A daughter inherits one body plan and varies the length of development available
     // for learning. These values persist through reproduction and migration in every region.
-    internal sealed class PlanetsInheritanceTrait
+    internal sealed partial class PlanetsInheritanceTrait
     {
         internal int ParentCapacity, Capacity;
         internal long Year;
@@ -13,7 +13,7 @@ namespace HeatonLife.Planet
         internal double FounderBiomass, ParentStockBefore, DevelopmentCost, FoodPaid, FoodUnlocked;
     }
 
-    internal sealed class PlanetsInheritance
+    internal sealed partial class PlanetsInheritance
     {
         internal PlanetsAnimal[] Animals;
         internal readonly double[] ShelfBrood, StonesShaped;

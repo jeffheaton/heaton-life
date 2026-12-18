@@ -72,6 +72,7 @@ class PlanetsIndustry:
         self._labor = 0.0
         self._electricity = 0.0
         self._site_population = 0.0
+        self._grid_parts = 0.0
         self._market_price = 0.0
         self._measured_resistance = 0.0
         self._ore_for_sale = 0.0
@@ -350,10 +351,16 @@ class PlanetsIndustry:
         exposed_dry_ground: bool,
         plant_growth_available: float,
         native_metal_in_ground: float,
+        shore_region: int = -1,
+        shore_origin: int = -1,
     ) -> tuple[float, float]:
         shop = self._metalworking
         if shop is None or self._site_population <= 0:
             return (0, native_metal_in_ground)
+        if shop.shore_region != shore_region or shop.shore_origin != shore_origin:
+            # A kiln and its fuel stay with the dry patch that supported them.
+            shop.hearth_capacity = shop.green_fuel = shop.seasoned_fuel = 0.0
+            shop.shore_region, shop.shore_origin = shore_region, shore_origin
         elapsed = (
             max(2, (year - shop.last_work_year) // 1_000_000)
             if shop.last_work_year is not None and shop.last_work_year != self.previous_round(year)
@@ -371,6 +378,21 @@ class PlanetsIndustry:
             and self._confirmed_predictions < 2
         ):
             return (0, native_metal_in_ground)
+        # Reclaim worn parts after the shift, before ordering new metal.
+        if shop.scrap_metal > 0:
+            scrap = min(
+                shop.scrap_metal, 0.25 * self.available_fitting_labor / 0.8 * self._site_population
+            )
+            if scrap > 0 and self.pay_design_work(0.8 * scrap / self._site_population, 0):
+                recovered = 0.5 * scrap
+                shop.scrap_metal -= scrap
+                shop.recycled_metal += recovered
+                shop.conductor_mass += recovered
+                if self._electrical_materials is not None:
+                    self._electrical_materials.unfilled_conductor = max(
+                        0, self.unfilled_conductor_order - recovered
+                    )
+
         # A funded workshop can prospect ahead of a tested generator design.
         # Grow inventory for real unfilled installations, wear on existing plant
         # and recent customers with both payment and transport. An idle farming
@@ -417,15 +439,26 @@ class PlanetsIndustry:
             if shop.first_cold_worked_year is None:
                 shop.first_cold_worked_year = year
             wanted_metal = max(0, wanted_metal - copper)
+            if shore_region >= 0 and self._electrical_materials is not None:
+                self._electrical_materials.unfilled_conductor = max(
+                    0, self.unfilled_conductor_order - copper
+                )
         # An open hearth requires air and dry ground on both sides of the
         # climate interval. A rich mineral deposit or a hot ocean cannot light it.
-        if not exposed_dry_ground or shop.water_depth_km > 0 or oxidant <= 0.15:
+        outpost = shore_region >= 0
+        if not exposed_dry_ground or (shop.water_depth_km > 0 and not outpost) or oxidant <= 0.15:
             return (0, native_metal_in_ground)
         air = min(1, (oxidant - 0.15) / 0.45)
         ore_to_copper = 0.16
         clay_to_sleeve = 0.4
-        wanted_ceramic = max(0, insulator_target - shop.insulator_mass)
-        metal_batch = wanted_metal / ore_to_copper
+        # Only ship outstanding orders after local recovery. Land workshops
+        # can also fill stock and standing trade orders.
+        wanted_ceramic = (
+            self.unfilled_insulator_order
+            if outpost
+            else max(0, insulator_target - shop.insulator_mass)
+        )
+        metal_batch = (self.unfilled_conductor_order if outpost else wanted_metal) / ore_to_copper
         ceramic_batch = wanted_ceramic / clay_to_sleeve
         wanted_batch = metal_batch + ceramic_batch
         if wanted_batch <= 0:
@@ -439,10 +472,15 @@ class PlanetsIndustry:
                 0.22 * self.available_shop_ore,
             ),
         )
+        if outpost:
+            lining = min(lining, self._freight * self._site_population)
         if lining > 0 and self.pay_design_work(
             1.2 * lining / self._site_population, lining / self._site_population
         ):
             shop.hearth_capacity += lining
+            if outpost:
+                self._freight = max(0, self._freight - lining / self._site_population)
+                shop.shore_freight_used += lining
         # Dried carbonaceous fuel supplies both heat and the reducing material.
         # Raw ore and clay enter separate batches. Opening fuel and previously
         # built kiln capacity bound output even when this shift builds more.
@@ -455,19 +493,40 @@ class PlanetsIndustry:
             self._site_population
             * min(0.5 * self.available_shop_ore, 0.4 * self.available_fitting_labor / 0.65),
         )
+        # At a shoreline furnace, ship clay first. Outbound ore and the
+        # returning metal then share what remains of the same freight budget.
+        if outpost:
+            capacity = self._freight * self._site_population
+            clay = min(charge, ceramic_batch, capacity / (1 + clay_to_sleeve))
+            remaining = max(0, capacity - (1 + clay_to_sleeve) * clay)
+            ore_charge = min(charge - clay, metal_batch, remaining / (1 + ore_to_copper))
+            charge = clay + ore_charge
+        else:
+            ore_charge = charge * (metal_batch / wanted_batch)
+            clay = charge - ore_charge
         if charge > 0 and self.pay_design_work(
             0.65 * charge / self._site_population, charge / self._site_population
         ):
             fuel = min(shop.seasoned_fuel, ignition_fuel + charge * fuel_per_batch)
             shop.seasoned_fuel -= fuel
             shop.fuel_burned += fuel
-            ore_charge = charge * (metal_batch / wanted_batch)
             copper = ore_to_copper * ore_charge
-            ceramic = clay_to_sleeve * (charge - ore_charge)
+            ceramic = clay_to_sleeve * clay
             shop.smelted_metal += copper
             shop.conductor_mass += copper
             shop.fired_ceramic += ceramic
             shop.insulator_mass += ceramic
+            if outpost:
+                haul = (1 + clay_to_sleeve) * clay + (1 + ore_to_copper) * ore_charge
+                self._freight = max(0, self._freight - haul / self._site_population)
+                shop.shore_freight_used += haul
+                assert self._electrical_materials is not None
+                self._electrical_materials.unfilled_conductor = max(
+                    0, self.unfilled_conductor_order - copper
+                )
+                self._electrical_materials.unfilled_insulator = max(
+                    0, self.unfilled_insulator_order - ceramic
+                )
             if shop.first_firing_year is None:
                 shop.first_firing_year = year
             if copper > 0 and shop.first_smelt_year is None:
@@ -761,6 +820,10 @@ class PlanetsIndustry:
         if optional > 0:
             self._generator = min(1, self._generator + self._build_generator(optional, year))
 
+    @property
+    def has_mill_power(self) -> bool:
+        return self.power_generated > 5e-05
+
     def _run_mill(
         self,
         work: float,
@@ -771,7 +834,7 @@ class PlanetsIndustry:
         coupling_load: float,
         design: PlanetsMachineDesign,
     ) -> None:
-        if self.power_generated <= 5e-05:
+        if not self.has_mill_power:
             return
         installed_machine = self._machine if design.has_opening_installation else 0
         operating_rig = design.built_ratio
@@ -825,10 +888,45 @@ class PlanetsIndustry:
             self._maintenance.specialists,
             additional_orders,
         )
+        if self._metalworking is not None:
+            self._metalworking.regulator_metal = (
+                0.15 * min(repair_demand, self._precision.parts_accepted) * self._site_population
+            )
         if self._precision.parts_accepted < self._precision.parts_required:
             return
+        # Meter the running line before spending power on expansion. The port
+        # still needs a partner, paid freight and parts to use its reserved power.
+        self._run_installed_electronics()
+        reserved = (
+            self._maintenance.network_power_required
+            if self.computer_operations > 0
+            and self._electricity >= self._maintenance.network_power_required
+            else 0.0
+        )
+        self._electricity -= reserved
+        self._expand_electronics(work)
+        self._electricity += reserved
+
+    def _run_installed_electronics(self) -> None:
+        if self._circuits < 0.00035 or self._electricity < 4e-05:
+            return
+        self.spend_power(4e-05)
+        self.electronic_readings = 1
+        sensor = round(
+            1023 * PlanetsIndustry._unit(self.machine_output / (0.04 + self.machine_output))
+        )
+        if self._computer < 0.00035 or self._electricity < 0.0001:
+            return
+        self.spend_power(0.0001)
+        # The computer converts an electronic meter reading, reconciles physical stocks and
+        # the ledger, and forms a procurement packet a neighboring port can actually receive.
+        shortage = round(1023 * (1 - PlanetsIndustry._unit(self._ore / (0.04 + self._ore))))
+        self.sent_packet_value = sensor + 1 << 20 | (self._ledger & 1023) << 10 | shortage
+        self.computer_operations = 3
+
+    def _expand_electronics(self, work: float) -> None:
+        assert self._precision is not None
         self._make_ordered_equipment()
-        installed_circuits = self._circuits
         # A circuit consumes a fitted contact and pays for its separate conductive traces.
         circuit_order = min(
             1 - self._circuits,
@@ -837,28 +935,14 @@ class PlanetsIndustry:
         new_circuits = self._fabricate_circuits(circuit_order)
         self._precision.assign_contacts(new_circuits / 12)
         self._circuits += new_circuits
-        if installed_circuits < 0.00035 or self._electricity < 4e-05:
+        if self.electronic_readings == 0:
             return
-        self.spend_power(4e-05)
-        self.electronic_readings = 1
-        sensor = round(
-            1023 * PlanetsIndustry._unit(self.machine_output / (0.04 + self.machine_output))
-        )
-        installed_computer = self._computer
         # The assembled computer retains the wiring of the circuits removed below.
         assembled = self._fabricate(
             min(1 - self._computer, min(work * 0.009, 0.25 * self._circuits)), 1.2
         )
         self._circuits -= assembled
         self._computer = min(1, self._computer + assembled)
-        if installed_computer < 0.00035 or self._electricity < 0.0001:
-            return
-        self.spend_power(0.0001)
-        # The computer converts an electronic meter reading, reconciles physical stocks and
-        # the ledger, and forms a procurement packet a neighboring port can actually receive.
-        shortage = round(1023 * (1 - PlanetsIndustry._unit(self._ore / (0.04 + self._ore))))
-        self.sent_packet_value = sensor + 1 << 20 | (self._ledger & 1023) << 10 | shortage
-        self.computer_operations = 3
 
     @staticmethod
     def quote_contact_freight(a: PlanetsIndustry, b: PlanetsIndustry) -> tuple[bool, float, float]:
@@ -1200,6 +1284,11 @@ class PlanetsIndustry:
         self.last_packet_peer = -1
 
     def _wear(self) -> None:
+        shop = self._metalworking
+        if shop is not None:
+            worn = 0.12 * self._generator + 0.16 * (self._circuits + self._computer)
+            shop.scrap_metal += 0.15 * worn * self._site_population + shop.regulator_metal
+            shop.regulator_metal = 0.0
         self.surface_collector *= 0.93
         self.solar_input_gain = 0
         self._spare_racks *= 0.96
@@ -1240,6 +1329,24 @@ class PlanetsIndustry:
         bench._electricity = 0.015
         bench.configure_metalworking(0).conductor_mass = 0.005
         return bench
+
+    def launch_satellite(self, year: int) -> bool:
+        """Pay from the idle shift and recover only what the next wear pass discards."""
+        if (
+            self._last_production_year != year
+            or self.machine_output < 0.001
+            or self.electronic_readings <= 0
+            or self.available_fitting_labor < 0.002
+            or self._electricity < 0.0001
+            or 0.14 * self.refined_material < 0.001
+            or 0.35 * self._food < 0.0005
+        ):
+            return False
+        # Available fitting labor already excludes food for sale and charges
+        # one meal per four units of work. This one-off draw is not a recurring load.
+        self._labor -= 0.002
+        self._electricity -= 0.0001
+        return True
 
     def pay_precision_work(self, work: float, material: float, power: float) -> bool:
         if (
@@ -1972,6 +2079,49 @@ class PlanetsIndustry:
         boards = affordable(board_order, 1.0 / 12, 1, 0.85, 0.8, 0.15)
         return 0.25 * racks + boards / 12
 
+    @property
+    def planetary_readiness(self) -> float:
+        target = 0.001 * self._site_population
+        if target <= 0:
+            return 0.0
+        return 1.0 if _covers_order(self._grid_parts, target) else self._grid_parts / target
+
+    def recover_grid_parts(self, year: int) -> None:
+        """Reclaim material from the contacts replaced at this detailed shift."""
+        port = self.regional_port
+        held, self._grid_parts = self._grid_parts, 0.0
+        if (
+            port is None
+            or not port.operating
+            or not port.installed
+            or port.students <= 0
+            or self._last_exchange_year != year
+            or self._last_production_year != year
+            or port.generation < 2 * self._terminal_power
+        ):
+            return
+        metal = 0.5 * port.repaired
+        work = 2 * metal
+        power = 0.5 * metal
+        if (
+            metal <= 0
+            or port.technicians < port.fitting_time + work
+            or port.generation < port.paid_power + power
+            or not self.pay_design_work(work, 0)
+        ):
+            return
+        port.fitting_time += work
+        port.paid_power += power
+        self.power_consumed += power
+        self._grid_parts = min(0.001 * self._site_population, held + metal * self._site_population)
+
+    def spend_grid_parts(self, damage: float) -> float:
+        """Storm preparations can offset repair work once, with the usual metal bill."""
+        held, self._grid_parts = self._grid_parts, 0.0
+        if self._site_population <= 0:
+            return damage
+        return max(0.0, damage - 4 * held / self._site_population)
+
     def trip_storm_grid(self, site_level: int, damage: float, year: int) -> None:
         self.pre_storm_level = max(site_level, self.pre_storm_level or 0)
         self.pre_storm_industry_level = max(self.level, self.pre_storm_industry_level)
@@ -2004,6 +2154,27 @@ class PlanetsIndustry:
         self.grid_repair_work -= work
         if self.grid_repair_work <= 1e-12:
             self.grid_repair_work = 0.0
+
+    def send_grid_crew(self, target, distance):
+        """Pay a visiting repair shift and its freight in the donor's population units."""
+        if (
+            self.power_consumed <= 0
+            or self.packets_received <= 0
+            or self.population <= 0
+            or target.population <= 0
+        ):
+            return False
+        scale = target.population / self.population
+        work = min(0.005, target.grid_repair_work) * scale
+        work = min(work, self.available_fitting_labor, 4 * self.available_shop_ore)
+        work = min(work, self._freight / distance)
+        if work <= 0 or not self.pay_design_work(work, 0.25 * work):
+            return False
+        self._freight = max(0.0, self._freight - distance * work)
+        target.grid_repair_work -= work / scale
+        if target.grid_repair_work <= 1e-12:
+            target.grid_repair_work = 0.0
+        return True
 
     def supply_emergency_lighting(self, site, previous_load: float, light: float) -> None:
         """Meter a civilian lighting shift against surviving equipment, crew and supplies."""
@@ -2142,7 +2313,7 @@ class PlanetsIndustry:
             sender is None
             or receiver is None
             or self is buyer
-            or distance not in (1, 2)
+            or distance not in (1, 2, 3, 4, 5)
             or _covers_order(reserve, sender.contacts)
             or min(self.power_consumed, buyer.power_consumed, a, b) <= 0
         ):

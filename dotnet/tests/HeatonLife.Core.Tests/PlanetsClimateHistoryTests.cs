@@ -146,6 +146,14 @@ namespace HeatonLife.Tests
             AssertMatchesSnapshot(session, Assert.Single(session.World.BiosphereHistory));
             var workshopYears = new System.Collections.Generic.HashSet<long>();
             session.World.FoodWeb!.Societies!.TradePracticeObserved += (year, _) => workshopYears.Add(year);
+            long firstLink = -1;
+            void ObserveLink(long year, PlanetsSettlement? endpoint)
+            {
+                if (endpoint == null) return;
+                firstLink = year;
+                session.World.DigitalNetworkObserved -= ObserveLink;
+            }
+            session.World.DigitalNetworkObserved += ObserveLink;
             for (int myr = 1; myr <= 4_540; myr++)
             {
                 // Include early foraging shifts, which predate written trade records.
@@ -160,7 +168,8 @@ namespace HeatonLife.Tests
                     AssertMatchesSnapshot(session, session.World.BiosphereHistory.Last());
             }
             // Extra observations must correspond to actual work or a political episode.
-            Assert.Contains(1_389_009_566L, workshopYears);
+            Assert.True(firstLink > 0);
+            Assert.Contains(firstLink, workshopYears);
             var readings = session.World.BiosphereHistory;
             Assert.Equal(Enumerable.Range(0, 4_541).Select(t => t * 1_000_000L),
                 readings.Where(r => r.Year % 1_000_000 == 0).Select(r => r.Year));
@@ -214,6 +223,30 @@ namespace HeatonLife.Tests
         }
 
         [Fact]
+        public void CapturedCensusesPreservePastFramesAcrossPageBoundariesAndTailEdits()
+        {
+            var history = new PlanetsBiosphereLog();
+            PlanetsBiosphereSample Point(int i) =>
+                new PlanetsBiosphereSample(i, .4 * i, i / 41, i / 77, 73L * i, i < 99 ? "" : "Birds", i < 99 ? -1 : 99);
+            var expected = Enumerable.Range(0, 2049).Select(Point).ToArray();
+            foreach (var point in expected) history.Add(point);
+            var first = history.Capture();
+            history.RemoveLast();
+            history.ReplaceLast(Point(27));
+            var second = history.Capture();
+            history.Add(Point(3000));
+            history.ReplaceLast(Point(3001));
+            Assert.Equal(Point(3001), history[2048]);
+            Assert.Throws<ArgumentOutOfRangeException>(() => second[2048]);
+            history.Clear();
+            history.Add(Point(4000));
+            Assert.Equal(expected, first.ToArray());
+            Assert.Equal(Point(27), second[2047]);
+            Assert.Equal(2048, second.Count);
+            Assert.Equal(Point(4000), Assert.Single(history));
+        }
+
+        [Fact]
         public void OverlappingImpactsAndWinterLossesMatchTheCensusAndReplayAtEveryAge()
         {
             var session = PlanetStarters.Open("earth-modern");
@@ -224,6 +257,8 @@ namespace HeatonLife.Tests
             Assert.Equal(new long[] { 0, 1, 10, 12 }, history.Select(point => point.Year - opening));
             Assert.True(history.Last().Biomass < history[0].Biomass);
             AssertMatchesSnapshot(session, history.Last());
+            var captured = session.World.CaptureBiosphereHistory();
+            var firstImpact = history.ToArray();
             session.TriggerAsteroidImpact(3);
             Assert.Equal(4, history.Count);
             AssertMatchesSnapshot(session, history.Last());
@@ -234,6 +269,7 @@ namespace HeatonLife.Tests
                 Assert.Equal(session.AgeYears, history.Last().Year);
             }
             session.AdvanceTo(opening + 55);
+            Assert.Equal(firstImpact, captured.ToArray());
             Assert.Equal(25, history.Count);
             Assert.Equal(opening + 55, history.Last().Year);
             using var save = new MemoryStream();

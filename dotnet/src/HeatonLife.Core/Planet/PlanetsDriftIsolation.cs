@@ -23,7 +23,7 @@ namespace HeatonLife.Planet
         private bool[]? oldLand;
         private int[]? previousComponent, currentComponent, searchQueue, parcelDestinations;
         private readonly List<IsolationWitnesses> pendingSplits = new List<IsolationWitnesses>();
-        private sealed class IsolationWitnesses
+        private sealed partial class IsolationWitnesses
         {
             internal readonly PlanetsAnimal Animal;
             internal readonly int Id;

@@ -19,7 +19,7 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>The first measured passage to an unoccupied bank and the first locally established population afterward.</summary>
-    public sealed class PlanetsSpeciesCrossing
+    public sealed partial class PlanetsSpeciesCrossing
     {
         public long Year { get; internal set; }
         public long EstablishedYear { get; internal set; } = -1;
@@ -31,7 +31,7 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>A historical player-built route. Entries come from actual transfers through its center.</summary>
-    public sealed class PlanetsCrossingWatch
+    public sealed partial class PlanetsCrossingWatch
     {
         internal readonly List<PlanetsSpeciesCrossing> entries = new();
         public IReadOnlyList<PlanetsSpeciesCrossing> Entries => entries.AsReadOnly();
@@ -81,7 +81,7 @@ namespace HeatonLife.Planet
 
     public sealed partial class PlanetsFoodWeb
     {
-        private sealed class Earthwork
+        private sealed partial class Earthwork
         {
             internal double NaturalHeight, BuiltHeight;
             internal PlanetsCrossingWatch Watch = null!;

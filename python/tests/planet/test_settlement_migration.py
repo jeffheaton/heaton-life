@@ -55,6 +55,7 @@ def community(links, residents, capacities, *, foreign=(), wet=(), shared=False)
     )
     web.demography.cohorts[pop] = rows
     culture = PlanetsSocieties(count, web)
+    web.societies = culture
     for i in range(count):
         site = culture.add(i, i, 73, "Reptiles", survey_name="Basin" if i in foreign else "Valley")
         site.stock = residents[i] * 0.1

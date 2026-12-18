@@ -72,13 +72,16 @@ class PlanetsFoodWeb(
         self.brightening = 0.000095 * config.stellar_mass_solar * config.stellar_mass_solar
         self.terrain = PlanetsTerrain(config)
         self.crater_terrain = CraterTerrain(config)
+        radius = self.crater_terrain.planet_radius_km
+        self.cell_area_km2 = 4 * np.pi * radius * radius / n
         self.transport_local_routes = config.terrain_profile == DRIFT_PROFILE
         reference = config.plate_reference_water_km
         if reference is None:
             reference = config.water_inventory
         self.drift = (
             PlateDrift(config, self.terrain.elevation, self.terrain.waterline(reference))
-            if config.terrain_profile in DRIFT_PROFILES else None
+            if config.terrain_profile in DRIFT_PROFILES
+            else None
         )
         self.isolations: list[PlateIsolation] = []
         self.seaway_enabled = config.terrain_profile == RIFT_PROFILE
@@ -145,6 +148,9 @@ class PlanetsFoodWeb(
 
     @property
     def grazer_species_id(self):
+        rows = self.demography.cohorts.get(self.grazers, ())
+        if len(rows) == 1 and rows[0].surveyed and rows[0].birth == self.grazers.births:
+            return rows[0].species_id
         return 3 * (self.grazers.births - 1) + 1 if self.grazers.births else 0
 
     @property
@@ -218,7 +224,11 @@ class PlanetsFoodWeb(
         observation_year=None,
     ):
         self.year = age_myr * 1_000_000 if observation_year is None else observation_year
-        land_split = self.drift.advance(self, age_myr, climate.surface_water_inventory) if self.drift else None
+        land_split = (
+            self.drift.advance(self, age_myr, climate.surface_water_inventory)
+            if self.drift
+            else None
+        )
         if self.seaway_enabled and self.seaway_steps < 2:
             open_seaway(self, age_myr)
         if self.seasonal_front is not None:
@@ -523,24 +533,27 @@ class PlanetsFoodWeb(
     ):
         previously_occupied = population.raw_occupied > 0
         stock = population.stock
-        active = (stock > 0) | population.present
-        if only_region is not None:
-            active[:only_region] = False
-            active[only_region + 1 :] = False
-        dead = active & (stock < self.viable_stock)
+        # A local arrival or feeding review must not allocate masks for the entire map.
+        offset = 0 if only_region is None else only_region
+        span = slice(None) if only_region is None else slice(offset, offset + 1)
+        biomass = stock[span]
+        present = population.present[span]
+        active = (biomass > 0) | present
+        dead = active & (biomass < self.viable_stock)
         for region in drought_refuges:
-            if stock[region] > 0:
-                dead[region] = False
-        new = active & ~dead & ~population.present
+            if (only_region is None or region == only_region) and stock[region] > 0:
+                dead[region - offset] = False
+        new = active & ~dead & ~present
         establishes = (
             active
             & ~dead
-            & ~population.established
-            & (stock >= 2 * self.founder_stock)
-            & (population.local_growth >= self.founder_stock)
+            & ~population.established[span]
+            & (biomass >= 2 * self.founder_stock)
+            & (population.local_growth[span] >= self.founder_stock)
         )
-        for i in np.flatnonzero(dead | new | establishes):
-            if dead[i]:
+        for local in np.flatnonzero(dead | new | establishes):
+            i = local + offset
+            if dead[local]:
                 stock[i] = population.local_growth[i] = 0.0
                 if population is self.grazers and self.crevices is not None:
                     c = self.crevices[i]
@@ -568,10 +581,10 @@ class PlanetsFoodWeb(
                     land_animal,
                 )
             else:
-                if new[i]:
+                if new[local]:
                     population.present[i] = True
                     population.raw_occupied += 1
-                if establishes[i]:
+                if establishes[local]:
                     population.established[i] = population.ever[i] = (
                         population.established_this_origin
                     ) = True

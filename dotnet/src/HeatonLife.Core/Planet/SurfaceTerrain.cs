@@ -4,7 +4,7 @@ using System.Linq;
 namespace HeatonLife.Planet
 {
     // Immutable opening geometry shared by climate initialization and the regional food web.
-    internal sealed class SurfaceTerrain
+    internal sealed partial class SurfaceTerrain
     {
         private readonly int seed, bands, sectors;
         private readonly string? profile;

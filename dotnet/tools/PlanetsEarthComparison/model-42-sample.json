@@ -1,0 +1,88 @@
+{
+  "description": "Solar Earth at 4.54 billion years using model 42, local tool practice, inherited physical abilities, paid network maintenance and Digital checks every million years. The starter uses a 1.6 km water inventory, a 0.25 delivery spread and the original 1 km plate reference. Run verify.py smoke to check all nine histories.",
+  "sample": [
+    {
+      "seed": 20005,
+      "arm": "fixed",
+      "qualified_groups": [],
+      "closures": 0,
+      "history_sha256": "f8d8e25cc0fc168cbd06d2e229693ea529c233c2fb724e945e1944001e2a88f8"
+    },
+    {
+      "seed": 20005,
+      "arm": "drift",
+      "qualified_groups": [
+        "Mammals"
+      ],
+      "closures": 0,
+      "history_sha256": "ab1c88930948b51e3fae2c8a42fda32bf61afca76562626fb3b9617d37a5f401"
+    },
+    {
+      "seed": 20007,
+      "arm": "fixed",
+      "qualified_groups": [
+        "Mammals"
+      ],
+      "closures": 0,
+      "history_sha256": "14f913927159d0bf1e4ea548bf983b0a866df53053726c235c7c79642656d32f"
+    },
+    {
+      "seed": 20007,
+      "arm": "drift",
+      "qualified_groups": [
+        "Mammals"
+      ],
+      "closures": 0,
+      "history_sha256": "0c5ef4073fa70dd9ae4e005b87f01c358818d5049675d847ce943df6f5871a3f"
+    },
+    {
+      "seed": 20088,
+      "arm": "fixed",
+      "qualified_groups": [
+        "Amphibians"
+      ],
+      "closures": 0,
+      "history_sha256": "a8953cdf8bf1e71effefd6518752ca5d22053df402e5f28dc7c05e096c38639b"
+    },
+    {
+      "seed": 20088,
+      "arm": "drift",
+      "qualified_groups": [
+        "Mammals",
+        "Reptiles"
+      ],
+      "closures": 4,
+      "history_sha256": "3969cbacc223860a1d30c90bec0eb32de216d77395a4d00c8dbab74192daed7b"
+    },
+    {
+      "seed": 20005,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [
+        "Mammals"
+      ],
+      "closures": 0,
+      "history_sha256": "0b10513746ef27e1066446d9553b96277eedf43b2cbb58e9e03b957132ac3c11"
+    },
+    {
+      "seed": 20007,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [
+        "Mammals"
+      ],
+      "closures": 0,
+      "history_sha256": "dc94b906b9f8381e7c03a836a2eec5f84157deebafb250cb269c6800df160a85"
+    },
+    {
+      "seed": 20088,
+      "arm": "drift",
+      "drift_profile": "plate-drift-v2",
+      "qualified_groups": [
+        "Mammals"
+      ],
+      "closures": 3,
+      "history_sha256": "94fa21ad045c621667746ab6a9f8fc9cff5bdbe76a2befc229e57e4500a22d88"
+    }
+  ]
+}

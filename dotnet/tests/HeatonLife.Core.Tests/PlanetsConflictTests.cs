@@ -11,6 +11,39 @@ namespace HeatonLife.Tests
     public class PlanetsConflictTests
     {
         [Fact]
+        public void ReceiptsKeepOriginalEpisodeValuesAfterThePartiesChange()
+        {
+            var a = new PlanetsSettlement(0, 0, 1, "Birds");
+            var b = new PlanetsSettlement(1, 1, 1, "Birds");
+            a.Civilization = new PlanetsCivilization(1, "A", a, 0);
+            b.Civilization = new PlanetsCivilization(2, "B", b, 0);
+            var episode = new PlanetsConflict(10, a, b, null);
+            var peaceful = new PlanetsConflictEvent(10, episode, "agreement", "test");
+            episode.First.Food = -0.0;
+            var signed = new PlanetsConflictEvent(10, episode, "agreement", "test");
+            episode.First.Food = 5;
+            episode.Second.Deaths = 8;
+            episode.PressureYears = 3;
+            episode.WaterTerm = "shared";
+            var later = new PlanetsConflictEvent(12, episode, "ceasefire", "test");
+            episode.First.Food = 0;
+            episode.Second.Deaths = 9;
+            episode.WaterTerm = "";
+
+            Assert.Equal(10, peaceful.StartedYear);
+            Assert.Equal(1, peaceful.PressureYears);
+            Assert.Equal(0, peaceful.SecondDeaths);
+            Assert.Equal("", peaceful.WaterTerm);
+            Assert.Equal(0, BitConverter.DoubleToInt64Bits(peaceful.FirstFoodLost));
+            Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(signed.FirstFoodLost));
+            Assert.Equal(10, later.StartedYear);
+            Assert.Equal(3, later.PressureYears);
+            Assert.Equal(5, later.FirstFoodLost);
+            Assert.Equal(8, later.SecondDeaths);
+            Assert.Equal("shared", later.WaterTerm);
+        }
+
+        [Fact]
         public void SharedWarVectorsMatchJournalPopulationsAndExactPlayerClockStops()
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestPaths.VectorRoot(),
@@ -95,24 +128,25 @@ namespace HeatonLife.Tests
         [Fact]
         public void IndependentlyEvolvedSettlementsCanFightOverAccessToTheSameHarvest()
         {
-            var config = SolarFixture.Config();
-            config.bands = 12;
-            config.sectors = 24;
-            var session = PlanetsSession.Create(config, 20036);
+            const int seed = 29924;
+            var config = PlanetsSession.Create("solar-earth", seed).InitialConditions;
+            config.bands = 8;
+            config.sectors = 16;
+            var session = PlanetsSession.Create(config, seed);
             var outbreak = session.AdvanceToNextWar(4_540_000_000L);
             Assert.NotNull(outbreak);
             Assert.Equal("territory", outbreak.Cause);
-            Assert.Equal("unequal_services", outbreak.PublicSignal);
+            Assert.Equal("unequal_access", outbreak.PublicSignal);
             Assert.Equal("war", outbreak.Phase);
-            Assert.Equal(2_526_000_005L, session.AgeYears);
-            Assert.Equal(139, outbreak.FirstRegion);
+            Assert.Equal(2_692_000_005L, session.AgeYears);
+            Assert.Equal(24, outbreak.FirstRegion);
             Assert.Equal(outbreak.FirstRegion, outbreak.SecondRegion);
             var sites = session.World.FoodWeb!.Societies!.Settlements.Where(s => s.Region == outbreak.FirstRegion).ToArray();
             var first = sites.Single(s => s.CivilizationId == outbreak.FirstCivilizationId);
             var second = sites.Single(s => s.CivilizationId == outbreak.SecondCivilizationId);
-            Assert.Equal((6, 3), (first.CurrentLevel, second.CurrentLevel));
+            Assert.Equal((3, 3), (first.CurrentLevel, second.CurrentLevel));
             Assert.Equal(first.ManagedCrop, second.ManagedCrop);
-            Assert.NotEqual(first.CivilizationId, second.CivilizationId);
+            Assert.Equal((5, 8), (first.CivilizationId, second.CivilizationId));
             double a = (first.ManagedHarvest + first.CooperativeCatch) / first.Stock;
             double b = (second.ManagedHarvest + second.CooperativeCatch) / second.Stock;
             Assert.True(Math.Min(a, b) > 0 && Math.Max(a, b) > 2 * Math.Min(a, b));
@@ -120,10 +154,10 @@ namespace HeatonLife.Tests
             var end = Assert.Single(session.World.ConflictHistory, e => e.StartedYear == outbreak.StartedYear
                 && e.FirstCivilizationId == outbreak.FirstCivilizationId && e.SecondCivilizationId == outbreak.SecondCivilizationId
                 && e.Phase == "ceasefire");
-            Assert.Equal(outbreak.Year + 2, end.Year);
-            Assert.Equal(("supplies_restored", "charter"), (end.Reason, end.TerritoryTerm));
-            Assert.Equal(0, end.WithdrawingCivilizationId);
-            Assert.Equal((929L, 232L), (end.FirstDeaths, end.SecondDeaths));
+            Assert.Equal(outbreak.Year + 4, end.Year);
+            Assert.Equal(("provisions_exhausted", "charter"), (end.Reason, end.TerritoryTerm));
+            Assert.Equal(first.CivilizationId, end.WithdrawingCivilizationId);
+            Assert.Equal((66612L, 16653L), (end.FirstDeaths, end.SecondDeaths));
             Assert.Contains(session.World.ConflictHistory, e => e.Year == end.Year + 3 &&
                 e.StartedYear == outbreak.StartedYear && e.FirstCivilizationId == first.CivilizationId &&
                 e.SecondCivilizationId == second.CivilizationId && e.Phase == "peace" &&

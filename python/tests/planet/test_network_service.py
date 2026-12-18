@@ -145,7 +145,7 @@ def test_emergency_service_cannot_renew_an_expired_farm_crew():
     year = world.opening_year
     # Move the existing training term so it expires on the second annual repair shift.
     term = site._farm_lapse - year
-    site.renew_farming(year + 2 - term, surveyed=True)
+    site.renew_farming(year + 2 - term, surveyed=True, peer=peer)
     assert site.renewal_surplus > 0 and site._farm_lapse == year + 2
     world.trigger_disaster("solar_storm", setting=2)
     world.advance_to(year + 1)

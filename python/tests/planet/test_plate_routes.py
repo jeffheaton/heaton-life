@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from solar_fixture import solar_session
+from solar_fixture import before_digital
 
 from heaton_life.planet import PlanetsSession, list_starters
 from heaton_life.planet.simulator.industry import PlanetsIndustry, PlanetsWorkshopCrew
@@ -76,9 +76,9 @@ def _exchanged(left, right):
     )
 
 
-def test_round_trip_relabeling_preserves_the_network_and_legacy_can_rediscover_it():
-    opening = solar_session(20001, model=PlanetsSession.ORIGINAL_MODEL)
-    opening.advance_to(1_201_011_475)
+def test_round_trip_relabeling_preserves_the_network_that_legacy_loses():
+    opening = before_digital()
+    opening.advance_to(1_312_010_058)
 
     def receipts(*, move, legacy=False):
         # Start each arm with the same earned equipment and current route.
@@ -86,18 +86,18 @@ def test_round_trip_relabeling_preserves_the_network_and_legacy_can_rediscover_i
         web = session.world.food_web
         culture = web.societies
         payer = next(
-            s for s in culture.sites if s.region == 453 and s.industry.last_packet_peer == 454
+            s for s in culture.sites if s.region == 690 and s.industry.last_packet_peer == 738
         )
-        assert _exchanged(payer, culture.site_in_region(payer, 454))
+        assert _exchanged(payer, culture.site_in_region(payer, 738))
         if move:
             cells = np.arange(web.region_count)
             neighbors = None if legacy else web.neighbors
             for shift in (1, -1):
                 destination = cells // web.sectors * web.sectors + (cells + shift) % web.sectors
                 culture.move_with_crust(destination, neighbors)
-            # The original profile forgets the route but can pay to establish it again.
-            assert payer.industry.last_packet_peer == (-1 if legacy else 454)
-        session.advance_to(1_201_011_476)
+            # The original profile forgets the route and requires a fresh dispatch.
+            assert payer.industry.last_packet_peer == (-1 if legacy else 738)
+        session.advance_to(1_312_010_059)
         links = []
         for site in culture.sites:
             peer = site.industry.last_packet_peer
@@ -107,22 +107,52 @@ def test_round_trip_relabeling_preserves_the_network_and_legacy_can_rediscover_i
         return sorted(links)
 
     control = receipts(move=False)
-    assert control == [(403, 404), (453, 454)]
+    assert control == [
+        (449, 450),
+        (497, 498),
+        (499, 500),
+        (501, 502),
+        (544, 545),
+        (546, 547),
+        (548, 549),
+        (550, 551),
+        (593, 641),
+        (595, 596),
+        (597, 645),
+        (598, 599),
+        (642, 643),
+        (644, 692),
+        (646, 647),
+        (649, 697),
+        (690, 738),
+        (691, 739),
+        (693, 741),
+        (694, 695),
+        (696, 744),
+        (740, 788),
+        (742, 790),
+        (785, 833),
+        (789, 837),
+        (791, 792),
+        (838, 839),
+    ]
     assert receipts(move=True) == control
-    assert receipts(move=True, legacy=True) == control
+    # None of the 27 pairs can pay for a fresh dispatch this shift.
+    assert receipts(move=True, legacy=True) == []
 
 
 def test_drifting_workshops_exhaust_contacts_only_when_their_supplier_is_isolated():
-    seed, opening = 20001, 1_201_011_476
-    session = solar_session(seed, model=PlanetsSession.ORIGINAL_MODEL)
+    # With colonization this is a working pair that still imports its contacts.
+    seed, opening = 20043, 1_312_010_027
+    session = before_digital()
     session.advance_to(opening)
     web = session.world.food_web
     first = next(
-        s for s in web.societies.sites if s.region == 453 and s.industry.last_packet_peer == 454
+        s for s in web.societies.sites if s.region == 690 and s.industry.last_packet_peer == 738
     )
-    second = web.societies.site_in_region(first, 454)
-    assert second.industry.regional_port.supplier == 502
-    supplier = web.societies.site_in_region(second, 502)
+    second = web.societies.site_in_region(first, 738)
+    assert second.industry.regional_port.supplier == 739
+    supplier = web.societies.site_in_region(second, 739)
     animals = web.diversity.animals + web.inheritance.animals
     animal = next(a for a in animals if a.species_id == first.species_id)
 
@@ -136,7 +166,7 @@ def test_drifting_workshops_exhaust_contacts_only_when_their_supplier_is_isolate
         if mode == "shift":
             destination = destination // web.sectors * web.sectors + (destination + 1) % web.sectors
         elif mode == "flood":
-            destination[550], destination[502] = 502, 550
+            destination[0], destination[739] = 739, 0
         culture.move_with_crust(destination, web.neighbors)
         left, right, hub = culture.sites
         assert right.region in web.neighbors[left.region]
@@ -203,8 +233,9 @@ def test_drifting_workshops_exhaust_contacts_only_when_their_supplier_is_isolate
     assert all(online for online, *_ in fixed)
     assert any(delivered > 0 for _, _, delivered, _, _ in fixed)
     flooded = run_market("flood")
-    assert [row[0] for row in flooded] == [True] * 3 + [False] * 13
+    reserve_shifts = 11
+    assert [row[0] for row in flooded] == [True] * reserve_shifts + [False] * (16 - reserve_shifts)
     assert all(delivered == 0 for _, _, delivered, _, _ in flooded)
-    _, contacts, _, power, crew = flooded[3]
+    _, contacts, _, power, crew = flooded[reserve_shifts]
     assert contacts < 0.0002 * first.stock / second.stock
     assert power >= 0.00030 and crew > 0.001

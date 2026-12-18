@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>Coarse, equal-area latitude samples of physically usable formation habitat.</summary>
-    internal sealed class PlanetsHabitat
+    internal sealed partial class PlanetsHabitat
     {
         private const int Bands = 12;
         private const int MaxAgeMyr = (int)(Engine.MaxYear / 1_000_000);

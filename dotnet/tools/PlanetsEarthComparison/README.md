@@ -17,7 +17,7 @@ Open **summary.md** in the output directory for the histogram and numerical resu
 The defaults are seeds 20001 through 20100, inclusive, and up to four parallel histories. Choose any new or empty output directory. For a quick pair on seed 20005, or for a faster full run on a machine with spare cores:
 
 ```sh
-python/.venv/bin/python dotnet/tools/PlanetsEarthComparison/compare.py --first 20005 --last 20005 --output dist/planets/drift-20005
+python/.venv/bin/python dotnet/tools/PlanetsEarthComparison/compare.py --first 20005 --last 20005 --continuity --output dist/planets/drift-20005
 python/.venv/bin/python dotnet/tools/PlanetsEarthComparison/compare.py --workers 14 --output dist/planets/drift-100-parallel
 ```
 
@@ -28,7 +28,7 @@ To compare a different starting map, add `--terrain-seed N` to either command. T
 A single history can also be run directly:
 
 ```sh
-dotnet run --project dotnet/tools/PlanetsEarthComparison -c Release -- 20005 drift dist/planets/drift-20005.json
+dotnet run --project dotnet/tools/PlanetsEarthComparison -c Release -- 20005 drift dist/planets/drift-20005.json --continuity
 ```
 
 ## What the counts mean
@@ -37,6 +37,16 @@ dotnet run --project dotnet/tools/PlanetsEarthComparison -c Release -- 20005 dri
 - **Sustained Digital** credits a species after its inhabited settlements exchange messages between powered computers on ten consecutive million-year checkpoints. Exchanges between checkpoints count as evidence for first Digital, but neither add to nor interrupt the ten-check streak. Several species in a group count as one group on that world. Different qualifying groups each receive credit. The first-to-qualify column credits all groups tied on the earliest qualifying update.
 - **Qualified and online at cutoff** means the same species qualified at some point and was exchanging messages on the final update. It may have gone offline and recovered. **Active ten-update streak at cutoff** requires ten consecutive successful checks ending on the final update.
 - **Only fixed** and **only drift** count seeds that changed outcome. Comparing these columns reveals turnover even when the two totals look similar. The module’s original 100 evolutionary seeds all use the same starting continents and the same drift pattern.
+
+## Tracking interruptions between checkpoints
+
+Add `--continuity` to either command to count years with at least one working link anywhere on the planet. The summary adds rows for outages, recoveries, and service through the last 100 million years. This measurement is independent of the ten-check species histogram. One species can replace another without interrupting the planet’s service.
+
+Each history’s `continuity` object records the first connection, loss and recovery, the number of outages and recoveries, years online, longest online and offline stretches, and status at the cutoff. `online_years_in_final_window` covers the final 100 million years. A late recovery follows a loss more than 100 million years after first service.
+
+The separate `planetary` object follows dated Level 10 changes when `--continuity` is set. The first and last occupied years are `first` and `last`. The world totals `years`, `episodes`, `longest` and `current` allow one government to succeed another without a gap. The fields `civ_longest` and `civ_current` require one government to stay at Level 10 throughout each stretch. For example, `civ_current >= 10000` means at least one civilization maintained Level 10 for the last 10,000 years including modern age. An earlier loss followed by recovery starts a new stretch.
+
+The observer listens to completed censuses and repairs. The last observation in a year holds until the next change. The totals include the cutoff year and any unfinished outage. Time before first service never counts as an outage. Unobserved dates are null. The observer never schedules extra simulation steps.
 
 ## Historical benchmark
 
@@ -57,9 +67,9 @@ The other six groups sustained Digital on zero worlds in all three runs. The fix
 
 ## Regression checks
 
-The smoke check replays seeds 20005, 20007 and 20088 on fixed terrain and both drift profiles against `current-sample.json`. These nine histories use model 42. A people can lose farming, remain present and later form a new administration. Between ecology updates, tool users can repeat a profitable trial, organize field work and train neighbors. Established terminals must continue to pay for parts, trained staff, energy and deliveries at both ends. The ten-check histogram still samples once per million years. To check a network's first decade, look for fresh messages on each annual update instead.
+The smoke check compares model 58 with `current-sample.json`. It replays seed 20005 with the current drift profile, plus seed 20053 with and without drift for the case where no link ever works. It checks the original biological, technological and species measures, the number of occupied bridges that closed, and the new service history.
 
-On the current `plate-drift-v2` starter, invertebrates begin farming on seed 20005 at age 1,248,001,400. The first Digital civilization comes from mammals that begin farming at age 1,389,003,600. Regions 612 and 613 exchange messages at age 1,389,009,566. The last working link goes offline 228 years later. Farming ends at 1,389,015,473. A successor takes over 200 years later, and 705 years into that administration, two links work again. At age 4.54 billion years two links are working, although both were offline a year earlier. The annual history matters when interpreting the million-year samples.
+The model 57 results from before recurring grid recovery are preserved in `model-57-sample.json`. The model 56 results from before satellite coordination are preserved in `model-56-sample.json`. The earlier nine model 42 checks remain in `model-42-sample.json`. To run them, give `verify.py smoke` both `--sample dotnet/tools/PlanetsEarthComparison/model-42-sample.json` and `--runner` with the matching archived runner DLL.
 
 Run the controls check only on fixed-terrain histories saved from the original benchmark. Its digest reflects the historical inputs and rules.
 

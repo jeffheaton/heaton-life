@@ -44,6 +44,8 @@ namespace HeatonLife.Tests
                 Assert.Equal(expected.GetProperty("powered").GetInt32(), census.Settlements.Count(s => s.PowerConsumed > 0));
                 Assert.Equal(expected.GetProperty("working_links").GetInt32(), census.WorkingDigitalLinks);
                 Assert.Equal(census.WorkingDigitalLinks, census.RecoveryLinks.Count(s => s.Online));
+                Assert.Equal(expected.GetProperty("repair_dispatches").GetInt64(),
+                    session.SatelliteBenefits.Where(r => r.Kind == "repair").Sum(r => r.Count));
             }
             using var saved = new MemoryStream();
             session.Save(saved);

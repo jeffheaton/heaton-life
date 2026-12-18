@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace HeatonLife.Planet
 {
     /// <summary>Terrain-seeded kinematic plates, sampled on the fixed geographic grid. See spec/planets.md.</summary>
-    public sealed class PlanetsDrift
+    public sealed partial class PlanetsDrift
     {
         public const string TerrainProfile = "plate-drift-v2";
         public const string LegacyTerrainProfile = "plate-drift-v1";
@@ -18,7 +18,7 @@ namespace HeatonLife.Planet
             return next == home || Array.IndexOf(neighbors, next) >= 0 ? next : -1;
         }
 
-        private readonly struct Strip
+        private readonly partial struct Strip
         {
             internal readonly int[] Cells;
             internal readonly int Plate, Excursion;
@@ -119,7 +119,7 @@ namespace HeatonLife.Planet
     }
 
     /// <summary>Two surviving populations separated by the loss of their last all-land route.</summary>
-    public sealed class PlanetsIsolation
+    public sealed partial class PlanetsIsolation
     {
         public long Year { get; }
         public int SpeciesId { get; }

@@ -10,10 +10,12 @@ namespace HeatonLife.Tests
 {
     public class PlanetsDriftRouteTests
     {
-        private static PlanetsSession EarthAt(int myr, int seed = 20005)
+        private const int NetworkSeed = 20043;
+
+        private static PlanetsSession NetworkAt(long year)
         {
-            var world = SolarFixture.Create(seed, PlanetsSession.OriginalModel);
-            world.AdvanceTo(myr * 1_000_000L);
+            var world = SolarFixture.Create(NetworkSeed, PlanetsSession.OriginalModel);
+            world.AdvanceTo(year);
             return world;
         }
 
@@ -81,22 +83,21 @@ namespace HeatonLife.Tests
         {
             static int[] Receipts(bool move, bool legacy = false)
             {
-                var session = EarthAt(1201, 20001);
-                session.AdvanceTo(1_201_011_475);
+                var session = NetworkAt(1_312_010_058);
                 var config = session.InitialConditions;
                 var culture = session.World.FoodWeb!.Societies!;
-                var payer = culture.Settlements.Single(s => s.Region == 453 && s.Industry.LastPacketPeer == 454);
+                var payer = culture.Settlements.Single(s => s.Region == 690 && s.Industry.LastPacketPeer == 738);
+                Assert.True(Exchanged(payer, culture.SiteInRegion(payer, 738)!));
                 if (move)
                 {
                     // Round trip before production: absolutely no habitat, pay, neighbor or coordinate differs.
                     var neighbors = legacy ? null : Neighbors(config);
                     culture.MoveWithCrust(Shift(config, 1), neighbors);
                     culture.MoveWithCrust(Shift(config, -1), neighbors);
-                    // The old profile forgets the partner immediately. Both workshops can subsequently
-                    // rediscover each other by paying a fresh dispatch on their still-connected coast.
-                    Assert.Equal(legacy ? -1 : 454, payer.Industry.LastPacketPeer);
+                    // The old profile forgets the partner and requires a fresh dispatch.
+                    Assert.Equal(legacy ? -1 : 738, payer.Industry.LastPacketPeer);
                 }
-                session.AdvanceTo(1_201_011_476);
+                session.AdvanceTo(1_312_010_059);
                 var links = culture.Settlements.Where(s => s.Industry.LastPacketPeer > s.Region)
                     .OrderBy(s => s.Region).ToList();
                 foreach (var site in links)
@@ -107,9 +108,15 @@ namespace HeatonLife.Tests
                 return links.SelectMany(site => new[] { site.Region, site.Industry.LastPacketPeer }).ToArray();
             }
             int[] control = Receipts(false);
-            Assert.Equal(new[] { 403, 404, 453, 454 }, control);
+            Assert.Equal(new[]
+            {
+                449, 450, 497, 498, 499, 500, 501, 502, 544, 545, 546, 547, 548, 549, 550, 551, 593, 641,
+                595, 596, 597, 645, 598, 599, 642, 643, 644, 692, 646, 647, 649, 697, 690, 738, 691, 739,
+                693, 741, 694, 695, 696, 744, 740, 788, 742, 790, 785, 833, 789, 837, 791, 792, 838, 839
+            }, control);
             Assert.Equal(control, Receipts(true));
-            Assert.Equal(control, Receipts(true, legacy: true));
+            // None of the 27 pairs can pay for a fresh dispatch this shift.
+            Assert.Empty(Receipts(true, legacy: true));
         }
 
         [Fact]
@@ -152,7 +159,7 @@ namespace HeatonLife.Tests
             var flooded = Market(Geography.SupplierSeparated);
             Assert.Equal(control, shifted);
             Assert.All(control, r => Assert.True(r.Online));
-            const int reserveShifts = 3;
+            const int reserveShifts = 11;
             Assert.All(flooded.Take(reserveShifts), r => Assert.True(r.Online));
             Assert.All(flooded.Skip(reserveShifts), r => Assert.False(r.Online));
             Assert.Contains(control, r => r.Supplied > 0);
@@ -174,11 +181,10 @@ namespace HeatonLife.Tests
 
         private static MarketUpdate[] Market(Geography mode)
         {
-            const int seed = 20001;
-            const long opening = 1_201_011_476;
-            const int sendingRegion = 453, receivingRegion = 454, supplierRegion = 502, island = 550;
-            var session = SolarFixture.Create(seed, PlanetsSession.OriginalModel);
-            session.AdvanceTo(opening);
+            // After the first outposts form, this pair still needs a third workshop for contacts.
+            const long opening = 1_312_010_027;
+            const int sendingRegion = 690, receivingRegion = 738, supplierRegion = 739, island = 0;
+            var session = NetworkAt(opening);
             var web = session.World.FoodWeb!;
             var culture = web.Societies!;
             var config = session.InitialConditions;
@@ -219,7 +225,7 @@ namespace HeatonLife.Tests
                     var crew = new PlanetsWorkshopCrew(animal.BodySize, animal.Manipulation, animal.Learning,
                         site.TrainedHelpers / site.Stock, site.WorkshopPupils, true, animal.SequenceCapacity);
                     site.Industry.Produce(site.PaidLabor / ration, site.PaidCargo / ration, site.MineralAccess,
-                        site.EnergyAccess, site.Region, site.Stock, opening + tick * 1_000_000L, seed,
+                        site.EnergyAccess, site.Region, site.Stock, opening + tick * 1_000_000L, NetworkSeed,
                         animal.SpeciesId, crew, site.EnergyAccess, materialGrade: site.MineralAccess);
                     site.Industry.OpenDistrict(site.Stock, Math.Min(1, site.EnergyAccess + site.Industry.SolarInputGain),
                         site.TrainedHelpers / site.Stock, site.WorkshopPupils, animal.Learning);

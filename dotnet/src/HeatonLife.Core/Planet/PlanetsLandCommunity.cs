@@ -38,7 +38,7 @@ namespace HeatonLife.Planet
             double caught = Math.Min(.12 * prey, effort * success * (1 - animal.PlantDiet));
             double net = GrazingYield * (gathered + caught) - .035 * effort;
             if (net <= 0) return;
-            plants.Stock[i] -= gathered;
+            plants.Harvest(i, gathered);
             plants.LocalGrowth[i] = Math.Max(0, plants.LocalGrowth[i] - gathered);
             TakeBankPrey(donor, caught);
             TeachTool(site, ration, animal.Learning, effort, gathered + caught, net);
@@ -132,6 +132,11 @@ namespace HeatonLife.Planet
                 FirstToolUseRegion = region;
                 FirstToolUseSpeciesId = animal.SpeciesId;
             }
+            // Assess the previous harvest before adding seed from this meal.
+            bool wild = Shore!.Plants.Population.Established[region];
+            bool standingFarm = site.ManagedCrop ? CanCultivateSeed(site) :
+                wild && site.LocalLevel >= 3 && site.ProductiveHarvests >= 2 &&
+                site.Nursery > viableStock && relief > 0 && site.EnergyAccess > 0;
             site.LocalLevel = paid ? 1 : 0;
             bool teamRecentlyWorked = site.CooperativeCatch * GrazingYield > site.CooperativeCost || site.ManagedHarvest > 0;
             double experienced = Math.Min(.23 * stock, .91 * site.TrainedHelpers);
@@ -149,26 +154,33 @@ namespace HeatonLife.Planet
             site.FarmFeed = site.ManagedHarvest = site.FieldTending = 0;
             if (organized && site.Nursery > 0)
             {
-                double growthInput;
-                if (site.ManagedCrop)
+                if (standingFarm)
                 {
-                    // A managed plot claims part of this interval's local plant production.
-                    // Its growth is transferred out of the standing plants, never created anew.
+                    var (cultivated, gathered) = NurseryInputs(site, site.EnergyAccess, diversity!.Moisture[region],
+                        wild ? ediblePlant : 0, Shore.FieldBudget[region], stock * (animal.Upkeep + animal.AddedDevelopmentCost));
+                    Shore.FieldBudget[region] -= cultivated;
+                    site.FarmFeed = cultivated + gathered;
+                    ediblePlant -= gathered;
+                }
+                else if (site.ManagedCrop)
+                {
+                    // Starter plots still need a share of actual wild plant growth.
                     double unclaimedGrowth = Math.Max(0, diversity!.PlantProduction[region] - toolPlants - teamPlants);
                     double localGrowth = Math.Min(ediblePlant, unclaimedGrowth);
                     site.FarmFeed = Math.Min(.25 * localGrowth, site.Nursery * .80 * habitat);
-                    growthInput = site.FarmFeed;
+                    ediblePlant -= site.FarmFeed;
                 }
                 else
                 {
                     site.FarmFeed = Math.Min(.15 * ediblePlant,
                         .74 * site.Nursery * ediblePlant / (ediblePlant + 4 * founderStock));
-                    growthInput = GrazingYield * site.FarmFeed;
+                    ediblePlant -= site.FarmFeed;
                 }
-                ediblePlant -= site.FarmFeed;
+                double growthInput = site.ManagedCrop ? site.FarmFeed : GrazingYield * site.FarmFeed;
                 double growth = growthInput - (site.ManagedCrop ? AlgalUpkeep : GrazerUpkeep) * site.Nursery;
                 site.Nursery = Math.Max(0, site.Nursery + growth);
-                site.ManagedHarvest = Math.Min(site.Nursery, Math.Max(.48 * Math.Max(0, growth), site.Nursery - 5 * stock));
+                double carry = standingFarm ? stock : 5 * stock;
+                site.ManagedHarvest = Math.Min(site.Nursery, Math.Max(.48 * Math.Max(0, growth), site.Nursery - carry));
                 site.Nursery -= site.ManagedHarvest;
                 site.FieldTending = .007 * Math.Min(site.Nursery, stock);
                 gain += GrazingYield * site.ManagedHarvest - site.FieldTending;
@@ -193,7 +205,9 @@ namespace HeatonLife.Planet
                 gain += GrazingYield * (groundPlants + shelled);
             }
             gain += FollowSeason(site, stock, upkeep, wildGain, animal.Manipulation, animal.Learning, plantShare, animal.MovementRate);
-            return ProvisionSettlement(site, upkeep, gain);
+            double remaining = ProvisionSettlement(site, upkeep, gain);
+            // Extra field rations support residents and work, as on the workshop clock.
+            return standingFarm ? Math.Min(remaining, Math.Max(0, gain - GrazingYield * site.ManagedHarvest)) : remaining;
         }
     }
 }

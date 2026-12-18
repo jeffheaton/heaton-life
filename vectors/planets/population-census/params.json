@@ -1,21 +1,21 @@
 {
   "starter": "solar-earth",
   "seed": 20005,
-  "year": 4540000000,
+  "year": 1200000000,
   "stock_units_to_unit_sized_animals": 1000000000000,
-  "animals": 161047835039,
-  "intelligent": 5906715464,
+  "animals": 38222546863,
+  "intelligent": 5140844,
   "by_group_intelligent": {
-    "Invertebrates": 5855990135,
-    "Fish": 43965827,
+    "Invertebrates": 0,
+    "Fish": 5140844,
     "Amphibians": 0,
-    "Reptiles": 6476811,
-    "Birds": 272614,
-    "Mammals": 10077
+    "Reptiles": 0,
+    "Birds": 0,
+    "Mammals": 0
   },
   "impact_region": 635,
-  "regional_intelligent_before_impact": 2629431,
-  "regional_intelligent_after_impact": 148281,
-  "after_twenty_years_animals": 37922620490,
-  "after_twenty_years_intelligent": 3655796801
+  "regional_intelligent_before_impact": 220057,
+  "regional_intelligent_after_impact": 15110,
+  "after_twenty_years_animals": 7532524777,
+  "after_twenty_years_intelligent": 2308800
 }

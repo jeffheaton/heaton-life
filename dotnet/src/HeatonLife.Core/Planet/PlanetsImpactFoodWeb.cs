@@ -5,7 +5,7 @@ namespace HeatonLife.Planet
 {
     public sealed partial class PlanetsFoodWeb
     {
-        private readonly struct ImpactPopulation
+        private readonly partial struct ImpactPopulation
         {
             internal readonly FoodWebPopulation Population;
             internal readonly string Group;
@@ -74,7 +74,7 @@ namespace HeatonLife.Planet
         public PlanetsSettlement? FirstWorkingDigitalSite()
         {
             if (societies != null)
-                foreach (var site in societies.Settlements)
+                foreach (var site in societies.WorkshopRoster)
                     if (IsWorkingDigitalLink(site)) return site;
             return null;
         }
@@ -227,6 +227,7 @@ namespace HeatonLife.Planet
                 }
                 societies.CurrentLevel = Math.Max(societies.CurrentLevel, site.CurrentLevel);
             }
+            societies.ResolveGridLosses(when);
         }
     }
 

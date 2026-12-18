@@ -311,7 +311,8 @@ namespace HeatonLife.Tests
                 .Single(row => row.GetProperty("elapsed_years").GetInt64() == 1_000_000);
             Assert.Equal(million.GetProperty("working_digital_links").GetInt32(), updated.WorkingDigitalLinks);
             Assert.Equal(million.GetProperty("current_level").GetInt32(), updated.CurrentLevel);
-            Assert.Equal(9, updated.PeakLevel);
+            Assert.Equal(10, updated.PeakLevel);
+            Assert.Equal(updated.PeakLevel, replay.Snapshot().PeakLevel);
             Assert.Equal(updated.IntelligentPopulation, replay.Snapshot().IntelligentPopulation);
             Assert.Equal(updated.WorkingDigitalLinks, replay.Snapshot().WorkingDigitalLinks);
             Assert.Equal(opening.IntelligentPopulation, session.RestartFromFormation().Snapshot().IntelligentPopulation);

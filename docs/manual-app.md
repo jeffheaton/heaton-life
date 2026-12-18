@@ -281,13 +281,42 @@ The [Expanded Lenia reference checks](audits/lenia-expanded.md) covered **357 in
 
 **Globe** keeps both sides lit. Colors identify civilizations. Where several share a region, the stripes show their shares of the local population. Click a region to inspect it, or choose a civilization in the legend. Choose **Surface** to return to daylight, night, and clouds. You can also compare the terrain and temperature views.
 
-**World** opens on **Overview**. Click **Mean temperature** to chart it over time, then add **Atmospheric CO₂** to compare the two. Change the range and drag or scroll the chart to look back. Use **Climate** for surface conditions and **Biosphere** for the species living there. World population counts intelligent inhabitants. Microbial biomass measures the carbon in microbes, in metric tons.
+**World** opens on **Overview**. Click **Mean temperature** to chart it over time, then add **Atmospheric CO₂** to compare the two. Change the range and drag or scroll the chart to look back. Use **Climate** for surface conditions and **Biosphere** for the species living there. **World population** counts every member of a species that has learned to use tools, including those living outside settlements. The line below shows how many live in active settlements. Microbial biomass measures the carbon in microbes, in metric tons.
 
 **Civilization** ranks societies by current technology level, then population. Select a row once to center its territory and again to open its details. Compare the three technology readings after a solar storm.
 
 - **In use** shows the highest level any settlement in that civilization operates now.
 - **Still known** shows the highest level its people remember. They can remember how to run a Digital network even while the power is out. Skills can fade over generations without practice or teaching.
 - **Highest ever** records the civilization’s peak, even if the settlement that reached it is gone.
+
+A civilization can keep its name even when every city closes. Its detail card shows how long its settlements have been active, how long at least one community has kept organized farming going, and when its cities first appeared or returned. A city needs **Level 4 · Urban** or higher. If every city falls back to farming, the city history records the gap. A power outage alone can leave cities intact.
+
+**Living conditions** counts residents of settlements this civilization governs, including citizens of other civilizations. **Short of food or water** counts everyone living in a settlement where basic rations or drinking water still fall short after aid. A resident counts once even when both are short. **Food reserves** averages how full household supplies are, giving each resident equal weight.
+
+**Over local capacity** adds up the number of people beyond what each settlement’s food and services can support. If one town can support 1,000 people and has 1,150 residents, it adds 150 to this figure. Space elsewhere helps only when people or supplies move. A falling number can mean that supplies improved or that people left or died. Select **Living conditions** to compare readings and find the affected regions on **Globe**.
+
+### Follow a growing city
+
+Click an inhabited region on **Globe**. **Births minus deaths** estimates annual growth at the current food supply. For example, 12 births and 8 deaths per 1,000 residents mean 0.4% growth per year. Migration and sudden disaster losses appear separately. A city can keep growing as birth rates fall. If power fails, its farms may support fewer residents and deaths can overtake births.
+
+A settlement in shallow water can build a **Shore kiln** on neighboring dry land. Crews use local fuel to fire ceramic seals that keep generators dry. If the kiln has enough fuel and the boats have room, they also smelt ore for electrical wiring. Workshops can recover some metal from worn parts. They give existing equipment priority when power runs low. Choose **Visit shore kiln** on the home region’s card to see where the crew works. The link on the shore takes you back to the city.
+
+At **Digital**, a pair of powered settlements exchanges messages. Keeping the link open takes food, spare parts and trained crews. A partner can help teach replacements only when it has technicians to spare after repairs. One civilization may stay online while another rebuilds.
+
+Look for **Emergency grid parts**. Workshops use spare solar power and trained crews to recycle worn electrical contacts. Crews can also rebuild reserves during routine maintenance if they have enough power, food, materials and trained help after keeping the link running. At a steady population, routine work alone can fill an empty reserve in 250 paid years. At **Level 10 · Planetary**, at least three pairs of settlements in one civilization have full reserves and coordinate their repairs across a wide area. Crews on the three working ground links can share plans with neighboring crews or connect distant groups by satellite. On a 24 × 48 map the network must span at least four grid steps. If a storm breaks that network, a surviving pair can still exchange messages at **Digital**.
+
+### Watch satellites
+
+Zoom out on **Surface** or **Globe**. At **Atomic**, a workshop with power, electronics, trained crews and spare materials can launch a single satellite. A gold light and a blue trail mean a ground crew can hear its beacon. At **Digital**, two satellites and two powered ground stations in different regions can relay supply reports. Open **World → Civilization** and choose a civilization to see which regions are connected.
+
+The **Journal** records the first time a civilization uses satellites for each of four jobs. Choose **Show on Globe** to visit the receiving region. The civilization card shows the total for each job and its most recent route.
+
+- **Food deliveries** can leave as soon as a shortage is reported. Both towns need power and electronics. Food still has to travel by convoy.
+- **Parts shipments** can come from workshops up to five regions away when nearby suppliers fall short. Each shipment costs materials, crew time and freight.
+- **Repair dispatches** bring replacement parts during recovery or send an outside crew to help a damaged power grid after a solar storm.
+- **Repair plans** can reach distant crews. Each pair of settlements still needs its own working ground link and reserves before it can contribute toward Planetary.
+
+If ground crews lose contact, gray satellites keep moving overhead. Without replacements they disappear one by one as their orbits decay. Choose a satellite event in the **Journal** and select **Show on Globe** to find the region. The view shows a sample of the satellites in the sky. The card counts the whole fleet.
 
 ### Control time and keep an experiment
 
